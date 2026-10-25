@@ -1,0 +1,298 @@
+"use client";
+
+import { DragDropProvider } from "@dnd-kit/react";
+import { addMinutes, isSameDay, startOfDay } from "date-fns";
+import { useEffect, useRef } from "react";
+import {
+  DraggableEvent,
+  DragPreviewProvider,
+  useDayDrop,
+  useEventDrag,
+} from "@/features/calendar/components/calendar-dnd";
+import {
+  EventBlock,
+  EventPill,
+} from "@/features/calendar/components/event-chip";
+import { ALLDAY_EVENT, TIMED_EVENT } from "@/features/calendar/lib/event-dnd";
+import {
+  eventMinutes,
+  eventsOn,
+  layoutDay,
+  occursOn,
+} from "@/features/calendar/lib/events";
+import type { CalendarEvent } from "@/features/calendar/types";
+import { useNow } from "@/hooks/use-now";
+import { fmt, formatDuration, formatHour, isOffDay } from "@/lib/date";
+import { DRAG_SENSORS } from "@/lib/dnd";
+import { cn } from "@/lib/utils";
+import { useAppStore } from "@/store/app-store";
+
+const HOUR_HEIGHT = 64;
+const MIN_BLOCK_HEIGHT = 26;
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+
+type TimeGridProps = {
+  days: Date[];
+  events: CalendarEvent[];
+  onSelectDay: (day: Date) => void;
+};
+
+export function TimeGrid({ days, events, onSelectDay }: TimeGridProps) {
+  const { settings } = useAppStore();
+  const now = useNow();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const { preview, onDragMove, onDragEnd } = useEventDrag({
+    hourHeight: HOUR_HEIGHT,
+  });
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({
+      top: settings.dayStartHour * HOUR_HEIGHT - 8,
+    });
+  }, [settings.dayStartHour]);
+
+  const single = days.length === 1;
+
+  return (
+    <DragDropProvider
+      sensors={DRAG_SENSORS}
+      onDragMove={onDragMove}
+      onDragEnd={onDragEnd}
+    >
+      <DragPreviewProvider preview={preview}>
+        <div ref={scrollRef} className="relative flex-1 overflow-auto">
+          <div
+            className={cn(
+              "flex min-h-full flex-col",
+              !single && "min-w-[760px]",
+            )}
+          >
+            <div className="material-chrome sticky top-0 z-20 border-b">
+              <div className="flex">
+                <div className="w-16 shrink-0 bg-background" />
+                {days.map((day) => {
+                  const dayEvents = eventsOn(events, day);
+                  const minutes = dayEvents.reduce(
+                    (sum, e) => sum + eventMinutes(e),
+                    0,
+                  );
+                  const today = isSameDay(day, now);
+                  return (
+                    <button
+                      key={day.toISOString()}
+                      type="button"
+                      onClick={() => onSelectDay(day)}
+                      title={
+                        minutes > 0
+                          ? `${formatDuration(minutes)} planifiées`
+                          : undefined
+                      }
+                      className="flex min-w-0 flex-1 basis-0 items-center gap-2 border-l px-3 py-2 text-left transition-colors hover:bg-muted/50"
+                    >
+                      <span
+                        className={cn(
+                          "flex size-8 shrink-0 items-center justify-center rounded-full text-base font-semibold tabular-nums",
+                          today && "bg-foreground text-background",
+                          !today &&
+                            isOffDay(day, settings.weekendDays) &&
+                            "text-muted-foreground",
+                        )}
+                      >
+                        {fmt(day, "d")}
+                      </span>
+                      <span className="min-w-0 leading-tight">
+                        <span
+                          className={cn(
+                            "block truncate text-xs font-medium capitalize",
+                            today ? "text-foreground" : "text-muted-foreground",
+                          )}
+                        >
+                          {fmt(day, single ? "EEEE" : "EEE")}
+                        </span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {dayEvents.length === 0
+                            ? "Libre"
+                            : `${dayEvents.length} évén.`}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex border-t">
+                <div className="flex w-16 shrink-0 items-start justify-end bg-background px-2 py-1.5 text-[11px] text-muted-foreground">
+                  Journée
+                </div>
+                {days.map((day) => (
+                  <AllDayCell
+                    key={day.toISOString()}
+                    day={day}
+                    events={events}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="relative flex flex-1">
+              <div className="sticky left-0 z-10 w-16 shrink-0 bg-background">
+                {HOURS.map((h) => (
+                  <div
+                    key={h}
+                    style={{ height: HOUR_HEIGHT }}
+                    className="relative"
+                  >
+                    {h > 0 && (
+                      <span className="absolute -top-2 right-2 text-[11px] text-muted-foreground tabular-nums">
+                        {formatHour(h, settings.timeFormat)}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {days.map((day) => (
+                <DayColumn
+                  key={day.toISOString()}
+                  day={day}
+                  events={events}
+                  now={now}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </DragPreviewProvider>
+    </DragDropProvider>
+  );
+}
+
+function AllDayCell({ day, events }: { day: Date; events: CalendarEvent[] }) {
+  const { openNewEvent, openDetail } = useAppStore();
+  const { ref, isDropTarget } = useDayDrop(
+    `allday-${day.toISOString()}`,
+    day,
+    ALLDAY_EVENT,
+  );
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: raccourci souris, le bouton « Nouvel événement » reste accessible au clavier
+    // biome-ignore lint/a11y/noStaticElementInteractions: idem
+    <div
+      ref={ref}
+      onClick={() =>
+        openNewEvent({
+          start: startOfDay(day),
+          end: startOfDay(day),
+          allDay: true,
+        })
+      }
+      className={cn(
+        "flex min-h-9 min-w-0 flex-1 basis-0 flex-col gap-1 border-l p-1 transition-colors",
+        isDropTarget && "bg-primary/8",
+      )}
+    >
+      {events
+        .filter((e) => e.allDay && occursOn(e, day))
+        .map((event) => (
+          <DraggableEvent key={event.id} event={event} fromDay={day}>
+            <EventPill
+              event={event}
+              onClick={() => openDetail({ type: "event", id: event.id })}
+            />
+          </DraggableEvent>
+        ))}
+    </div>
+  );
+}
+
+function DayColumn({
+  day,
+  events,
+  now,
+}: {
+  day: Date;
+  events: CalendarEvent[];
+  now: Date;
+}) {
+  const { settings, openNewEvent, openDetail } = useAppStore();
+  const { ref, isDropTarget } = useDayDrop(
+    `timed-${day.toISOString()}`,
+    day,
+    TIMED_EVENT,
+  );
+  const positioned = layoutDay(events, day);
+  const today = isSameDay(day, now);
+  const nowTop = (now.getHours() * 60 + now.getMinutes()) * (HOUR_HEIGHT / 60);
+
+  function handleSlotClick(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const minutes = Math.floor(((e.clientY - rect.top) / HOUR_HEIGHT) * 4) * 15;
+    const start = addMinutes(startOfDay(day), minutes);
+    openNewEvent({
+      start,
+      end: addMinutes(start, settings.defaultEventMinutes),
+    });
+  }
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: créer un événement au clic sur un créneau
+    // biome-ignore lint/a11y/noStaticElementInteractions: idem
+    <div
+      ref={ref}
+      onClick={handleSlotClick}
+      className={cn(
+        "relative min-w-0 flex-1 basis-0 cursor-pointer border-l transition-colors",
+        isOffDay(day, settings.weekendDays) && "bg-muted/40",
+        isDropTarget && "bg-primary/5",
+      )}
+      style={{ height: HOUR_HEIGHT * 24 }}
+    >
+      {HOURS.map((h) => (
+        <div
+          key={h}
+          style={{ top: h * HOUR_HEIGHT, height: HOUR_HEIGHT }}
+          className="pointer-events-none absolute inset-x-0 border-t border-border/70"
+        />
+      ))}
+
+      {positioned.map(({ event, top, height, column, columns }) => {
+        const blockHeight = Math.max(
+          (height / 60) * HOUR_HEIGHT - 4,
+          MIN_BLOCK_HEIGHT,
+        );
+        return (
+          <DraggableEvent
+            key={event.id}
+            event={event}
+            fromDay={day}
+            snapY={HOUR_HEIGHT / 4}
+            className="absolute z-[1]"
+            style={{
+              top: (top / 60) * HOUR_HEIGHT + 2,
+              height: blockHeight,
+              left: `calc(${(column / columns) * 100}% + 4px)`,
+              width: `calc(${100 / columns}% - 8px)`,
+            }}
+          >
+            <EventBlock
+              event={event}
+              height={blockHeight}
+              onClick={() => openDetail({ type: "event", id: event.id })}
+            />
+          </DraggableEvent>
+        );
+      })}
+
+      {today && (
+        <div
+          className="pointer-events-none absolute inset-x-0 z-[2] flex items-center"
+          style={{ top: nowTop }}
+        >
+          <span className="-ml-1 size-2.5 rounded-full bg-system-red ring-2 ring-background" />
+          <span className="h-0.5 flex-1 bg-system-red" />
+        </div>
+      )}
+    </div>
+  );
+}

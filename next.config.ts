@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  images: {
+    qualities: [75, 100],
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,0 +1,273 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+import { toast } from "sonner";
+import { DatePicker } from "@/components/date-picker";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { CategoryDot } from "@/features/categories/components/category-dot";
+import {
+  TASK_PRIORITY_LABELS,
+  TASK_STATUS_LABELS,
+  type Task,
+  type TaskPriority,
+  type TaskStatus,
+} from "@/features/tasks/types";
+import { MemberAvatar } from "@/features/team/components/member-avatar";
+import { newId, useAppStore } from "@/store/app-store";
+
+type TaskDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  task?: Task;
+  defaultStatus?: TaskStatus;
+};
+
+export function TaskDialog({
+  open,
+  onOpenChange,
+  task,
+  defaultStatus,
+}: TaskDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        {open && (
+          <TaskForm
+            key={task?.id ?? "new"}
+            task={task}
+            defaultStatus={defaultStatus}
+            onDone={() => onOpenChange(false)}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const UNASSIGNED = "none";
+
+function TaskForm({
+  task,
+  defaultStatus = "todo",
+  onDone,
+}: {
+  task?: Task;
+  defaultStatus?: TaskStatus;
+  onDone: () => void;
+}) {
+  const { categories, members, saveTask } = useAppStore();
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
+  const [status, setStatus] = useState<TaskStatus>(
+    task?.status ?? defaultStatus,
+  );
+  const [priority, setPriority] = useState<TaskPriority>(
+    task?.priority ?? "medium",
+  );
+  const [dueDate, setDueDate] = useState<Date | undefined>(task?.dueDate);
+  const [categoryId, setCategoryId] = useState(
+    task?.categoryId ?? categories[0]?.id ?? "",
+  );
+  const [assigneeId, setAssigneeId] = useState(task?.assigneeId ?? UNASSIGNED);
+  const [error, setError] = useState<string | null>(null);
+
+  const categoryItems = Object.fromEntries(
+    categories.map((c) => [c.id, c.name]),
+  );
+  const memberItems = {
+    [UNASSIGNED]: "Non assignée",
+    ...Object.fromEntries(members.map((m) => [m.id, m.name])),
+  };
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return setError("Le titre est obligatoire.");
+
+    saveTask({
+      id: task?.id ?? newId("task"),
+      title: cleanTitle,
+      description: description.trim() || undefined,
+      status,
+      priority,
+      dueDate,
+      categoryId,
+      assigneeId: assigneeId === UNASSIGNED ? undefined : assigneeId,
+    });
+    toast.success(task ? "Tâche modifiée" : "Tâche créée", {
+      description: cleanTitle,
+    });
+    onDone();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="grid gap-5">
+      <DialogHeader>
+        <DialogTitle>
+          {task ? "Modifier la tâche" : "Nouvelle tâche"}
+        </DialogTitle>
+        <DialogDescription>
+          {task
+            ? "Modifiez les informations puis enregistrez."
+            : "Ajoutez une tâche à suivre."}
+        </DialogDescription>
+      </DialogHeader>
+
+      <FieldGroup className="gap-4">
+        <Field>
+          <FieldLabel htmlFor="task-title">Titre</FieldLabel>
+          <Input
+            id="task-title"
+            autoFocus
+            placeholder="Ex. : Préparer la démo"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setError(null);
+            }}
+            aria-invalid={error ? true : undefined}
+          />
+          {error && <FieldError>{error}</FieldError>}
+        </Field>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>Statut</FieldLabel>
+            <Select
+              items={TASK_STATUS_LABELS}
+              value={status}
+              onValueChange={(v) => v && setStatus(v)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(TASK_STATUS_LABELS) as TaskStatus[]).map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {TASK_STATUS_LABELS[s]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field>
+            <FieldLabel>Priorité</FieldLabel>
+            <Select
+              items={TASK_PRIORITY_LABELS}
+              value={priority}
+              onValueChange={(v) => v && setPriority(v)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(TASK_PRIORITY_LABELS) as TaskPriority[]).map(
+                  (p) => (
+                    <SelectItem key={p} value={p}>
+                      {TASK_PRIORITY_LABELS[p]}
+                    </SelectItem>
+                  ),
+                )}
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>Échéance</FieldLabel>
+            <DatePicker
+              value={dueDate}
+              onChange={setDueDate}
+              placeholder="Aucune"
+              clearable
+            />
+          </Field>
+          <Field>
+            <FieldLabel>Catégorie</FieldLabel>
+            <Select
+              items={categoryItems}
+              value={categoryId}
+              onValueChange={(v) => v && setCategoryId(v)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    <CategoryDot color={c.color} />
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+
+        <Field>
+          <FieldLabel>Assignée à</FieldLabel>
+          <Select
+            items={memberItems}
+            value={assigneeId}
+            onValueChange={(v) => v && setAssigneeId(v)}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={UNASSIGNED}>Non assignée</SelectItem>
+              {members.map((m) => (
+                <SelectItem key={m.id} value={m.id}>
+                  <MemberAvatar member={m} size="sm" />
+                  {m.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="task-description">Description</FieldLabel>
+          <Textarea
+            id="task-description"
+            rows={3}
+            placeholder="Détails, liens…"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </Field>
+      </FieldGroup>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onDone}>
+          Annuler
+        </Button>
+        <Button type="submit">{task ? "Enregistrer" : "Créer la tâche"}</Button>
+      </DialogFooter>
+    </form>
+  );
+}
