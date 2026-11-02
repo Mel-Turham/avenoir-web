@@ -5,6 +5,7 @@ import { addMinutes, isSameDay, startOfDay } from "date-fns";
 import { useEffect, useRef } from "react";
 import {
   DraggableEvent,
+  DraggableTask,
   DragPreviewProvider,
   useDayDrop,
   useEventDrag,
@@ -13,6 +14,7 @@ import {
   EventBlock,
   EventPill,
 } from "@/features/calendar/components/event-chip";
+import { TaskChip } from "@/features/calendar/components/task-chip";
 import { ALLDAY_EVENT, TIMED_EVENT } from "@/features/calendar/lib/event-dnd";
 import {
   eventMinutes,
@@ -21,6 +23,8 @@ import {
   occursOn,
 } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
+import { tasksOn } from "@/features/tasks/lib/task-calendar";
+import type { Task } from "@/features/tasks/types";
 import { useNow } from "@/hooks/use-now";
 import { fmt, formatDuration, formatHour, isOffDay } from "@/lib/date";
 import { DRAG_SENSORS } from "@/lib/dnd";
@@ -34,10 +38,11 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 type TimeGridProps = {
   days: Date[];
   events: CalendarEvent[];
+  tasks: Task[];
   onSelectDay: (day: Date) => void;
 };
 
-export function TimeGrid({ days, events, onSelectDay }: TimeGridProps) {
+export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
   const { settings } = useAppStore();
   const now = useNow();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -72,6 +77,7 @@ export function TimeGrid({ days, events, onSelectDay }: TimeGridProps) {
                 <div className="w-16 shrink-0 bg-background" />
                 {days.map((day) => {
                   const dayEvents = eventsOn(events, day);
+                  const dayTasks = tasksOn(tasks, day);
                   const minutes = dayEvents.reduce(
                     (sum, e) => sum + eventMinutes(e),
                     0,
@@ -92,7 +98,7 @@ export function TimeGrid({ days, events, onSelectDay }: TimeGridProps) {
                       <span
                         className={cn(
                           "flex size-8 shrink-0 items-center justify-center rounded-full text-base font-semibold tabular-nums",
-                          today && "bg-foreground text-background",
+                          today && "bg-primary text-primary-foreground",
                           !today &&
                             isOffDay(day, settings.weekendDays) &&
                             "text-muted-foreground",
@@ -110,9 +116,11 @@ export function TimeGrid({ days, events, onSelectDay }: TimeGridProps) {
                           {fmt(day, single ? "EEEE" : "EEE")}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {dayEvents.length === 0
-                            ? "Libre"
-                            : `${dayEvents.length} évén.`}
+                          {dayEvents.length > 0
+                            ? `${dayEvents.length} évén.`
+                            : dayTasks.length > 0
+                              ? `${dayTasks.length} tâche${dayTasks.length > 1 ? "s" : ""}`
+                              : "Libre"}
                         </span>
                       </span>
                     </button>
@@ -129,6 +137,7 @@ export function TimeGrid({ days, events, onSelectDay }: TimeGridProps) {
                     key={day.toISOString()}
                     day={day}
                     events={events}
+                    tasks={tasks}
                   />
                 ))}
               </div>
@@ -156,6 +165,7 @@ export function TimeGrid({ days, events, onSelectDay }: TimeGridProps) {
                   key={day.toISOString()}
                   day={day}
                   events={events}
+                  tasks={tasks}
                   now={now}
                 />
               ))}
@@ -167,7 +177,15 @@ export function TimeGrid({ days, events, onSelectDay }: TimeGridProps) {
   );
 }
 
-function AllDayCell({ day, events }: { day: Date; events: CalendarEvent[] }) {
+function AllDayCell({
+  day,
+  events,
+  tasks,
+}: {
+  day: Date;
+  events: CalendarEvent[];
+  tasks: Task[];
+}) {
   const { openNewEvent, openDetail } = useAppStore();
   const { ref, isDropTarget } = useDayDrop(
     `allday-${day.toISOString()}`,
@@ -202,6 +220,13 @@ function AllDayCell({ day, events }: { day: Date; events: CalendarEvent[] }) {
             />
           </DraggableEvent>
         ))}
+      {tasksOn(tasks, day)
+        .filter((t) => !t.dueTime)
+        .map((task) => (
+          <DraggableTask key={task.id} task={task} fromDay={day}>
+            <TaskChip task={task} />
+          </DraggableTask>
+        ))}
     </div>
   );
 }
@@ -209,10 +234,12 @@ function AllDayCell({ day, events }: { day: Date; events: CalendarEvent[] }) {
 function DayColumn({
   day,
   events,
+  tasks,
   now,
 }: {
   day: Date;
   events: CalendarEvent[];
+  tasks: Task[];
   now: Date;
 }) {
   const { settings, openNewEvent, openDetail } = useAppStore();
@@ -221,7 +248,7 @@ function DayColumn({
     day,
     TIMED_EVENT,
   );
-  const positioned = layoutDay(events, day);
+  const positioned = layoutDay(events, tasks, day);
   const today = isSameDay(day, now);
   const nowTop = (now.getHours() * 60 + now.getMinutes()) * (HOUR_HEIGHT / 60);
 
@@ -256,29 +283,35 @@ function DayColumn({
         />
       ))}
 
-      {positioned.map(({ event, top, height, column, columns }) => {
+      {positioned.map(({ item, top, height, column, columns }) => {
         const blockHeight = Math.max(
           (height / 60) * HOUR_HEIGHT - 4,
           MIN_BLOCK_HEIGHT,
         );
+        const slot = {
+          fromDay: day,
+          snapY: HOUR_HEIGHT / 4,
+          className: "absolute z-[1]",
+          style: {
+            top: (top / 60) * HOUR_HEIGHT + 2,
+            height: blockHeight,
+            left: `calc(${(column / columns) * 100}% + 2px)`,
+            width: `calc(${100 / columns}% - 4px)`,
+          },
+        };
+        if (item.type === "task") {
+          return (
+            <DraggableTask key={item.task.id} task={item.task} {...slot}>
+              <TaskChip task={item.task} />
+            </DraggableTask>
+          );
+        }
         return (
-          <DraggableEvent
-            key={event.id}
-            event={event}
-            fromDay={day}
-            snapY={HOUR_HEIGHT / 4}
-            className="absolute z-[1]"
-            style={{
-              top: (top / 60) * HOUR_HEIGHT + 2,
-              height: blockHeight,
-              left: `calc(${(column / columns) * 100}% + 4px)`,
-              width: `calc(${100 / columns}% - 8px)`,
-            }}
-          >
+          <DraggableEvent key={item.event.id} event={item.event} {...slot}>
             <EventBlock
-              event={event}
+              event={item.event}
               height={blockHeight}
-              onClick={() => openDetail({ type: "event", id: event.id })}
+              onClick={() => openDetail({ type: "event", id: item.event.id })}
             />
           </DraggableEvent>
         );

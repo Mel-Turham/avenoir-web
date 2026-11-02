@@ -95,7 +95,7 @@ export function MemberTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
       {selectedMembers.length > 0 && (
         <div className="flex items-center gap-3 border-b bg-primary/6 px-5 py-2.5 text-sm">
           <span className="font-medium">

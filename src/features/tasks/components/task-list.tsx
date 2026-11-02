@@ -5,6 +5,7 @@ import { Add01Icon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ColumnActions } from "@/features/tasks/components/column-actions";
 import { DropSlot } from "@/features/tasks/components/drop-slot";
 import { LiftedCard } from "@/features/tasks/components/lifted-card";
@@ -148,7 +149,7 @@ function TaskListSection({
     <section
       data-column-status={status}
       aria-label={TASK_STATUS_LABELS[status]}
-      className="overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
+      className="overflow-hidden rounded-2xl border bg-card shadow-xs"
     >
       <header
         className={cn(
@@ -240,14 +241,16 @@ function TaskListSection({
               )}
 
               {!composing && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={openComposer}
-                  className="flex w-full items-center gap-2 border-t px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/6"
+                  className="justify-start text-muted-foreground hover:bg-foreground/5"
                 >
                   <HugeiconsIcon icon={Add01Icon} className="size-4" />
                   Ajouter une tâche
-                </button>
+                </Button>
               )}
             </div>
           </motion.div>

@@ -1,19 +1,17 @@
 "use client";
 
-import { Clock01Icon, Location01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { isToday, isTomorrow, startOfDay } from "date-fns";
 import { motion, useReducedMotion } from "motion/react";
 import { Calendar } from "@/components/ui/calendar";
 import { formatEventRange } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
-import { CategoryDot } from "@/features/categories/components/category-dot";
-import { MiniAvatarStack } from "@/features/team/components/member-avatar";
 import { useNow } from "@/hooks/use-now";
+import { COLORS } from "@/lib/colors";
 import { capitalize, fmt, locale } from "@/lib/date";
+import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
 
-const PANEL_WIDTH = 320;
+const PANEL_WIDTH = 256;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 function dayLabel(day: Date) {
@@ -33,7 +31,7 @@ export function UpcomingPanel({
   events,
   onSelectDate,
 }: UpcomingPanelProps) {
-  const { settings, getCategory, members, openDetail } = useAppStore();
+  const { settings, getCategory, openDetail } = useAppStore();
   const now = useNow();
   const reduceMotion = useReducedMotion();
 
@@ -61,7 +59,7 @@ export function UpcomingPanel({
       }}
       className="hidden shrink-0 overflow-hidden xl:block"
     >
-      <div className="flex h-full w-80 flex-col overflow-y-auto border-l">
+      <div className="flex h-full w-64 flex-col overflow-y-auto border-l">
         <div className="border-b p-3">
           <Calendar
             mode="single"
@@ -71,11 +69,11 @@ export function UpcomingPanel({
             month={date}
             onMonthChange={onSelectDate}
             onSelect={(day) => day && onSelectDate(day)}
-            className="mx-auto p-0 [--cell-size:--spacing(9)]"
+            className="mx-auto p-0 [--cell-size:--spacing(8)]"
           />
         </div>
 
-        <div className="flex flex-col gap-5 p-4">
+        <div className="flex flex-col gap-4 p-3">
           <h2 className="text-sm font-semibold">À venir</h2>
           {groups.size === 0 && (
             <p className="text-sm text-muted-foreground">
@@ -83,42 +81,39 @@ export function UpcomingPanel({
             </p>
           )}
           {[...groups.values()].map(({ day, events: dayEvents }) => (
-            <section key={day.toISOString()} className="flex flex-col gap-2">
+            <section key={day.toISOString()} className="flex flex-col gap-1">
               <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {dayLabel(day)}
               </h3>
               {dayEvents.map((event) => {
                 const category = getCategory(event.categoryId);
-                const attendees = members.filter((m) =>
-                  event.attendeeIds.includes(m.id),
-                );
                 return (
                   <button
                     key={event.id}
                     type="button"
                     onClick={() => openDetail({ type: "event", id: event.id })}
-                    className="flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/50"
+                    className="-mx-2 flex gap-2.5 rounded-sm px-2 py-1.5 text-left transition-colors hover:bg-muted"
                   >
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                      {category && <CategoryDot color={category.color} />}
-                      <span className="truncate">{event.title}</span>
-                    </span>
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <HugeiconsIcon icon={Clock01Icon} className="size-3.5" />
-                      {formatEventRange(event, settings.timeFormat)}
-                    </span>
-                    {event.location && (
-                      <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-                        <HugeiconsIcon
-                          icon={Location01Icon}
-                          className="size-3.5 shrink-0"
-                        />
-                        {event.location}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "mt-1.5 size-2 shrink-0 rounded-full",
+                        COLORS[category?.color ?? "gray"].dot,
+                      )}
+                    />
+                    <span className="grid min-w-0 gap-0.5">
+                      <span className="truncate text-sm font-medium">
+                        {event.title}
                       </span>
-                    )}
-                    {attendees.length > 1 && (
-                      <MiniAvatarStack members={attendees} max={4} size="sm" />
-                    )}
+                      <span className="truncate text-xs text-muted-foreground tabular-nums">
+                        {formatEventRange(event, settings.timeFormat)}
+                      </span>
+                      {event.location && (
+                        <span className="truncate text-xs text-muted-foreground">
+                          {event.location}
+                        </span>
+                      )}
+                    </span>
                   </button>
                 );
               })}

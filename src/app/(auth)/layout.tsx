@@ -1,10 +1,13 @@
-import { Brand } from "@/components/brand/logo";
+import { ViewTransition } from "react";
+import { AuthShowcase } from "@/features/auth/components/auth-showcase";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-8 bg-muted px-4 py-12">
-      <Brand size={44} priority />
-      <main className="w-full max-w-sm">{children}</main>
-    </div>
+    <ViewTransition>
+      <div className="grid min-h-svh lg:grid-cols-2">
+        {children}
+        <AuthShowcase />
+      </div>
+    </ViewTransition>
   );
 }

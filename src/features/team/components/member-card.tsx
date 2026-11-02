@@ -48,8 +48,8 @@ export function MemberCard({
       : (stats.activity ?? STATUS_LABELS[stats.status]);
 
   return (
-    <article className="group flex flex-col rounded-3xl border border-foreground/5 bg-muted/45 p-1.5 shadow-[0_3px_14px_rgb(0_0_0/0.05)] transition-shadow duration-300 ease-apple hover:shadow-[0_14px_36px_-10px_rgb(0_0_0/0.18)]">
-      <div className="flex flex-1 flex-col overflow-hidden rounded-[calc(var(--radius-3xl)-7px)] bg-card shadow-[0_2px_5px_rgb(0_0_0/0.08),0_8px_18px_rgb(0_0_0/0.04)]">
+    <article className="group flex flex-col surface-shell transition-shadow duration-300 ease-apple hover:shadow-[0_14px_36px_-10px_rgb(0_0_0/0.18)]">
+      <div className="flex flex-1 flex-col overflow-hidden surface-card">
         <div className="relative h-20">
           <div
             className="absolute inset-0 opacity-40 dark:opacity-30"

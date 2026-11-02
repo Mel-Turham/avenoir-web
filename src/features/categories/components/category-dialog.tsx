@@ -1,9 +1,8 @@
 "use client";
 
-import { Tick02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { ColorPicker } from "@/components/color-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,8 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Category } from "@/features/categories/types";
-import { COLOR_OPTIONS, COLORS, type ColorKey } from "@/lib/colors";
-import { cn } from "@/lib/utils";
+import type { ColorKey } from "@/lib/colors";
 import { newId, useAppStore } from "@/store/app-store";
 
 type CategoryDialogProps = {
@@ -118,33 +116,11 @@ function CategoryForm({
 
         <Field>
           <FieldLabel>Couleur</FieldLabel>
-          <fieldset className="flex flex-wrap gap-2">
-            <legend className="sr-only">Couleur</legend>
-            {COLOR_OPTIONS.map((option) => (
-              <label
-                key={option.value}
-                title={option.label}
-                className={cn(
-                  "flex size-8 cursor-pointer items-center justify-center rounded-full text-white ring-offset-2 ring-offset-background transition-shadow has-focus-visible:ring-2 has-focus-visible:ring-ring",
-                  COLORS[option.value].dot,
-                  color === option.value && "ring-2 ring-foreground",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="category-color"
-                  value={option.value}
-                  checked={color === option.value}
-                  onChange={() => setColor(option.value)}
-                  className="sr-only"
-                  aria-label={option.label}
-                />
-                {color === option.value && (
-                  <HugeiconsIcon icon={Tick02Icon} className="size-4" />
-                )}
-              </label>
-            ))}
-          </fieldset>
+          <ColorPicker
+            name="category-color"
+            value={color}
+            onChange={setColor}
+          />
         </Field>
 
         <Field>

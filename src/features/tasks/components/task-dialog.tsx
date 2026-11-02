@@ -43,6 +43,7 @@ type TaskDialogProps = {
   onOpenChange: (open: boolean) => void;
   task?: Task;
   defaultStatus?: TaskStatus;
+  defaultDueDate?: Date;
 };
 
 export function TaskDialog({
@@ -50,6 +51,7 @@ export function TaskDialog({
   onOpenChange,
   task,
   defaultStatus,
+  defaultDueDate,
 }: TaskDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -59,6 +61,7 @@ export function TaskDialog({
             key={task?.id ?? "new"}
             task={task}
             defaultStatus={defaultStatus}
+            defaultDueDate={defaultDueDate}
             onDone={() => onOpenChange(false)}
           />
         )}
@@ -72,10 +75,12 @@ const UNASSIGNED = "none";
 function TaskForm({
   task,
   defaultStatus = "todo",
+  defaultDueDate,
   onDone,
 }: {
   task?: Task;
   defaultStatus?: TaskStatus;
+  defaultDueDate?: Date;
   onDone: () => void;
 }) {
   const { categories, members, saveTask } = useAppStore();
@@ -87,7 +92,10 @@ function TaskForm({
   const [priority, setPriority] = useState<TaskPriority>(
     task?.priority ?? "medium",
   );
-  const [dueDate, setDueDate] = useState<Date | undefined>(task?.dueDate);
+  const [dueDate, setDueDate] = useState<Date | undefined>(
+    task ? task.dueDate : defaultDueDate,
+  );
+  const [dueTime, setDueTime] = useState(task?.dueTime ?? "");
   const [categoryId, setCategoryId] = useState(
     task?.categoryId ?? categories[0]?.id ?? "",
   );
@@ -114,6 +122,7 @@ function TaskForm({
       status,
       priority,
       dueDate,
+      dueTime: dueDate && dueTime ? dueTime : undefined,
       categoryId,
       assigneeId: assigneeId === UNASSIGNED ? undefined : assigneeId,
     });
@@ -207,6 +216,19 @@ function TaskForm({
             />
           </Field>
           <Field>
+            <FieldLabel htmlFor="task-time">Heure</FieldLabel>
+            <Input
+              id="task-time"
+              type="time"
+              value={dueDate ? dueTime : ""}
+              disabled={!dueDate}
+              onChange={(e) => setDueTime(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field>
             <FieldLabel>Catégorie</FieldLabel>
             <Select
               items={categoryItems}
@@ -226,29 +248,28 @@ function TaskForm({
               </SelectContent>
             </Select>
           </Field>
+          <Field>
+            <FieldLabel>Assignée à</FieldLabel>
+            <Select
+              items={memberItems}
+              value={assigneeId}
+              onValueChange={(v) => v && setAssigneeId(v)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={UNASSIGNED}>Non assignée</SelectItem>
+                {members.map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    <MemberAvatar member={m} size="sm" />
+                    {m.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
         </div>
-
-        <Field>
-          <FieldLabel>Assignée à</FieldLabel>
-          <Select
-            items={memberItems}
-            value={assigneeId}
-            onValueChange={(v) => v && setAssigneeId(v)}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={UNASSIGNED}>Non assignée</SelectItem>
-              {members.map((m) => (
-                <SelectItem key={m.id} value={m.id}>
-                  <MemberAvatar member={m} size="sm" />
-                  {m.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
 
         <Field>
           <FieldLabel htmlFor="task-description">Description</FieldLabel>

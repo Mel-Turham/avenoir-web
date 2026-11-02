@@ -170,7 +170,7 @@ export function CategoriesView() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Rechercher une catégorie…"
                 aria-label="Rechercher une catégorie"
-                className="h-9 rounded-lg pl-9"
+                className="h-9 bg-background pl-9 shadow-xs"
               />
             </div>
 
@@ -186,7 +186,7 @@ export function CategoriesView() {
                   })
                 }
               >
-                <SelectTrigger className="h-9 w-full rounded-lg border-border bg-background sm:w-56">
+                <SelectTrigger className="w-full border-border bg-background shadow-xs sm:w-56">
                   <span className="text-muted-foreground">Trier par</span>
                   <SelectValue className="flex-none font-medium" />
                 </SelectTrigger>
@@ -201,7 +201,6 @@ export function CategoriesView() {
               <Button
                 variant="outline"
                 size="icon"
-                className="size-9 rounded-lg bg-background"
                 aria-label={
                   sort.dir === "asc" ? "Tri croissant" : "Tri décroissant"
                 }
@@ -228,7 +227,7 @@ export function CategoriesView() {
           </div>
 
           {layout === "table" ? (
-            <div className="overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+            <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
               <CategoryTable
                 categories={filtered}
                 statsOf={statsOf}

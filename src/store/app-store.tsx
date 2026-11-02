@@ -1,17 +1,29 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useReducer } from "react";
-import { createMockEvents } from "@/features/calendar/mock";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useReducer,
+} from "react";
 import type { CalendarEvent } from "@/features/calendar/types";
-import { mockCategories } from "@/features/categories/mock";
 import type { Category } from "@/features/categories/types";
 import { defaultSettings } from "@/features/settings/mock";
 import type { Settings } from "@/features/settings/types";
 import { compareBy, type SortBy } from "@/features/tasks/lib/task-meta";
-import { createMockTasks } from "@/features/tasks/mock";
 import type { Task, TaskStatus } from "@/features/tasks/types";
 import { mockMembers } from "@/features/team/mock";
 import type { Member } from "@/features/team/types";
+import {
+  createEmptyWorkspaceData,
+  createMockWorkspaceData,
+  DEFAULT_WORKSPACE_ID,
+  mockWorkspaces,
+} from "@/features/workspaces/mock";
+import type { Workspace, WorkspaceData } from "@/features/workspaces/types";
+
+const ACTIVE_WORKSPACE_KEY = "avenoir.active-workspace";
 
 export type EventDraft = Partial<Omit<CalendarEvent, "id">>;
 
@@ -25,16 +37,16 @@ export type DetailTarget =
   | { type: "member"; id: string };
 
 type State = {
-  events: CalendarEvent[];
-  tasks: Task[];
-  categories: Category[];
-  members: Member[];
+  workspaces: Workspace[];
+  activeWorkspaceId: string;
+  workspaceData: Record<string, WorkspaceData>;
+  allMembers: Member[];
   settings: Settings;
   eventDialog: EventDialogState;
   detail: DetailTarget | null;
 };
 
-type Action =
+type WorkspaceAction =
   | { type: "event/save"; event: CalendarEvent }
   | { type: "event/delete"; id: string }
   | { type: "task/save"; task: Task }
@@ -48,7 +60,13 @@ type Action =
     }
   | { type: "task/sort"; status: TaskStatus; by: SortBy }
   | { type: "category/save"; category: Category }
-  | { type: "category/delete"; id: string }
+  | { type: "category/delete"; id: string };
+
+type Action =
+  | WorkspaceAction
+  | { type: "workspace/save"; workspace: Workspace }
+  | { type: "workspace/delete"; id: string }
+  | { type: "workspace/switch"; id: string }
   | { type: "settings/update"; settings: Settings }
   | { type: "eventDialog/open"; event?: CalendarEvent; draft?: EventDraft }
   | { type: "eventDialog/close" }
@@ -61,40 +79,41 @@ function upsert<T extends { id: string }>(list: T[], item: T) {
     : [...list, item];
 }
 
-function reducer(state: State, action: Action): State {
+function workspaceReducer(
+  data: WorkspaceData,
+  action: WorkspaceAction,
+): WorkspaceData {
   switch (action.type) {
     case "event/save":
-      return { ...state, events: upsert(state.events, action.event) };
+      return { ...data, events: upsert(data.events, action.event) };
     case "event/delete":
       return {
-        ...state,
-        events: state.events.filter((e) => e.id !== action.id),
-        detail: state.detail?.id === action.id ? null : state.detail,
+        ...data,
+        events: data.events.filter((e) => e.id !== action.id),
       };
     case "task/save":
       return {
-        ...state,
-        tasks: state.tasks.some((t) => t.id === action.task.id)
-          ? state.tasks.map((t) => (t.id === action.task.id ? action.task : t))
-          : [action.task, ...state.tasks],
+        ...data,
+        tasks: data.tasks.some((t) => t.id === action.task.id)
+          ? data.tasks.map((t) => (t.id === action.task.id ? action.task : t))
+          : [action.task, ...data.tasks],
       };
     case "task/delete":
       return {
-        ...state,
-        tasks: state.tasks.filter((t) => t.id !== action.id),
-        detail: state.detail?.id === action.id ? null : state.detail,
+        ...data,
+        tasks: data.tasks.filter((t) => t.id !== action.id),
       };
     case "task/update":
       return {
-        ...state,
-        tasks: state.tasks.map((t) =>
+        ...data,
+        tasks: data.tasks.map((t) =>
           t.id === action.id ? { ...t, ...action.patch } : t,
         ),
       };
     case "task/move": {
-      const task = state.tasks.find((t) => t.id === action.id);
-      if (!task) return state;
-      const rest = state.tasks.filter((t) => t.id !== action.id);
+      const task = data.tasks.find((t) => t.id === action.id);
+      if (!task) return data;
+      const rest = data.tasks.filter((t) => t.id !== action.id);
       const moved = { ...task, status: action.status };
       const target = action.beforeId
         ? rest.find(
@@ -103,41 +122,86 @@ function reducer(state: State, action: Action): State {
         : undefined;
       const at = target ? rest.indexOf(target) : rest.length;
       return {
-        ...state,
+        ...data,
         tasks: [...rest.slice(0, at), moved, ...rest.slice(at)],
       };
     }
     case "task/sort": {
-      const sorted = state.tasks
+      const sorted = data.tasks
         .filter((t) => t.status === action.status)
         .sort(compareBy(action.by));
       let cursor = 0;
       return {
-        ...state,
-        tasks: state.tasks.map((t) =>
+        ...data,
+        tasks: data.tasks.map((t) =>
           t.status === action.status ? sorted[cursor++] : t,
         ),
       };
     }
     case "category/save":
       return {
-        ...state,
-        categories: upsert(state.categories, action.category),
+        ...data,
+        categories: upsert(data.categories, action.category),
       };
     case "category/delete": {
-      const remaining = state.categories.filter((c) => c.id !== action.id);
+      const remaining = data.categories.filter((c) => c.id !== action.id);
       const fallback = remaining[0]?.id ?? "";
       return {
-        ...state,
+        ...data,
         categories: remaining,
-        events: state.events.map((e) =>
+        events: data.events.map((e) =>
           e.categoryId === action.id ? { ...e, categoryId: fallback } : e,
         ),
-        tasks: state.tasks.map((t) =>
+        tasks: data.tasks.map((t) =>
           t.categoryId === action.id ? { ...t, categoryId: fallback } : t,
         ),
       };
     }
+  }
+}
+
+function switchTo(state: State, id: string): State {
+  return {
+    ...state,
+    activeWorkspaceId: id,
+    eventDialog: { open: false },
+    detail: null,
+  };
+}
+
+function reducer(state: State, action: Action): State {
+  switch (action.type) {
+    case "workspace/save": {
+      const exists = state.workspaces.some((w) => w.id === action.workspace.id);
+      const next = {
+        ...state,
+        workspaces: upsert(state.workspaces, action.workspace),
+      };
+      if (exists) return next;
+      return switchTo(
+        {
+          ...next,
+          workspaceData: {
+            ...state.workspaceData,
+            [action.workspace.id]: createEmptyWorkspaceData(),
+          },
+        },
+        action.workspace.id,
+      );
+    }
+    case "workspace/delete": {
+      const target = state.workspaces.find((w) => w.id === action.id);
+      if (!target || target.kind === "personal") return state;
+      const { [action.id]: _removed, ...workspaceData } = state.workspaceData;
+      const workspaces = state.workspaces.filter((w) => w.id !== action.id);
+      const next = { ...state, workspaces, workspaceData };
+      if (state.activeWorkspaceId !== action.id) return next;
+      const fallback =
+        workspaces.find((w) => w.kind === "personal") ?? workspaces[0];
+      return switchTo(next, fallback.id);
+    }
+    case "workspace/switch":
+      return switchTo(state, action.id);
     case "settings/update":
       return { ...state, settings: action.settings };
     case "eventDialog/open":
@@ -151,23 +215,57 @@ function reducer(state: State, action: Action): State {
       return { ...state, detail: action.target };
     case "detail/close":
       return { ...state, detail: null };
+    default: {
+      const deleted =
+        action.type === "event/delete" || action.type === "task/delete";
+      return {
+        ...state,
+        workspaceData: {
+          ...state.workspaceData,
+          [state.activeWorkspaceId]: workspaceReducer(
+            state.workspaceData[state.activeWorkspaceId],
+            action,
+          ),
+        },
+        detail: deleted && state.detail?.id === action.id ? null : state.detail,
+      };
+    }
+  }
+}
+
+function readActiveWorkspaceId() {
+  try {
+    const stored = localStorage.getItem(ACTIVE_WORKSPACE_KEY);
+    return (
+      mockWorkspaces.find((w) => w.id === stored)?.id ?? DEFAULT_WORKSPACE_ID
+    );
+  } catch {
+    return DEFAULT_WORKSPACE_ID;
   }
 }
 
 function init(): State {
-  const now = new Date();
   return {
-    events: createMockEvents(now),
-    tasks: createMockTasks(now),
-    categories: mockCategories,
-    members: mockMembers,
+    workspaces: mockWorkspaces,
+    activeWorkspaceId: readActiveWorkspaceId(),
+    workspaceData: createMockWorkspaceData(new Date()),
+    allMembers: mockMembers,
     settings: defaultSettings,
     eventDialog: { open: false },
     detail: null,
   };
 }
 
-type Store = State & {
+type Store = Omit<State, "workspaceData" | "allMembers"> & {
+  activeWorkspace: Workspace;
+  events: CalendarEvent[];
+  tasks: Task[];
+  categories: Category[];
+  members: Member[];
+  saveWorkspace: (workspace: Workspace) => void;
+  deleteWorkspace: (id: string) => void;
+  switchWorkspace: (id: string) => void;
+  memberCountOf: (workspaceId: string) => number;
   saveEvent: (event: CalendarEvent) => void;
   deleteEvent: (id: string) => void;
   saveTask: (task: Task) => void;
@@ -192,8 +290,30 @@ const StoreContext = createContext<Store | null>(null);
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, init);
 
+  const { workspaceData, allMembers, ...shared } = state;
+  const { activeWorkspaceId } = state;
+  const active = workspaceData[activeWorkspaceId];
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ACTIVE_WORKSPACE_KEY, activeWorkspaceId);
+    } catch {}
+  }, [activeWorkspaceId]);
+
   const store: Store = {
-    ...state,
+    ...shared,
+    activeWorkspace:
+      state.workspaces.find((w) => w.id === activeWorkspaceId) ??
+      state.workspaces[0],
+    events: active.events,
+    tasks: active.tasks,
+    categories: active.categories,
+    members: allMembers.filter((m) => active.memberIds.includes(m.id)),
+    saveWorkspace: (workspace) =>
+      dispatch({ type: "workspace/save", workspace }),
+    deleteWorkspace: (id) => dispatch({ type: "workspace/delete", id }),
+    switchWorkspace: (id) => dispatch({ type: "workspace/switch", id }),
+    memberCountOf: (id) => workspaceData[id]?.memberIds.length ?? 0,
     saveEvent: (event) => dispatch({ type: "event/save", event }),
     deleteEvent: (id) => dispatch({ type: "event/delete", id }),
     saveTask: (task) => dispatch({ type: "task/save", task }),
@@ -211,8 +331,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     closeEventDialog: () => dispatch({ type: "eventDialog/close" }),
     openDetail: (target) => dispatch({ type: "detail/open", target }),
     closeDetail: () => dispatch({ type: "detail/close" }),
-    getCategory: (id) => state.categories.find((c) => c.id === id),
-    getMember: (id) => state.members.find((m) => m.id === id),
+    getCategory: (id) => active.categories.find((c) => c.id === id),
+    getMember: (id) => allMembers.find((m) => m.id === id),
   };
 
   return (

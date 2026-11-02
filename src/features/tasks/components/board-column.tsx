@@ -4,6 +4,7 @@ import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ColumnActions } from "@/features/tasks/components/column-actions";
 import { DropSlot } from "@/features/tasks/components/drop-slot";
 import { NewTaskComposer } from "@/features/tasks/components/new-task-composer";
@@ -141,14 +142,16 @@ export function BoardColumn({
       </div>
 
       {!composing && tasks.length > 0 && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={() => setComposing(true)}
-          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
+          className="justify-start text-muted-foreground hover:bg-foreground/5"
         >
           <HugeiconsIcon icon={Add01Icon} className="size-4" />
           Ajouter une tâche
-        </button>
+        </Button>
       )}
 
       <div className="min-h-2 flex-1" />

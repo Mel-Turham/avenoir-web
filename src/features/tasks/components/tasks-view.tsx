@@ -122,7 +122,7 @@ export function TasksView() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Rechercher une tâche…"
-            className="h-9 rounded-lg pl-9"
+            className="h-9 bg-background pl-9 shadow-xs"
           />
         </div>
 
@@ -190,7 +190,7 @@ export function TasksView() {
         {activeFilters > 0 && (
           <Button
             variant="ghost"
-            className="h-9 text-muted-foreground"
+            className="text-muted-foreground"
             onClick={resetFilters}
           >
             <HugeiconsIcon icon={Cancel01Icon} />
@@ -242,7 +242,7 @@ function FilterSelect({
     <Select items={items} value={value} onValueChange={(v) => v && onChange(v)}>
       <SelectTrigger
         className={cn(
-          "h-9 rounded-lg border-border bg-background shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-muted/60",
+          "border-border bg-background shadow-xs hover:bg-muted/60",
           value !== ALL && "border-primary/40 bg-primary/5",
         )}
       >

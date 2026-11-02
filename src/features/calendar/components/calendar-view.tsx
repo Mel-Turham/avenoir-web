@@ -4,6 +4,7 @@ import {
   Add01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
+  CheckListIcon,
   FilterHorizontalIcon,
   SidebarRight01Icon,
 } from "@hugeicons/core-free-icons";
@@ -40,6 +41,7 @@ import { TimeGrid } from "@/features/calendar/components/time-grid";
 import { UpcomingPanel } from "@/features/calendar/components/upcoming-panel";
 import type { CalendarView as View } from "@/features/calendar/types";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { capitalize, fmt, isOffDay } from "@/lib/date";
 import { useAppStore } from "@/store/app-store";
@@ -74,7 +76,7 @@ function CalendarScreen({
   only: string | null;
   initialView?: View;
 }) {
-  const { events, categories, settings, openNewEvent } = useAppStore();
+  const { events, tasks, categories, settings, openNewEvent } = useAppStore();
   const isMobile = useIsMobile();
 
   const [date, setDate] = useState(() => new Date());
@@ -82,6 +84,8 @@ function CalendarScreen({
     initialView ?? settings.defaultView,
   );
   const [showPanel, setShowPanel] = useState(true);
+  const [showTasks, setShowTasks] = useState(true);
+  const [newTaskOpen, setNewTaskOpen] = useState(false);
   const [hidden, setHidden] = useState<Set<string>>(
     () =>
       new Set(
@@ -92,6 +96,9 @@ function CalendarScreen({
   const view = isMobile && preferredView === "week" ? "day" : preferredView;
   const weekStartsOn = settings.weekStartsOn;
   const visibleEvents = events.filter((e) => !hidden.has(e.categoryId));
+  const visibleTasks = showTasks
+    ? tasks.filter((t) => t.dueDate && !hidden.has(t.categoryId))
+    : [];
 
   const weekDays = eachDayOfInterval({
     start: startOfWeek(date, { weekStartsOn }),
@@ -134,10 +141,16 @@ function CalendarScreen({
         title={title}
         description={subtitle}
         actions={
-          <Button onClick={() => openNewEvent()}>
-            <HugeiconsIcon icon={Add01Icon} />
-            <span className="hidden sm:inline">Nouvel événement</span>
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => setNewTaskOpen(true)}>
+              <HugeiconsIcon icon={CheckListIcon} />
+              <span className="hidden sm:inline">Nouvelle tâche</span>
+            </Button>
+            <Button onClick={() => openNewEvent()}>
+              <HugeiconsIcon icon={Add01Icon} />
+              <span className="hidden sm:inline">Nouvel événement</span>
+            </Button>
+          </>
         }
       />
 
@@ -206,7 +219,19 @@ function CalendarScreen({
                 ))}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setHidden(new Set())}>
+              <DropdownMenuCheckboxItem
+                checked={showTasks}
+                onCheckedChange={setShowTasks}
+              >
+                Tâches
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => {
+                  setHidden(new Set());
+                  setShowTasks(true);
+                }}
+              >
                 Tout afficher
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -227,11 +252,17 @@ function CalendarScreen({
 
       <TabTransition value={view} className="flex min-h-0 flex-1">
         {view === "month" ? (
-          <MonthGrid date={date} events={visibleEvents} onSelectDay={openDay} />
+          <MonthGrid
+            date={date}
+            events={visibleEvents}
+            tasks={visibleTasks}
+            onSelectDay={openDay}
+          />
         ) : (
           <TimeGrid
             days={view === "day" ? [date] : weekDays}
             events={visibleEvents}
+            tasks={visibleTasks}
             onSelectDay={openDay}
           />
         )}
@@ -245,6 +276,12 @@ function CalendarScreen({
           )}
         </AnimatePresence>
       </TabTransition>
+
+      <TaskDialog
+        open={newTaskOpen}
+        onOpenChange={setNewTaskOpen}
+        defaultDueDate={date}
+      />
     </div>
   );
 }
