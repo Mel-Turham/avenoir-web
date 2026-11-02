@@ -16,14 +16,19 @@ import {
 } from "react";
 import { toast } from "sonner";
 import {
+  type CalendarDragData,
   type DayDropData,
-  type EventDragData,
   eventDragType,
   projectEventDrop,
+  projectTaskDrop,
   readEventDrop,
+  readTaskDrop,
+  taskDragType,
 } from "@/features/calendar/lib/event-dnd";
 import { formatEventRange } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
+import { formatTaskTime } from "@/features/tasks/lib/task-calendar";
+import type { Task } from "@/features/tasks/types";
 import { capitalize, fmt } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
@@ -33,16 +38,23 @@ type DragPreview = { sourceId: string; label: string } | null;
 const DragPreviewContext = createContext<DragPreview>(null);
 
 export function useEventDrag(options: { hourHeight?: number } = {}) {
-  const { saveEvent, settings } = useAppStore();
+  const { saveEvent, updateTask, settings } = useAppStore();
   const [preview, setPreview] = useState<DragPreview>(null);
 
   const describe = (event: CalendarEvent) =>
     `${capitalize(fmt(event.start, "EEE d MMM"))} · ${formatEventRange(event, settings.timeFormat)}`;
 
+  function describeTask(task: Task) {
+    const day = task.dueDate ? capitalize(fmt(task.dueDate, "EEE d MMM")) : "";
+    const time = formatTaskTime(task, settings.timeFormat);
+    return time ? `${day} · ${time}` : day;
+  }
+
   function onDragMove(dragEvent: DragMoveEvent) {
     const sourceId = String(dragEvent.operation.source?.id ?? "");
-    const moved = projectEventDrop(dragEvent.operation, options);
-    const label = moved ? describe(moved) : null;
+    const event = projectEventDrop(dragEvent.operation, options);
+    const task = projectTaskDrop(dragEvent.operation, options);
+    const label = event ? describe(event) : task ? describeTask(task) : null;
     if (!label) return setPreview(null);
     if (preview?.sourceId === sourceId && preview.label === label) return;
     setPreview({ sourceId, label });
@@ -50,6 +62,14 @@ export function useEventDrag(options: { hourHeight?: number } = {}) {
 
   function onDragEnd(dragEvent: DragEndEvent) {
     setPreview(null);
+    const task = readTaskDrop(dragEvent, options);
+    if (task) {
+      updateTask(task.id, { dueDate: task.dueDate, dueTime: task.dueTime });
+      toast.success("Tâche déplacée", {
+        description: `${task.title} · ${describeTask(task).toLowerCase()}`,
+      });
+      return;
+    }
     const moved = readEventDrop(dragEvent, options);
     if (!moved) return;
     saveEvent(moved);
@@ -75,27 +95,32 @@ export function DragPreviewProvider({
   );
 }
 
-export function DraggableEvent({
-  event,
-  fromDay,
-  snapY,
-  className,
-  style,
-  children,
-}: {
-  event: CalendarEvent;
+type DraggableProps = {
   fromDay: Date;
   snapY?: number;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
+};
+
+function DraggableItem({
+  id,
+  type,
+  data,
+  snapY,
+  className,
+  style,
+  children,
+}: Omit<DraggableProps, "fromDay"> & {
+  id: string;
+  type: string;
+  data: CalendarDragData;
 }) {
-  const id = `${event.id}@${fromDay.toISOString()}`;
   const preview = useContext(DragPreviewContext);
-  const { ref, isDragging } = useDraggable<EventDragData>({
+  const { ref, isDragging } = useDraggable<CalendarDragData>({
     id,
-    type: eventDragType(event),
-    data: { event, fromDay },
+    type,
+    data,
     modifiers: snapY
       ? [SnapModifier.configure({ size: { x: 1, y: snapY } })]
       : undefined,
@@ -120,6 +145,36 @@ export function DraggableEvent({
       )}
       {children}
     </div>
+  );
+}
+
+export function DraggableEvent({
+  event,
+  fromDay,
+  ...props
+}: DraggableProps & { event: CalendarEvent }) {
+  return (
+    <DraggableItem
+      id={`${event.id}@${fromDay.toISOString()}`}
+      type={eventDragType(event)}
+      data={{ event, fromDay }}
+      {...props}
+    />
+  );
+}
+
+export function DraggableTask({
+  task,
+  fromDay,
+  ...props
+}: DraggableProps & { task: Task }) {
+  return (
+    <DraggableItem
+      id={`${task.id}@${fromDay.toISOString()}`}
+      type={taskDragType(task)}
+      data={{ task, fromDay }}
+      {...props}
+    />
   );
 }
 

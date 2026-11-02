@@ -20,7 +20,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Logo } from "@/components/brand/logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,10 +50,11 @@ import {
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { CURRENT_USER_ID } from "@/features/team/mock";
+import { WorkspaceSwitcher } from "@/features/workspaces/components/workspace-switcher";
 import { useAppStore } from "@/store/app-store";
 
 const NAV_MAIN = [
-  { href: "/", label: "Tableau de bord", icon: DashboardSquare01Icon },
+  { href: "/dashboard", label: "Tableau de bord", icon: DashboardSquare01Icon },
   { href: "/calendar", label: "Calendrier", icon: Calendar03Icon },
   { href: "/tasks", label: "Tâches", icon: CheckListIcon },
 ];
@@ -78,25 +78,14 @@ export function AppSidebar() {
   const openTasks = tasks.filter((t) => t.status !== "done").length;
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/dashboard" ? pathname === href : pathname.startsWith(href);
 
   return (
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              className="hover:bg-transparent items-center"
-              size="lg"
-              render={<Link href="/" />}
-            >
-              <Logo size={38} priority />
-              <div className="grid flex-1 text-left leading-tight">
-                <span className="font-semibold pointer-events-none text-lg">
-                  Avenoir
-                </span>
-              </div>
-            </SidebarMenuButton>
+            <WorkspaceSwitcher />
           </SidebarMenuItem>
 
           <SidebarMenuItem>
@@ -243,7 +232,10 @@ export function AppSidebar() {
                     </DropdownMenuSubContent>
                   </DropdownMenuSub>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive">
+                  <DropdownMenuItem
+                    variant="destructive"
+                    render={<Link href="/login" />}
+                  >
                     <HugeiconsIcon icon={Logout01Icon} />
                     Se déconnecter
                   </DropdownMenuItem>

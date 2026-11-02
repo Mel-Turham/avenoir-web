@@ -46,6 +46,8 @@ import { useAppStore } from "@/store/app-store";
 
 const STATUS_ORDER: MemberStatus[] = ["available", "busy", "away"];
 
+const AGENDA_LIMIT = 4;
+
 export function DashboardView() {
   const {
     events,
@@ -75,6 +77,11 @@ export function DashboardView() {
   const next = today.find((e) => !e.allDay && e.start > now);
   const ongoing = today.find((e) => !e.allDay && e.start <= now && e.end > now);
   const nowIndex = today.findIndex((e) => !e.allDay && e.end > now);
+  const lastAgendaStart = Math.max(today.length - AGENDA_LIMIT, 0);
+  const agendaStart =
+    nowIndex === -1 ? lastAgendaStart : Math.min(nowIndex, lastAgendaStart);
+  const agenda = today.slice(agendaStart, agendaStart + AGENDA_LIMIT);
+  const hiddenAgenda = today.length - agenda.length;
 
   const openTasks = tasks.filter((t) => t.status !== "done");
   const doneTasks = tasks.length - openTasks.length;
@@ -160,7 +167,7 @@ export function DashboardView() {
             description={
               today.length === 0
                 ? "Aucun événement aujourd'hui"
-                : `${today.length} événements au programme`
+                : `${today.length} ${today.length > 1 ? "événements" : "événement"} au programme`
             }
             action={<SeeAll href="/calendar">Calendrier</SeeAll>}
             bodyClassName="px-3 pb-3"
@@ -198,9 +205,9 @@ export function DashboardView() {
               <EmptyState>Profitez de cette journée libre.</EmptyState>
             ) : (
               <ol className="flex flex-col">
-                {today.map((event, index) => (
+                {agenda.map((event, index) => (
                   <li key={event.id}>
-                    {index === nowIndex && !ongoing && (
+                    {agendaStart + index === nowIndex && !ongoing && (
                       <NowLine label={formatTime(now, settings.timeFormat)} />
                     )}
                     <AgendaItem
@@ -218,6 +225,21 @@ export function DashboardView() {
                 {nowIndex === -1 && (
                   <li>
                     <NowLine label={formatTime(now, settings.timeFormat)} />
+                  </li>
+                )}
+                {hiddenAgenda > 0 && (
+                  <li className="mt-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      render={<Link href="/calendar" />}
+                      nativeButton={false}
+                      className="w-full text-muted-foreground"
+                    >
+                      {hiddenAgenda === 1
+                        ? "Voir l’autre événement"
+                        : `Voir les ${hiddenAgenda} autres événements`}
+                    </Button>
                   </li>
                 )}
               </ol>

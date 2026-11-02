@@ -37,8 +37,8 @@ export function CategoryCard({
   const href = `/calendar?category=${category.id}`;
 
   return (
-    <article className="group flex flex-col rounded-3xl border border-foreground/5 bg-muted/45 p-1.5 shadow-[0_3px_14px_rgb(0_0_0/0.05)] transition-shadow duration-300 ease-apple hover:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.16)]">
-      <div className="flex flex-1 flex-col rounded-[calc(var(--radius-3xl)-7px)] bg-card p-4 shadow-[0_2px_5px_rgb(0_0_0/0.08),0_8px_18px_rgb(0_0_0/0.04)] sm:p-5">
+    <article className="group flex flex-col surface-shell transition-shadow duration-300 ease-apple hover:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.16)]">
+      <div className="flex flex-1 flex-col surface-card p-4 sm:p-5">
         <header className="flex items-start gap-3">
           <CategoryTile category={category} />
           <div className="min-w-0 flex-1">

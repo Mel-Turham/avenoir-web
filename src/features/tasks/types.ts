@@ -8,6 +8,7 @@ export type Task = {
   status: TaskStatus;
   priority: TaskPriority;
   dueDate?: Date;
+  dueTime?: string;
   categoryId: string;
   assigneeId?: string;
 };

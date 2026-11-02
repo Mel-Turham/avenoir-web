@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, ViewTransition } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { DetailSheet } from "@/components/layout/detail-sheet";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EventDialog } from "@/features/calendar/components/event-dialog";
 import { AccentColorSync } from "@/features/settings/components/accent-color-sync";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { AppStoreProvider } from "@/store/app-store";
+import { AppStoreProvider, useAppStore } from "@/store/app-store";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
@@ -17,16 +17,27 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <AppStoreProvider>
-      <SidebarProvider>
-        <AppSidebar />
-        <SidebarInset className="h-svh min-w-0 overflow-y-auto md:h-[calc(100svh-1rem)]">
-          {children}
-        </SidebarInset>
-        <EventDialog />
-        <AccentColorSync />
-        <DetailSheet />
-      </SidebarProvider>
+      <ShellContent>{children}</ShellContent>
     </AppStoreProvider>
+  );
+}
+
+function ShellContent({ children }: { children: ReactNode }) {
+  const { activeWorkspace } = useAppStore();
+
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset
+        key={activeWorkspace.id}
+        className="h-svh min-w-0 animate-tab-in overflow-y-auto md:h-[calc(100svh-1rem)]"
+      >
+        <ViewTransition>{children}</ViewTransition>
+      </SidebarInset>
+      <EventDialog />
+      <AccentColorSync />
+      <DetailSheet />
+    </SidebarProvider>
   );
 }
 

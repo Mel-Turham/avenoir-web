@@ -21,10 +21,9 @@ export function KpiCard({
   detail: string;
 }) {
   return (
-    <div className="rounded-3xl border border-foreground/5 bg-muted/45 p-1.5 shadow-[0_3px_14px_rgb(0_0_0_/_0.05)]">
+    <div className="surface-shell">
       <div
-        className="flex min-h-28 flex-col justify-between bg-card p-3 shadow-[0_2px_5px_rgb(0_0_0_/_0.08),0_8px_18px_rgb(0_0_0_/_0.04)] sm:p-4"
-        style={{ borderRadius: "calc(var(--radius-3xl) - 7px)" }}
+        className="flex min-h-28 flex-col justify-between surface-card p-3 sm:p-4"
       >
         <div className="flex min-w-0 items-center gap-3">
           <span

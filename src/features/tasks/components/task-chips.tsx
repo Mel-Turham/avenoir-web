@@ -264,7 +264,9 @@ export function DueChip({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={() => updateTask(task.id, { dueDate: undefined })}
+              onClick={() =>
+                updateTask(task.id, { dueDate: undefined, dueTime: undefined })
+              }
             >
               <HugeiconsIcon icon={Cancel01Icon} />
               Retirer l'échéance

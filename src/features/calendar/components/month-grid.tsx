@@ -14,14 +14,17 @@ import {
 } from "date-fns";
 import {
   DraggableEvent,
+  DraggableTask,
   DragPreviewProvider,
   useDayDrop,
   useEventDrag,
 } from "@/features/calendar/components/calendar-dnd";
 import { EventPill } from "@/features/calendar/components/event-chip";
+import { TaskChip } from "@/features/calendar/components/task-chip";
 import { ALLDAY_EVENT, TIMED_EVENT } from "@/features/calendar/lib/event-dnd";
-import { eventsOn } from "@/features/calendar/lib/events";
+import { dayItems, type GridItem } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
+import type { Task } from "@/features/tasks/types";
 import { useNow } from "@/hooks/use-now";
 import { fmt } from "@/lib/date";
 import { DRAG_SENSORS } from "@/lib/dnd";
@@ -33,10 +36,16 @@ const MAX_VISIBLE = 3;
 type MonthGridProps = {
   date: Date;
   events: CalendarEvent[];
+  tasks: Task[];
   onSelectDay: (day: Date) => void;
 };
 
-export function MonthGrid({ date, events, onSelectDay }: MonthGridProps) {
+export function MonthGrid({
+  date,
+  events,
+  tasks,
+  onSelectDay,
+}: MonthGridProps) {
   const { settings } = useAppStore();
   const now = useNow();
   const { preview, onDragMove, onDragEnd } = useEventDrag();
@@ -78,7 +87,7 @@ export function MonthGrid({ date, events, onSelectDay }: MonthGridProps) {
                 <MonthCell
                   key={day.toISOString()}
                   day={day}
-                  events={eventsOn(events, day)}
+                  items={dayItems(events, tasks, day)}
                   inMonth={isSameMonth(day, date)}
                   today={isSameDay(day, now)}
                   lastRow={index >= days.length - 7}
@@ -95,14 +104,14 @@ export function MonthGrid({ date, events, onSelectDay }: MonthGridProps) {
 
 function MonthCell({
   day,
-  events,
+  items,
   inMonth,
   today,
   lastRow,
   onSelectDay,
 }: {
   day: Date;
-  events: CalendarEvent[];
+  items: GridItem[];
   inMonth: boolean;
   today: boolean;
   lastRow: boolean;
@@ -113,7 +122,7 @@ function MonthCell({
     TIMED_EVENT,
     ALLDAY_EVENT,
   ]);
-  const hidden = events.length - MAX_VISIBLE;
+  const hidden = items.length - MAX_VISIBLE;
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: raccourci souris, le bouton « Nouvel événement » reste accessible au clavier
@@ -144,7 +153,7 @@ function MonthCell({
         className={cn(
           "mb-0.5 flex size-6 items-center justify-center self-start rounded-full text-xs font-semibold tabular-nums transition-colors hover:bg-muted",
           inMonth ? "text-foreground" : "text-muted-foreground",
-          today && "bg-foreground text-background hover:bg-foreground/90",
+          today && "bg-primary text-primary-foreground hover:bg-primary/90",
         )}
         aria-label={`Voir le ${fmt(day, "EEEE d MMMM")}`}
       >
@@ -152,14 +161,24 @@ function MonthCell({
       </button>
 
       <div className={cn("flex flex-col gap-1", !inMonth && "opacity-55")}>
-        {events.slice(0, MAX_VISIBLE).map((event) => (
-          <DraggableEvent key={event.id} event={event} fromDay={day}>
-            <EventPill
-              event={event}
-              onClick={() => openDetail({ type: "event", id: event.id })}
-            />
-          </DraggableEvent>
-        ))}
+        {items.slice(0, MAX_VISIBLE).map((item) =>
+          item.type === "task" ? (
+            <DraggableTask key={item.task.id} task={item.task} fromDay={day}>
+              <TaskChip task={item.task} />
+            </DraggableTask>
+          ) : (
+            <DraggableEvent
+              key={item.event.id}
+              event={item.event}
+              fromDay={day}
+            >
+              <EventPill
+                event={item.event}
+                onClick={() => openDetail({ type: "event", id: item.event.id })}
+              />
+            </DraggableEvent>
+          ),
+        )}
       </div>
 
       {hidden > 0 && (

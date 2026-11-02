@@ -28,6 +28,7 @@ import { CategoryDot } from "@/features/categories/components/category-dot";
 import { PriorityIcon } from "@/features/tasks/components/priority-icon";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
+import { formatTaskTime } from "@/features/tasks/lib/task-calendar";
 import {
   dueLabel,
   PRIORITY_META,
@@ -41,8 +42,15 @@ import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
 
 export function TaskDetails({ id }: { id: string }) {
-  const { tasks, getCategory, getMember, saveTask, deleteTask, openDetail } =
-    useAppStore();
+  const {
+    settings,
+    tasks,
+    getCategory,
+    getMember,
+    saveTask,
+    deleteTask,
+    openDetail,
+  } = useAppStore();
   const [editing, setEditing] = useState(false);
   const task = tasks.find((t) => t.id === id);
   if (!task) return null;
@@ -50,6 +58,7 @@ export function TaskDetails({ id }: { id: string }) {
   const category = getCategory(task.categoryId);
   const assignee = task.assigneeId ? getMember(task.assigneeId) : undefined;
   const due = dueLabel(task);
+  const time = formatTaskTime(task, settings.timeFormat);
   const priority = PRIORITY_META[task.priority];
 
   return (
@@ -124,6 +133,7 @@ export function TaskDetails({ id }: { id: string }) {
             {task.dueDate ? (
               <span className="flex items-center gap-2">
                 {capitalize(fmt(task.dueDate, "EEEE d MMMM"))}
+                {time && ` · ${time}`}
                 {due?.overdue && (
                   <span className="rounded-full bg-system-red/12 px-2 py-0.5 text-xs font-medium text-system-red-text">
                     En retard

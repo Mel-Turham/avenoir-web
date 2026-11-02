@@ -21,11 +21,11 @@ export function Panel({
   return (
     <section
       className={cn(
-        "flex flex-col rounded-3xl border border-foreground/5 bg-muted/45 p-1.5 shadow-[0_3px_14px_rgb(0_0_0/0.05)]",
+        "flex flex-col surface-shell",
         className,
       )}
     >
-      <div className="flex flex-1 flex-col rounded-[calc(var(--radius-3xl)-7px)] bg-card shadow-[0_2px_5px_rgb(0_0_0/0.08),0_8px_18px_rgb(0_0_0/0.04)]">
+      <div className="flex flex-1 flex-col surface-card">
         <header className="flex items-start gap-3 px-5 pt-4.5 pb-3">
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-base font-semibold tracking-tight">

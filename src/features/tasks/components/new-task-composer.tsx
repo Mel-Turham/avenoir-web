@@ -46,7 +46,7 @@ export function NewTaskComposer({
         onKeyDown={onKeyDown}
         placeholder="Titre de la tâche"
         aria-label="Titre de la tâche"
-        className="h-8 rounded-lg"
+        className="rounded-lg"
       />
       <div className="flex justify-end gap-1">
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>

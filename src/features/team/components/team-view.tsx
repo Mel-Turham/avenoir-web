@@ -82,7 +82,7 @@ export function TeamView() {
     <div className="flex min-h-full flex-col">
       <PageHeader
         title="Équipe"
-        description={`${members.length} membres · ${countBy("available")} disponibles maintenant`}
+        description={`${members.length} ${members.length === 1 ? "membre" : "membres"} · ${countBy("available")} ${countBy("available") === 1 ? "disponible" : "disponibles"} maintenant`}
         actions={
           <Button
             onClick={() =>
@@ -160,7 +160,7 @@ export function TeamView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Nom, rôle, ville…"
-              className="h-9 rounded-lg pl-9"
+              className="h-9 bg-background pl-9 shadow-xs"
             />
           </div>
 
@@ -169,7 +169,7 @@ export function TeamView() {
             value={department}
             onValueChange={(v) => v && setDepartment(v as Department | "all")}
           >
-            <SelectTrigger className="h-9 w-full rounded-lg border-border bg-background sm:w-48">
+            <SelectTrigger className="w-full border-border bg-background shadow-xs sm:w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

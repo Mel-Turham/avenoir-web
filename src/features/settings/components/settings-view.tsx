@@ -496,7 +496,7 @@ function Section({
         <h2 className="text-xl font-semibold">{title}</h2>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className="divide-y overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
+      <div className="divide-y overflow-hidden rounded-2xl border bg-card shadow-xs">
         {children}
       </div>
     </section>
@@ -548,7 +548,7 @@ function SettingSelect({
 }) {
   return (
     <Select items={items} value={value} onValueChange={(v) => v && onChange(v)}>
-      <SelectTrigger className="h-9 w-full rounded-lg border-border bg-background sm:w-60">
+      <SelectTrigger className="w-full border-border sm:w-60">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -588,7 +588,7 @@ function ProfileInput({
         toast.success("Profil mis à jour");
       }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      className="h-9 w-full rounded-lg sm:w-60"
+      className="w-full rounded-lg sm:w-60"
     />
   );
 }

@@ -55,8 +55,8 @@ export function CategoryOverview({
   const peakDay = weekDays[peakIndex];
 
   return (
-    <section className="rounded-3xl border border-foreground/5 bg-muted/45 p-1.5 shadow-[0_3px_14px_rgb(0_0_0/0.05)]">
-      <div className="rounded-[calc(var(--radius-3xl)-7px)] bg-card p-5 shadow-[0_2px_5px_rgb(0_0_0/0.08),0_8px_18px_rgb(0_0_0/0.04)] sm:p-6">
+    <section className="surface-shell">
+      <div className="surface-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm text-muted-foreground">
