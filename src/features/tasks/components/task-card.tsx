@@ -19,6 +19,7 @@ type TaskCardProps = {
   collapsed?: "first" | "rest";
   animateLayout?: boolean;
   animateEnter?: boolean;
+  settling?: boolean;
 };
 
 export function TaskCard({
@@ -27,6 +28,7 @@ export function TaskCard({
   collapsed,
   animateLayout = true,
   animateEnter = true,
+  settling = false,
 }: TaskCardProps) {
   const { openDetail } = useAppStore();
   const { ref } = useDraggable<TaskDragData>({
@@ -35,15 +37,21 @@ export function TaskCard({
     data: { task },
   });
 
+  const initial = settling
+    ? false
+    : animateEnter
+      ? { opacity: 0, scale: 0.96 }
+      : false;
+
   return (
     <motion.div
-      layout="position"
-      initial={animateEnter ? { opacity: 0, scale: 0.96 } : false}
+      layout={animateLayout ? "position" : false}
+      initial={initial}
       animate={{ opacity: 1, scale: 1 }}
       transition={{
-        layout: animateLayout ? CARD_SPRING : { duration: 0 },
+        layout: CARD_SPRING,
         default: CARD_SPRING,
-        opacity: { duration: 0.15 },
+        opacity: { duration: settling ? 0.18 : 0.15 },
       }}
       className={cn(
         collapsed && "relative h-0",
@@ -62,11 +70,11 @@ export function TaskCard({
           openDetail({ type: "task", id: task.id });
         }}
         className={cn(
-          "cursor-grab touch-manipulation rounded-xl outline-none active:cursor-grabbing",
+          "cursor-grab touch-pan rounded-xl outline-none active:cursor-grabbing",
           collapsed && "invisible absolute inset-x-0 top-0",
         )}
       >
-        <TaskCardView task={task} interactive onEdit={onEdit} />
+        <TaskCardView task={task} interactive kanban onEdit={onEdit} />
       </div>
     </motion.div>
   );

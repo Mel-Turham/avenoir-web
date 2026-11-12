@@ -17,15 +17,11 @@ import {
   TaskRowView,
 } from "@/features/tasks/components/task-row-view";
 import type { Placement } from "@/features/tasks/lib/task-dnd";
-import { STATUS_BAR, STATUS_ORDER } from "@/features/tasks/lib/task-meta";
+import { getStatusBar } from "@/features/tasks/lib/task-meta";
 import { REVEAL } from "@/features/tasks/lib/task-motion";
 import { useTaskDrag } from "@/features/tasks/lib/use-task-drag";
-import {
-  TASK_STATUS_LABELS,
-  type Task,
-  type TaskStatus,
-} from "@/features/tasks/types";
-import { DRAG_SENSORS } from "@/lib/dnd";
+import type { Task, TaskColumn, TaskStatus } from "@/features/tasks/types";
+import { DRAG_OVERLAY_CLASS, DRAG_SENSORS } from "@/lib/dnd";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
 
@@ -36,17 +32,18 @@ type TaskListProps = {
 };
 
 export function TaskList({ byStatus, emptyLabel, onEdit }: TaskListProps) {
-  const { tasks } = useAppStore();
+  const { tasks, taskColumns } = useAppStore();
   const drag = useTaskDrag();
 
   return (
     <DragDropProvider sensors={DRAG_SENSORS} {...drag.dragProps}>
       <div className="flex flex-col gap-6 p-4 md:px-6">
-        {STATUS_ORDER.map((status) => (
+        {taskColumns.map((column) => (
           <TaskListSection
-            key={status}
-            status={status}
-            tasks={byStatus(status)}
+            key={column.id}
+            status={column.id}
+            column={column}
+            tasks={byStatus(column.id)}
             activeId={drag.activeId}
             activeTask={drag.activeTask}
             placement={drag.placement}
@@ -59,12 +56,12 @@ export function TaskList({ byStatus, emptyLabel, onEdit }: TaskListProps) {
 
       <DragOverlay
         dropAnimation={drag.dropAnimation}
-        className="pointer-events-none z-50"
+        className={DRAG_OVERLAY_CLASS}
       >
         {(source) => {
           const task = tasks.find((item) => item.id === String(source.id));
           return task ? (
-            <LiftedCard dropping={drag.dropping} scale={1.015} rotate={0}>
+            <LiftedCard scale={1.015} rotate={0}>
               <TaskRowView task={task} lifted />
             </LiftedCard>
           ) : null;
@@ -76,6 +73,7 @@ export function TaskList({ byStatus, emptyLabel, onEdit }: TaskListProps) {
 
 type TaskListSectionProps = {
   status: TaskStatus;
+  column?: TaskColumn;
   tasks: Task[];
   activeId: string | null;
   activeTask: Task | null;
@@ -87,6 +85,7 @@ type TaskListSectionProps = {
 
 function TaskListSection({
   status,
+  column,
   tasks,
   activeId,
   activeTask,
@@ -95,6 +94,9 @@ function TaskListSection({
   emptyLabel,
   onEdit,
 }: TaskListSectionProps) {
+  const { taskColumns } = useAppStore();
+  const col = column ?? taskColumns.find((c) => c.id === status);
+  const label = col?.label ?? status;
   const [open, setOpen] = useState(true);
   const [composing, setComposing] = useState(false);
 
@@ -134,6 +136,7 @@ function TaskListSection({
         onEdit={() => onEdit(task)}
         animateLayout={task.id !== settledId}
         animateEnter={task.id !== settledId}
+        settling={task.id === settledId}
       />,
     );
     visibleIndex += 1;
@@ -148,14 +151,14 @@ function TaskListSection({
   return (
     <section
       data-column-status={status}
-      aria-label={TASK_STATUS_LABELS[status]}
+      aria-label={label}
       className="overflow-hidden rounded-2xl border bg-card shadow-xs"
     >
       <header
         className={cn(
           "flex items-center gap-1 py-1.5 pr-2 pl-1.5",
           open && "border-b",
-          STATUS_BAR[status],
+          getStatusBar(taskColumns, status),
         )}
       >
         <button
@@ -172,14 +175,15 @@ function TaskListSection({
               !open && "-rotate-90",
             )}
           />
-          <StatusIcon status={status} />
-          {TASK_STATUS_LABELS[status]}
+          <StatusIcon status={status} column={col} />
+          {label}
           <span className="flex h-5 min-w-5 items-center justify-center rounded-md border bg-background px-1 text-xs text-muted-foreground tabular-nums">
             {tasks.length}
           </span>
         </button>
         <ColumnActions
           status={status}
+          column={col}
           count={tasks.length}
           onAdd={openComposer}
         />

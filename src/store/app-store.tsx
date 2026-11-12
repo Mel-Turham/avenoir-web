@@ -12,7 +12,8 @@ import type { Category } from "@/features/categories/types";
 import { defaultSettings } from "@/features/settings/mock";
 import type { Settings } from "@/features/settings/types";
 import { compareBy, type SortBy } from "@/features/tasks/lib/task-meta";
-import type { Task, TaskStatus } from "@/features/tasks/types";
+import type { Task, TaskColumn, TaskStatus } from "@/features/tasks/types";
+import { DEFAULT_TASK_COLUMNS } from "@/features/tasks/types";
 import { mockMembers } from "@/features/team/mock";
 import type { Member } from "@/features/team/types";
 import {
@@ -60,7 +61,9 @@ type WorkspaceAction =
     }
   | { type: "task/sort"; status: TaskStatus; by: SortBy }
   | { type: "category/save"; category: Category }
-  | { type: "category/delete"; id: string };
+  | { type: "category/delete"; id: string }
+  | { type: "taskColumn/save"; column: TaskColumn }
+  | { type: "taskColumn/move"; id: string; beforeId: string | null };
 
 type Action =
   | WorkspaceAction
@@ -114,7 +117,8 @@ function workspaceReducer(
       const task = data.tasks.find((t) => t.id === action.id);
       if (!task) return data;
       const rest = data.tasks.filter((t) => t.id !== action.id);
-      const moved = { ...task, status: action.status };
+      const completed = task.completed ?? task.status === "done";
+      const moved = { ...task, status: action.status, completed };
       const target = action.beforeId
         ? rest.find(
             (t) => t.id === action.beforeId && t.status === action.status,
@@ -155,6 +159,24 @@ function workspaceReducer(
         tasks: data.tasks.map((t) =>
           t.categoryId === action.id ? { ...t, categoryId: fallback } : t,
         ),
+      };
+    }
+    case "taskColumn/save":
+      return {
+        ...data,
+        taskColumns: upsert(data.taskColumns, action.column),
+      };
+    case "taskColumn/move": {
+      const col = data.taskColumns.find((c) => c.id === action.id);
+      if (!col) return data;
+      const rest = data.taskColumns.filter((c) => c.id !== action.id);
+      const target = action.beforeId
+        ? rest.find((c) => c.id === action.beforeId)
+        : undefined;
+      const at = target ? rest.indexOf(target) : rest.length;
+      return {
+        ...data,
+        taskColumns: [...rest.slice(0, at), col, ...rest.slice(at)],
       };
     }
   }
@@ -261,6 +283,7 @@ type Store = Omit<State, "workspaceData" | "allMembers"> & {
   events: CalendarEvent[];
   tasks: Task[];
   categories: Category[];
+  taskColumns: TaskColumn[];
   members: Member[];
   saveWorkspace: (workspace: Workspace) => void;
   deleteWorkspace: (id: string) => void;
@@ -275,6 +298,8 @@ type Store = Omit<State, "workspaceData" | "allMembers"> & {
   sortStatus: (status: TaskStatus, by: SortBy) => void;
   saveCategory: (category: Category) => void;
   deleteCategory: (id: string) => void;
+  saveTaskColumn: (column: TaskColumn) => void;
+  moveTaskColumn: (id: string, beforeId: string | null) => void;
   updateSettings: (settings: Settings) => void;
   openNewEvent: (draft?: EventDraft) => void;
   openEditEvent: (event: CalendarEvent) => void;
@@ -308,6 +333,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     events: active.events,
     tasks: active.tasks,
     categories: active.categories,
+    taskColumns: active.taskColumns ?? DEFAULT_TASK_COLUMNS,
     members: allMembers.filter((m) => active.memberIds.includes(m.id)),
     saveWorkspace: (workspace) =>
       dispatch({ type: "workspace/save", workspace }),
@@ -324,6 +350,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     sortStatus: (status, by) => dispatch({ type: "task/sort", status, by }),
     saveCategory: (category) => dispatch({ type: "category/save", category }),
     deleteCategory: (id) => dispatch({ type: "category/delete", id }),
+    saveTaskColumn: (column) =>
+      dispatch({ type: "taskColumn/save", column }),
+    moveTaskColumn: (id, beforeId) =>
+      dispatch({ type: "taskColumn/move", id, beforeId }),
     updateSettings: (settings) =>
       dispatch({ type: "settings/update", settings }),
     openNewEvent: (draft) => dispatch({ type: "eventDialog/open", draft }),

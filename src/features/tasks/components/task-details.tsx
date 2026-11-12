@@ -10,7 +10,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import {
   DetailBody,
   DetailFooter,
@@ -31,11 +31,10 @@ import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { formatTaskTime } from "@/features/tasks/lib/task-calendar";
 import {
   dueLabel,
+  isTaskCompleted,
   PRIORITY_META,
-  STATUS_ORDER,
-  STATUS_PILL,
+  getStatusPill,
 } from "@/features/tasks/lib/task-meta";
-import { TASK_STATUS_LABELS } from "@/features/tasks/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { capitalize, fmt } from "@/lib/date";
 import { cn } from "@/lib/utils";
@@ -45,6 +44,7 @@ export function TaskDetails({ id }: { id: string }) {
   const {
     settings,
     tasks,
+    taskColumns,
     getCategory,
     getMember,
     saveTask,
@@ -60,6 +60,8 @@ export function TaskDetails({ id }: { id: string }) {
   const due = dueLabel(task);
   const time = formatTaskTime(task, settings.timeFormat);
   const priority = PRIORITY_META[task.priority];
+  const column = taskColumns.find((c) => c.id === task.status);
+  const completed = isTaskCompleted(task);
 
   return (
     <>
@@ -67,17 +69,16 @@ export function TaskDetails({ id }: { id: string }) {
         <span
           className={cn(
             "flex w-fit items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium",
-            STATUS_PILL[task.status],
+            getStatusPill(taskColumns, task.status),
           )}
         >
-          <StatusIcon status={task.status} className="size-3.5" />
-          {TASK_STATUS_LABELS[task.status]}
+          <StatusIcon status={task.status} column={column} className="size-3.5" />
+          {column?.label ?? task.status}
         </span>
         <DrawerTitle
           className={cn(
             "pr-10 text-xl leading-snug font-semibold tracking-tight",
-            task.status === "done" &&
-              "text-muted-foreground line-through decoration-1",
+            completed && "text-muted-foreground line-through decoration-1",
           )}
         >
           {task.title}
@@ -90,24 +91,24 @@ export function TaskDetails({ id }: { id: string }) {
 
       <DetailBody>
         <DetailSection title="Statut">
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
-            {STATUS_ORDER.map((status) => {
-              const active = task.status === status;
+          <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {taskColumns.map((c) => {
+              const active = task.status === c.id;
               return (
                 <button
-                  key={status}
+                  key={c.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => saveTask({ ...task, status })}
+                  onClick={() => saveTask({ ...task, status: c.id })}
                   className={cn(
-                    "flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 ease-apple",
+                    "flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 ease-apple",
                     active
                       ? "bg-background text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.1)]"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <StatusIcon status={status} className="size-3.5" />
-                  {TASK_STATUS_LABELS[status]}
+                  <StatusIcon status={c.id} column={c} className="size-3.5" />
+                  {c.label}
                 </button>
               );
             })}
@@ -185,7 +186,10 @@ export function TaskDetails({ id }: { id: string }) {
           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
           onClick={() => {
             deleteTask(task.id);
-            toast("Tâche supprimée", { description: task.title });
+            sileo.show({
+              title: "Tâche supprimée",
+              description: task.title,
+            });
           }}
         >
           <HugeiconsIcon icon={Delete02Icon} />
