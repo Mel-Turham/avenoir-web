@@ -36,22 +36,28 @@ import { useAppStore } from "@/store/app-store";
 const CHIP =
   "flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-background px-2.5 text-[13px] text-muted-foreground shadow-[0_0_0_1px_var(--border)] outline-none transition-[color,background-color,box-shadow] duration-150 ease-apple";
 
+const CHIP_COMPACT = "h-5 gap-1 px-1.5 text-[11px] [&>svg]:size-3";
+
 const CHIP_INTERACTIVE =
   "cursor-pointer hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-muted aria-expanded:text-foreground";
 
 function Chip({
   label,
   interactive,
+  compact = false,
   className,
   children,
 }: {
   label: string;
   interactive: boolean;
+  compact?: boolean;
   className?: string;
   children: ReactNode;
 }) {
+  const base = cn(CHIP, compact && CHIP_COMPACT);
+
   if (!interactive) {
-    return <span className={cn(CHIP, className)}>{children}</span>;
+    return <span className={cn(base, className)}>{children}</span>;
   }
 
   return (
@@ -59,7 +65,7 @@ function Chip({
       data-no-drag
       data-no-open
       aria-label={label}
-      className={cn(CHIP, CHIP_INTERACTIVE, className)}
+      className={cn(base, CHIP_INTERACTIVE, className)}
     >
       {children}
     </DropdownMenuTrigger>
@@ -85,13 +91,19 @@ function ChipMenu({
   );
 }
 
-type ChipProps = { task: Task; interactive: boolean; onEdit?: () => void };
+type ChipProps = {
+  task: Task;
+  interactive: boolean;
+  compact?: boolean;
+  onEdit?: () => void;
+};
 
 const PLAIN = "bg-transparent shadow-none";
 
 export function PriorityChip({
   task,
   interactive,
+  compact,
   variant = "chip",
 }: ChipProps & { variant?: "chip" | "badge" }) {
   const { updateTask } = useAppStore();
@@ -105,6 +117,7 @@ export function PriorityChip({
         <Chip
           label={`Priorité : ${label}`}
           interactive={interactive}
+          compact={compact}
           className={cn(
             badge &&
               cn(
@@ -145,6 +158,7 @@ const UNASSIGNED = "none";
 export function AssigneeChip({
   task,
   interactive,
+  compact,
   variant = "chip",
 }: ChipProps & { variant?: "chip" | "avatar" }) {
   const { members, getMember, updateTask } = useAppStore();
@@ -158,11 +172,19 @@ export function AssigneeChip({
         <Chip
           label={`Assignée à : ${assignee?.name ?? "personne"}`}
           interactive={interactive}
-          className={cn(assignee && "pl-1", avatarOnly && cn(PLAIN, "px-1"))}
+          compact={compact}
+          className={cn(
+            assignee && (compact ? "pl-[3px]" : "pl-1"),
+            avatarOnly && cn(PLAIN, "px-1"),
+          )}
         >
           {assignee ? (
             <>
-              <MemberAvatar member={assignee} size="sm" />
+              <MemberAvatar
+                  member={assignee}
+                  size={compact ? "xs" : "sm"}
+                  className={compact ? "size-3.5" : undefined}
+                />
               {!avatarOnly && (
                 <span className="truncate">{assignee.name.split(" ")[0]}</span>
               )}
@@ -211,6 +233,7 @@ const QUICK_DATES = [
 export function DueChip({
   task,
   interactive,
+  compact,
   onEdit,
   variant = "chip",
 }: ChipProps & { variant?: "chip" | "plain" }) {
@@ -225,6 +248,7 @@ export function DueChip({
         <Chip
           label={due ? `Échéance : ${due.label}` : "Définir une échéance"}
           interactive={interactive}
+          compact={compact}
           className={cn(
             plain && cn(PLAIN, "px-1.5", due && "text-foreground"),
             due?.overdue &&
@@ -278,26 +302,37 @@ export function DueChip({
   );
 }
 
-function CategoryChip({ task }: { task: Task }) {
+function CategoryChip({ task, compact }: { task: Task; compact?: boolean }) {
   const { getCategory } = useAppStore();
   const category = getCategory(task.categoryId);
   if (!category) return null;
 
   return (
-    <span className={cn(CHIP, "bg-transparent shadow-none")}>
+    <span
+      className={cn(
+        CHIP,
+        compact && CHIP_COMPACT,
+        "bg-transparent shadow-none",
+      )}
+    >
       <CategoryDot color={category.color} />
       <span className="truncate">{category.name}</span>
     </span>
   );
 }
 
-export function TaskChips({ task, interactive, onEdit }: ChipProps) {
+export function TaskChips({ task, interactive, compact, onEdit }: ChipProps) {
   return (
     <>
-      <PriorityChip task={task} interactive={interactive} />
-      <AssigneeChip task={task} interactive={interactive} />
-      <DueChip task={task} interactive={interactive} onEdit={onEdit} />
-      <CategoryChip task={task} />
+      <PriorityChip task={task} interactive={interactive} compact={compact} />
+      <AssigneeChip task={task} interactive={interactive} compact={compact} />
+      <DueChip
+        task={task}
+        interactive={interactive}
+        compact={compact}
+        onEdit={onEdit}
+      />
+      <CategoryChip task={task} compact={compact} />
     </>
   );
 }

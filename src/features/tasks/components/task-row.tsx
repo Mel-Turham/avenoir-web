@@ -19,6 +19,7 @@ type TaskRowProps = {
   collapsed?: boolean;
   animateLayout?: boolean;
   animateEnter?: boolean;
+  settling?: boolean;
 };
 
 export function TaskRow({
@@ -27,6 +28,7 @@ export function TaskRow({
   collapsed = false,
   animateLayout = true,
   animateEnter = true,
+  settling = false,
 }: TaskRowProps) {
   const { openDetail } = useAppStore();
   const { ref } = useDraggable<TaskDragData>({
@@ -35,15 +37,21 @@ export function TaskRow({
     data: { task },
   });
 
+  const initial = settling
+    ? false
+    : animateEnter
+      ? { opacity: 0, scale: 0.98 }
+      : false;
+
   return (
     <motion.div
-      layout="position"
-      initial={animateEnter ? { opacity: 0, scale: 0.98 } : false}
+      layout={animateLayout ? "position" : false}
+      initial={initial}
       animate={{ opacity: 1, scale: 1 }}
       transition={{
-        layout: animateLayout ? CARD_SPRING : { duration: 0 },
+        layout: CARD_SPRING,
         default: CARD_SPRING,
-        opacity: { duration: 0.15 },
+        opacity: { duration: settling ? 0.18 : 0.15 },
       }}
       className={cn(collapsed && "relative h-0")}
     >
@@ -58,7 +66,7 @@ export function TaskRow({
           openDetail({ type: "task", id: task.id });
         }}
         className={cn(
-          "cursor-grab touch-manipulation outline-none active:cursor-grabbing",
+          "cursor-grab touch-pan outline-none active:cursor-grabbing",
           collapsed && "invisible absolute inset-x-0 top-0",
         )}
       >

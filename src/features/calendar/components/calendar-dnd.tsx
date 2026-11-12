@@ -14,7 +14,7 @@ import {
   useContext,
   useState,
 } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import {
   type CalendarDragData,
   type DayDropData,
@@ -65,7 +65,8 @@ export function useEventDrag(options: { hourHeight?: number } = {}) {
     const task = readTaskDrop(dragEvent, options);
     if (task) {
       updateTask(task.id, { dueDate: task.dueDate, dueTime: task.dueTime });
-      toast.success("Tâche déplacée", {
+      sileo.success({
+        title: "Tâche déplacée",
         description: `${task.title} · ${describeTask(task).toLowerCase()}`,
       });
       return;
@@ -73,7 +74,8 @@ export function useEventDrag(options: { hourHeight?: number } = {}) {
     const moved = readEventDrop(dragEvent, options);
     if (!moved) return;
     saveEvent(moved);
-    toast.success("Événement déplacé", {
+    sileo.success({
+      title: "Événement déplacé",
       description: `${moved.title} · ${describe(moved).toLowerCase()}`,
     });
   }

@@ -23,11 +23,14 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { TaskBoard } from "@/features/tasks/components/task-board";
+import { TaskColumnDialog } from "@/features/tasks/components/task-column-dialog";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { TaskList } from "@/features/tasks/components/task-list";
 import {
   DUE_FILTER_LABELS,
   type DueFilter,
+  getStatusOrder,
+  isTaskCompleted,
   matchesDue,
 } from "@/features/tasks/lib/task-meta";
 import type { Task, TaskPriority, TaskStatus } from "@/features/tasks/types";
@@ -41,7 +44,7 @@ type TasksLayout = "board" | "list";
 type DialogState = { open: boolean; task?: Task; status?: TaskStatus };
 
 export function TasksView() {
-  const { tasks, categories, members } = useAppStore();
+  const { tasks, categories, members, taskColumns } = useAppStore();
   const [layout, setLayout] = useState<TasksLayout>("board");
   const [query, setQuery] = useState("");
   const [due, setDue] = useState<DueFilter>("all");
@@ -49,6 +52,7 @@ export function TasksView() {
   const [priority, setPriority] = useState<TaskPriority | typeof ALL>(ALL);
   const [category, setCategory] = useState(ALL);
   const [dialog, setDialog] = useState<DialogState>({ open: false });
+  const [columnDialogOpen, setColumnDialogOpen] = useState(false);
 
   const filtered = tasks.filter(
     (t) =>
@@ -80,20 +84,31 @@ export function TasksView() {
     setCategory(ALL);
   }
 
-  const doneCount = tasks.filter((t) => t.status === "done").length;
+  const doneCount = tasks.filter((t) => isTaskCompleted(t)).length;
   const openNew = (status?: TaskStatus) => setDialog({ open: true, status });
   const openEdit = (task: Task) => setDialog({ open: true, task });
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div
+      className={cn(
+        "flex flex-col",
+        layout === "board" ? "h-full" : "min-h-full",
+      )}
+    >
       <PageHeader
         title="Tâches"
         description={`${tasks.length - doneCount} à traiter · ${doneCount} terminée${doneCount > 1 ? "s" : ""}`}
         actions={
-          <Button onClick={() => openNew()}>
-            <HugeiconsIcon icon={Add01Icon} />
-            <span className="hidden sm:inline">Nouvelle tâche</span>
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => setColumnDialogOpen(true)}>
+              <HugeiconsIcon icon={Add01Icon} />
+              <span className="hidden sm:inline">Nouveau board</span>
+            </Button>
+            <Button onClick={() => openNew()}>
+              <HugeiconsIcon icon={Add01Icon} />
+              <span className="hidden sm:inline">Nouvelle tâche</span>
+            </Button>
+          </>
         }
       />
 
@@ -102,7 +117,7 @@ export function TasksView() {
           <TabsList>
             <TabsTrigger value="board">
               <HugeiconsIcon icon={KanbanIcon} />
-              Tableau
+              Kanban
             </TabsTrigger>
             <TabsTrigger value="list">
               <HugeiconsIcon icon={LeftToRightListBulletIcon} />
@@ -199,7 +214,13 @@ export function TasksView() {
         )}
       </div>
 
-      <TabTransition value={layout} className="flex min-w-0 flex-1 flex-col">
+      <TabTransition
+        value={layout}
+        className={cn(
+          "flex min-w-0 flex-1 flex-col",
+          layout === "board" && "min-h-80",
+        )}
+      >
         {layout === "board" ? (
           <TaskBoard
             byStatus={byStatus}
@@ -220,6 +241,10 @@ export function TasksView() {
         task={dialog.task}
         defaultStatus={dialog.status}
         onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
+      />
+      <TaskColumnDialog
+        open={columnDialogOpen}
+        onOpenChange={setColumnDialogOpen}
       />
     </div>
   );

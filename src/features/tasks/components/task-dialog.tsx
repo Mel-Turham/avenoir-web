@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,9 +28,9 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { StatusIcon } from "@/features/tasks/components/status-icon";
 import {
   TASK_PRIORITY_LABELS,
-  TASK_STATUS_LABELS,
   type Task,
   type TaskPriority,
   type TaskStatus,
@@ -74,7 +74,7 @@ const UNASSIGNED = "none";
 
 function TaskForm({
   task,
-  defaultStatus = "todo",
+  defaultStatus,
   defaultDueDate,
   onDone,
 }: {
@@ -83,12 +83,12 @@ function TaskForm({
   defaultDueDate?: Date;
   onDone: () => void;
 }) {
-  const { categories, members, saveTask } = useAppStore();
+  const { categories, members, taskColumns, saveTask } = useAppStore();
+  const initialStatus =
+    task?.status ?? defaultStatus ?? taskColumns[0]?.id ?? "todo";
   const [title, setTitle] = useState(task?.title ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
-  const [status, setStatus] = useState<TaskStatus>(
-    task?.status ?? defaultStatus,
-  );
+  const [status, setStatus] = useState<TaskStatus>(initialStatus);
   const [priority, setPriority] = useState<TaskPriority>(
     task?.priority ?? "medium",
   );
@@ -126,7 +126,8 @@ function TaskForm({
       categoryId,
       assigneeId: assigneeId === UNASSIGNED ? undefined : assigneeId,
     });
-    toast.success(task ? "Tâche modifiée" : "Tâche créée", {
+    sileo.success({
+      title: task ? "Tâche modifiée" : "Tâche créée",
       description: cleanTitle,
     });
     onDone();
@@ -166,7 +167,7 @@ function TaskForm({
           <Field>
             <FieldLabel>Statut</FieldLabel>
             <Select
-              items={TASK_STATUS_LABELS}
+              items={Object.fromEntries(taskColumns.map((c) => [c.id, c.label]))}
               value={status}
               onValueChange={(v) => v && setStatus(v)}
             >
@@ -174,9 +175,10 @@ function TaskForm({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(Object.keys(TASK_STATUS_LABELS) as TaskStatus[]).map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {TASK_STATUS_LABELS[s]}
+                {taskColumns.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    <StatusIcon status={c.id} column={c} className="size-3.5" />
+                    {c.label}
                   </SelectItem>
                 ))}
               </SelectContent>

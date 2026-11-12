@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { ColorPicker } from "@/components/color-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -80,7 +80,8 @@ function CategoryForm({
       description: description.trim() || undefined,
       color,
     });
-    toast.success(category ? "Catégorie modifiée" : "Catégorie créée", {
+    sileo.success({
+      title: category ? "Catégorie modifiée" : "Catégorie créée",
       description: cleanName,
     });
     onDone();

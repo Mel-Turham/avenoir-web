@@ -1,5 +1,7 @@
 "use client";
 
+import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
 import { TaskActionsMenu } from "@/features/tasks/components/task-actions-menu";
@@ -10,7 +12,7 @@ import {
   TaskChips,
 } from "@/features/tasks/components/task-chips";
 import { wasJustDragged } from "@/features/tasks/lib/task-dnd";
-import { taskKey } from "@/features/tasks/lib/task-meta";
+import { isTaskCompleted, taskKey } from "@/features/tasks/lib/task-meta";
 import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
@@ -35,9 +37,10 @@ export function TaskRowView({
   onEdit,
   className,
 }: TaskRowViewProps) {
-  const { updateTask, openDetail, getCategory } = useAppStore();
+  const { updateTask, openDetail, getCategory, taskColumns } = useAppStore();
   const category = getCategory(task.categoryId);
-  const done = task.status === "done";
+  const column = taskColumns.find((c) => c.id === task.status);
+  const done = isTaskCompleted(task);
   const titleClass = cn(
     "min-w-0 truncate text-left text-sm font-medium",
     done && "text-muted-foreground line-through decoration-1",
@@ -60,19 +63,37 @@ export function TaskRowView({
             type="button"
             data-no-drag
             data-no-open
-            onClick={() =>
-              updateTask(task.id, { status: done ? "todo" : "done" })
-            }
+            onClick={() => updateTask(task.id, { completed: !done })}
             aria-label={
-              done ? "Marquer comme à faire" : "Marquer comme terminée"
+              done ? "Marquer comme non terminée" : "Marquer comme terminée"
             }
-            className="shrink-0 rounded-full transition-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-90"
+            className="relative flex size-4 shrink-0 items-center justify-center rounded-full transition-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-90"
           >
-            <StatusIcon status={task.status} />
+            {done ? (
+              <span className="flex size-4 items-center justify-center rounded-full bg-system-green text-white">
+                <HugeiconsIcon icon={Tick02Icon} className="size-2.5" strokeWidth={3} />
+              </span>
+            ) : (
+              <>
+                <span className="transition-opacity group-hover:opacity-0 group-focus-within:opacity-0">
+                  <StatusIcon status={task.status} column={column} />
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full border-2 border-muted-foreground/40 bg-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+                />
+              </>
+            )}
           </button>
         ) : (
           <span className="shrink-0">
-            <StatusIcon status={task.status} />
+            {done ? (
+              <span className="flex size-4 items-center justify-center rounded-full bg-system-green text-white">
+                <HugeiconsIcon icon={Tick02Icon} className="size-2.5" strokeWidth={3} />
+              </span>
+            ) : (
+              <StatusIcon status={task.status} column={column} />
+            )}
           </span>
         )}
         <span className="hidden w-16 shrink-0 font-mono text-xs text-muted-foreground tabular-nums sm:block">

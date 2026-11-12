@@ -18,15 +18,17 @@ export function DropSlot({
       aria-hidden="true"
       data-drop-slot
       layout="position"
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ layout: CARD_SPRING, default: CARD_SPRING }}
-      className="rounded-xl border border-dashed border-foreground/15 bg-foreground/4"
+      transition={{ layout: CARD_SPRING }}
+      className="pointer-events-none opacity-40 transition-opacity duration-150 starting:opacity-0"
     >
       {variant === "row" ? (
-        <TaskRowView task={task} invisible />
+        <div className="outline-none">
+          <TaskRowView task={task} interactive />
+        </div>
       ) : (
-        <TaskCardView task={task} invisible />
+        <div className="rounded-xl outline-none">
+          <TaskCardView task={task} interactive kanban />
+        </div>
       )}
     </motion.div>
   );

@@ -1,16 +1,25 @@
 "use client";
 
 import { AutoScroller } from "@dnd-kit/dom";
-import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
+import {
+  DragDropProvider,
+  DragOverlay,
+  type DragEndEvent,
+  type DragMoveEvent,
+  type DragStartEvent,
+} from "@dnd-kit/react";
+import { isSortable } from "@dnd-kit/react/sortable";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { BoardColumn } from "@/features/tasks/components/board-column";
 import { LiftedCard } from "@/features/tasks/components/lifted-card";
 import { TaskCardView } from "@/features/tasks/components/task-card-view";
-import { STATUS_ORDER } from "@/features/tasks/lib/task-meta";
+import { StatusIcon } from "@/features/tasks/components/status-icon";
+import { columnAtPoint } from "@/features/tasks/lib/task-dnd";
+import { getStatusPill } from "@/features/tasks/lib/task-meta";
 import { type Point, useTaskDrag } from "@/features/tasks/lib/use-task-drag";
 import type { Task, TaskStatus } from "@/features/tasks/types";
-import { DRAG_SENSORS } from "@/lib/dnd";
+import { DRAG_OVERLAY_CLASS, DRAG_SENSORS } from "@/lib/dnd";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
 
@@ -30,7 +39,7 @@ type TaskBoardProps = {
 };
 
 export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
-  const { tasks } = useAppStore();
+  const { tasks, taskColumns, moveTaskColumn } = useAppStore();
   const [edgeDir, setEdgeDir] = useState<EdgeDirection>(0);
   const [snapping, setSnapping] = useState(true);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -107,18 +116,21 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
     setEdgeDir(dir);
   };
 
-  const updateEdge = (pointer: Point, hit: Element | null) => {
+  const updateEdge = (pointer: Point) => {
     const scroller = scrollerRef.current;
+    const rect = scroller?.getBoundingClientRect();
     if (
       !scroller ||
-      !hit ||
-      !scroller.contains(hit) ||
+      !rect ||
+      pointer.x < rect.left ||
+      pointer.x > rect.right ||
+      pointer.y < rect.top ||
+      pointer.y > rect.bottom ||
       scroller.scrollWidth <= scroller.clientWidth + 1
     ) {
       clearEdge();
       return;
     }
-    const rect = scroller.getBoundingClientRect();
     const zone = Math.min(EDGE_ZONE_MAX, rect.width * EDGE_ZONE_RATIO);
     const canRight =
       scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1;
@@ -153,9 +165,9 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
   };
 
   const drag = useTaskDrag({
-    resolveColumn: (pointer, hit) => {
+    resolveColumn: (pointer) => {
       pointerRef.current = pointer;
-      updateEdge(pointer, hit);
+      updateEdge(pointer);
       const lock = lockRef.current;
       if (
         lock &&
@@ -168,7 +180,7 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
         ? scrollerRef.current?.querySelector(
             `[data-column-status="${lockedStatus}"]`,
           )
-        : hit?.closest("[data-column-status]");
+        : columnAtPoint(pointer);
     },
     onStart: (pointer) => {
       if (snapTimerRef.current) window.clearTimeout(snapTimerRef.current);
@@ -184,6 +196,56 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
     },
   });
 
+  const isColumnDrag = (event: DragStartEvent | DragMoveEvent | DragEndEvent) => {
+    const source = event.operation.source;
+    return source?.type === "column" || (source ? isSortable(source) : false);
+  };
+
+  const onDragStart = (event: DragStartEvent) => {
+    if (isColumnDrag(event)) return;
+    drag.dragProps.onDragStart(event);
+  };
+
+  const onDragMove = (event: DragMoveEvent) => {
+    if (isColumnDrag(event)) return;
+    drag.dragProps.onDragMove(event);
+  };
+
+  const onDragEnd = (event: DragEndEvent) => {
+    if (isColumnDrag(event)) {
+      if (event.canceled) return;
+      const source = event.operation.source as any;
+      const target = event.operation.target as any;
+      const fromId = String(source?.id ?? "");
+      if (!fromId) return;
+      const fromIndex = taskColumns.findIndex((c) => c.id === fromId);
+      if (fromIndex < 0) return;
+
+      let toIndex = fromIndex;
+      if (isSortable(source) && typeof source.sortable?.index === "number") {
+        // @dnd-kit sortable keeps the current index on the source while dragging.
+        toIndex = source.sortable.index;
+      } else if (target && (target.type === "column" || isSortable(target))) {
+        if (isSortable(target) && typeof target.index === "number") {
+          toIndex = target.index;
+        } else if (typeof target.sortable?.index === "number") {
+          toIndex = target.sortable.index;
+        } else {
+          toIndex = taskColumns.findIndex((c) => c.id === String(target.id));
+        }
+      }
+
+      if (toIndex < 0 || toIndex === fromIndex) return;
+      const ids = taskColumns.map((c) => c.id);
+      const [moved] = ids.splice(fromIndex, 1);
+      if (!moved) return;
+      ids.splice(toIndex, 0, moved);
+      moveTaskColumn(moved, ids[toIndex + 1] ?? null);
+      return;
+    }
+    drag.dragProps.onDragEnd(event);
+  };
+
   return (
     <DragDropProvider
       sensors={DRAG_SENSORS}
@@ -191,22 +253,26 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
         ...defaults.filter((plugin) => plugin !== AutoScroller),
         AutoScroller.configure({ threshold: { x: 0, y: 0.2 } }),
       ]}
-      {...drag.dragProps}
+      onDragStart={onDragStart}
+      onDragMove={onDragMove}
+      onDragEnd={onDragEnd}
     >
-      <div className="relative flex min-w-0 flex-1">
+      <div className="relative flex min-h-0 min-w-0 flex-1">
         <motion.div
           ref={scrollerRef}
           layoutScroll
           className={cn(
-            "flex min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto p-4 md:snap-none md:px-6",
+            "flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden p-4 md:snap-none md:px-6",
             !snapping && "snap-none",
           )}
         >
-          {STATUS_ORDER.map((status) => (
+          {taskColumns.map((column, index) => (
             <BoardColumn
-              key={status}
-              status={status}
-              tasks={byStatus(status)}
+              key={column.id}
+              status={column.id}
+              column={column}
+              index={index}
+              tasks={byStatus(column.id)}
               activeId={drag.activeId}
               activeTask={drag.activeTask}
               placement={drag.placement}
@@ -235,15 +301,56 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
 
       <DragOverlay
         dropAnimation={drag.dropAnimation}
-        className="pointer-events-none z-50"
+        className={DRAG_OVERLAY_CLASS}
       >
         {(source) => {
-          const task = tasks.find((item) => item.id === String(source.id));
-          return task ? (
-            <LiftedCard dropping={drag.dropping}>
-              <TaskCardView task={task} lifted />
-            </LiftedCard>
-          ) : null;
+          const id = String(source.id);
+          const task = tasks.find((item) => item.id === id);
+          if (task) {
+            return (
+              <LiftedCard className="bg-board-card">
+                <TaskCardView task={task} lifted />
+              </LiftedCard>
+            );
+          }
+          const column = taskColumns.find((c) => c.id === id);
+          if (column) {
+            const columnTasks = byStatus(column.id);
+            return (
+              <LiftedCard className="bg-board-column" rotate={1.5} scale={1.02}>
+                <section className="flex max-h-[70vh] min-h-0 w-[320px] flex-col gap-2 rounded-2xl bg-board-column p-2">
+                  <header className="flex shrink-0 items-center gap-1 px-1 py-0.5">
+                    <span
+                      className={cn(
+                        "flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium",
+                        getStatusPill(taskColumns, column.id),
+                      )}
+                    >
+                      <StatusIcon status={column.id} column={column} className="size-3.5" />
+                      {column.label}
+                    </span>
+                    <span className="ml-1 text-[13px] text-muted-foreground tabular-nums">
+                      {columnTasks.length}
+                    </span>
+                  </header>
+                  <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-hidden px-1 py-0.5">
+                    {columnTasks.length > 0 ? (
+                      columnTasks.map((t) => (
+                        <div key={t.id} className="rounded-xl">
+                          <TaskCardView task={t} kanban />
+                        </div>
+                      ))
+                    ) : (
+                      <div className="rounded-xl border border-dashed border-foreground/15 px-3 py-8 text-center text-sm text-muted-foreground">
+                        Aucune tâche
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </LiftedCard>
+            );
+          }
+          return null;
         }}
       </DragOverlay>
     </DragDropProvider>

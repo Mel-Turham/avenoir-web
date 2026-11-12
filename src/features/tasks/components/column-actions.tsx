@@ -17,27 +17,29 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PriorityIcon } from "@/features/tasks/components/priority-icon";
-import { TASK_STATUS_LABELS, type TaskStatus } from "@/features/tasks/types";
+import type { TaskColumn, TaskStatus } from "@/features/tasks/types";
 import { useAppStore } from "@/store/app-store";
 
 export function ColumnActions({
   status,
+  column,
   count,
   onAdd,
 }: {
   status: TaskStatus;
+  column?: TaskColumn;
   count: number;
   onAdd: () => void;
 }) {
-  const { sortStatus } = useAppStore();
-  const label = TASK_STATUS_LABELS[status];
+  const { sortStatus, taskColumns } = useAppStore();
+  const label = column?.label ?? taskColumns.find((c) => c.id === status)?.label ?? status;
 
   return (
     <>
       <Button
         variant="ghost"
         size="icon-sm"
-        className="ml-auto text-muted-foreground"
+        className="text-muted-foreground"
         aria-label={`Ajouter une tâche « ${label} »`}
         onClick={onAdd}
       >

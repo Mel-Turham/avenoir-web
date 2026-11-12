@@ -1,5 +1,6 @@
 "use client";
 
+import { useSortable } from "@dnd-kit/react/sortable";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion } from "motion/react";
@@ -11,17 +12,16 @@ import { NewTaskComposer } from "@/features/tasks/components/new-task-composer";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
 import { TaskCard } from "@/features/tasks/components/task-card";
 import type { Placement } from "@/features/tasks/lib/task-dnd";
-import { STATUS_PILL } from "@/features/tasks/lib/task-meta";
+import { getStatusPill } from "@/features/tasks/lib/task-meta";
 import { REVEAL } from "@/features/tasks/lib/task-motion";
-import {
-  TASK_STATUS_LABELS,
-  type Task,
-  type TaskStatus,
-} from "@/features/tasks/types";
+import type { Task, TaskColumn, TaskStatus } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
+import { useAppStore } from "@/store/app-store";
 
 type BoardColumnProps = {
   status: TaskStatus;
+  column?: TaskColumn;
+  index: number;
   tasks: Task[];
   activeId: string | null;
   activeTask: Task | null;
@@ -33,6 +33,8 @@ type BoardColumnProps = {
 
 export function BoardColumn({
   status,
+  column,
+  index,
   tasks,
   activeId,
   activeTask,
@@ -41,6 +43,14 @@ export function BoardColumn({
   emptyLabel,
   onEdit,
 }: BoardColumnProps) {
+  const { taskColumns } = useAppStore();
+  const col = column ?? taskColumns.find((c) => c.id === status);
+  const label = col?.label ?? status;
+  const { ref: sortableRef, handleRef, isDragSource } = useSortable({
+    id: status,
+    index,
+    type: "column",
+  });
   const [composing, setComposing] = useState(false);
 
   const originIndex = tasks.findIndex((task) => task.id === activeId);
@@ -77,6 +87,7 @@ export function BoardColumn({
         onEdit={() => onEdit(task)}
         animateLayout={task.id !== settledId}
         animateEnter={task.id !== settledId}
+        settling={task.id === settledId}
       />,
     );
     visibleIndex += 1;
@@ -85,28 +96,43 @@ export function BoardColumn({
 
   return (
     <section
+      ref={sortableRef}
       data-column-status={status}
-      aria-label={TASK_STATUS_LABELS[status]}
-      className="flex w-[85vw] max-w-[340px] shrink-0 snap-start flex-col gap-2 rounded-2xl bg-muted/70 p-2 sm:w-[320px] md:w-auto md:max-w-none md:min-w-[300px] md:flex-1"
+      aria-label={label}
+      className={cn(
+        "group/board flex min-h-0 w-[85vw] max-w-[340px] shrink-0 snap-start flex-col gap-2 rounded-2xl border-2 p-2 transition-[background-color,border-color,opacity] sm:w-[320px] md:w-auto md:max-w-none md:min-w-[300px] md:flex-1",
+        isDragSource
+          ? "border-dashed border-primary/25 bg-primary/[0.06]"
+          : "border-transparent bg-board-column",
+      )}
     >
-      <header className="flex items-center gap-1 px-1 py-0.5">
+      <header
+        ref={handleRef}
+        className={cn(
+          "flex shrink-0 cursor-grab items-center gap-1 px-1 py-0.5 active:cursor-grabbing",
+          isDragSource && "opacity-0",
+        )}
+      >
         <span
           className={cn(
             "flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium",
-            STATUS_PILL[status],
+            getStatusPill(taskColumns, status),
           )}
         >
-          <StatusIcon status={status} className="size-3.5" />
-          {TASK_STATUS_LABELS[status]}
+          <StatusIcon status={status} column={col} className="size-3.5" />
+          {label}
         </span>
         <span className="ml-1 text-[13px] text-muted-foreground tabular-nums">
           {tasks.length}
         </span>
-        <ColumnActions
-          status={status}
-          count={tasks.length}
-          onAdd={() => setComposing(true)}
-        />
+        <span data-no-drag className="ml-auto flex items-center gap-0.5">
+          <ColumnActions
+            status={status}
+            column={col}
+            count={tasks.length}
+            onAdd={() => setComposing(true)}
+          />
+        </span>
       </header>
 
       <AnimatePresence initial={false}>
@@ -117,7 +143,7 @@ export function BoardColumn({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={REVEAL}
-            className="-m-0.5 overflow-hidden p-0.5"
+            className="-m-0.5 shrink-0 overflow-hidden p-0.5"
           >
             <NewTaskComposer
               status={status}
@@ -127,7 +153,14 @@ export function BoardColumn({
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col gap-2">
+      <motion.div
+        layoutScroll
+        data-column-list
+        className={cn(
+          "-mx-1 flex min-h-0 flex-initial flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-1 py-0.5 [scrollbar-width:thin]",
+          isDragSource && "opacity-0",
+        )}
+      >
         <AnimatePresence initial={false}>{nodes}</AnimatePresence>
         {tasks.length === 0 && slotIndex < 0 && !composing && (
           <button
@@ -139,7 +172,7 @@ export function BoardColumn({
             {emptyLabel}
           </button>
         )}
-      </div>
+      </motion.div>
 
       {!composing && tasks.length > 0 && (
         <Button
@@ -147,14 +180,15 @@ export function BoardColumn({
           variant="ghost"
           size="sm"
           onClick={() => setComposing(true)}
-          className="justify-start text-muted-foreground hover:bg-foreground/5"
+          className={cn(
+            "shrink-0 justify-start text-muted-foreground hover:bg-foreground/5",
+            isDragSource && "opacity-0",
+          )}
         >
           <HugeiconsIcon icon={Add01Icon} className="size-4" />
           Ajouter une tâche
         </Button>
       )}
-
-      <div className="min-h-2 flex-1" />
     </section>
   );
 }

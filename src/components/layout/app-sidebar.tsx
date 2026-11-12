@@ -48,6 +48,7 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { isTaskCompleted } from "@/features/tasks/lib/task-meta";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { CURRENT_USER_ID } from "@/features/team/mock";
 import { WorkspaceSwitcher } from "@/features/workspaces/components/workspace-switcher";
@@ -75,7 +76,7 @@ export function AppSidebar() {
   const { tasks, categories, openNewEvent, getMember } = useAppStore();
   const { theme, setTheme } = useTheme();
   const me = getMember(CURRENT_USER_ID);
-  const openTasks = tasks.filter((t) => t.status !== "done").length;
+  const openTasks = tasks.filter((t) => !isTaskCompleted(t)).length;
 
   const isActive = (href: string) =>
     href === "/dashboard" ? pathname === href : pathname.startsWith(href);
@@ -120,7 +121,7 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                   {item.href === "/tasks" && openTasks > 0 && (
                     <SidebarMenuBadge className="bg-primary text-white!">
-                      {openTasks}
+                      {openTasks > 99 ? "+99" : openTasks}
                     </SidebarMenuBadge>
                   )}
                 </SidebarMenuItem>

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { EmailField } from "@/features/auth/components/auth-parts";
@@ -29,7 +29,10 @@ export function ResendVerificationForm({
   return (
     <form
       onSubmit={handleSubmit(({ email }) =>
-        toast.success("Email de confirmation renvoyé", { description: email }),
+        sileo.success({
+          title: "Email de confirmation renvoyé",
+          description: email,
+        }),
       )}
     >
       <FieldGroup className="gap-4">

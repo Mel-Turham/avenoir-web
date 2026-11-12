@@ -9,7 +9,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,9 +31,12 @@ export function MemberActionsMenu({
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(member.email);
-      toast.success("Email copié", { description: member.email });
+      sileo.success({ title: "Email copié", description: member.email });
     } catch {
-      toast.error("Impossible de copier l'email");
+      sileo.error({
+        title: "Impossible de copier l'email",
+        description: "Autorisez l'accès au presse-papiers puis réessayez.",
+      });
     }
   }
 

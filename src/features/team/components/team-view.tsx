@@ -12,7 +12,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { KpiCard } from "@/components/kpi-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { TabTransition } from "@/components/tab-transition";
@@ -86,7 +86,8 @@ export function TeamView() {
         actions={
           <Button
             onClick={() =>
-              toast.info("Bientôt disponible", {
+              sileo.info({
+                title: "Bientôt disponible",
                 description:
                   "L'invitation de membres arrivera avec le backend.",
               })

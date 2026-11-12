@@ -7,7 +7,7 @@ import {
   PencilEdit01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,8 +18,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { STATUS_ORDER } from "@/features/tasks/lib/task-meta";
-import { TASK_STATUS_LABELS, type Task } from "@/features/tasks/types";
+import { StatusIcon } from "@/features/tasks/components/status-icon";
+import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
 
@@ -32,7 +32,7 @@ export function TaskActionsMenu({
   onEdit: () => void;
   className?: string;
 }) {
-  const { saveTask, deleteTask } = useAppStore();
+  const { saveTask, deleteTask, taskColumns } = useAppStore();
 
   return (
     <DropdownMenu>
@@ -58,22 +58,27 @@ export function TaskActionsMenu({
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuLabel>Déplacer vers</DropdownMenuLabel>
-          {STATUS_ORDER.filter((s) => s !== task.status).map((s) => (
-            <DropdownMenuItem
-              key={s}
-              onClick={() => saveTask({ ...task, status: s })}
-            >
-              <HugeiconsIcon icon={ArrowRight02Icon} />
-              {TASK_STATUS_LABELS[s]}
-            </DropdownMenuItem>
-          ))}
+          {taskColumns
+            .filter((c) => c.id !== task.status)
+            .map((c) => (
+              <DropdownMenuItem
+                key={c.id}
+                onClick={() => saveTask({ ...task, status: c.id })}
+              >
+                <StatusIcon status={c.id} column={c} className="size-3.5" />
+                {c.label}
+              </DropdownMenuItem>
+            ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
           onClick={() => {
             deleteTask(task.id);
-            toast("Tâche supprimée", { description: task.title });
+            sileo.show({
+              title: "Tâche supprimée",
+              description: task.title,
+            });
           }}
         >
           <HugeiconsIcon icon={Delete02Icon} />

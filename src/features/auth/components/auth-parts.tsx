@@ -5,7 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useState } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -48,7 +48,8 @@ export function GoogleSignIn() {
         size="lg"
         className="w-full gap-2.5"
         onClick={() =>
-          toast.info("Bientôt disponible", {
+          sileo.info({
+            title: "Bientôt disponible",
             description: "La connexion avec Google arrive prochainement.",
           })
         }

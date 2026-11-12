@@ -7,22 +7,74 @@ import {
   startOfDay,
   startOfWeek,
 } from "date-fns";
-import type { Task, TaskPriority, TaskStatus } from "@/features/tasks/types";
+import type { ColorKey } from "@/lib/colors";
+import { COLORS } from "@/lib/colors";
+import type {
+  Task,
+  TaskColumn,
+  TaskPriority,
+  TaskStatus,
+} from "@/features/tasks/types";
+import { DEFAULT_TASK_COLUMNS } from "@/features/tasks/types";
 import { fmt } from "@/lib/date";
 
-export const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "done"];
+export const STATUS_ORDER: TaskStatus[] = DEFAULT_TASK_COLUMNS.map((c) => c.id);
 
-export const STATUS_PILL: Record<TaskStatus, string> = {
+const DEFAULT_PILL: Record<string, string> = {
   todo: "bg-background text-foreground shadow-[0_0_0_1px_var(--border)]",
   in_progress: "bg-system-yellow/18 text-system-yellow-text",
   done: "bg-system-green/14 text-system-green-text",
 };
 
-export const STATUS_BAR: Record<TaskStatus, string> = {
+const DEFAULT_BAR: Record<string, string> = {
   todo: "bg-secondary/60",
   in_progress: "bg-system-orange/10",
   done: "bg-system-green/10",
 };
+
+export const STATUS_PILL: Record<TaskStatus, string> = { ...DEFAULT_PILL };
+export const STATUS_BAR: Record<TaskStatus, string> = { ...DEFAULT_BAR };
+
+export function getStatusOrder(columns?: TaskColumn[]) {
+  return (columns?.length ? columns : DEFAULT_TASK_COLUMNS).map((c) => c.id);
+}
+
+export function getColumn(columns: TaskColumn[] | undefined, id: string) {
+  return (columns ?? DEFAULT_TASK_COLUMNS).find((c) => c.id === id);
+}
+
+export function getStatusLabel(columns: TaskColumn[] | undefined, id: string) {
+  return getColumn(columns, id)?.label ?? id;
+}
+
+export function getStatusPill(columns: TaskColumn[] | undefined, id: string) {
+  const column = getColumn(columns, id);
+  if (DEFAULT_PILL[id] && (!column || column.color === defaultColorFor(id))) {
+    return DEFAULT_PILL[id];
+  }
+  const color = column?.color ?? "gray";
+  return cnColorPill(color);
+}
+
+export function getStatusBar(columns: TaskColumn[] | undefined, id: string) {
+  const column = getColumn(columns, id);
+  if (DEFAULT_BAR[id] && (!column || column.color === defaultColorFor(id))) {
+    return DEFAULT_BAR[id];
+  }
+  const color = column?.color ?? "gray";
+  return COLORS[color].soft;
+}
+
+function defaultColorFor(id: string): ColorKey {
+  if (id === "todo") return "gray";
+  if (id === "in_progress") return "yellow";
+  if (id === "done") return "green";
+  return "gray";
+}
+
+function cnColorPill(color: ColorKey) {
+  return `${COLORS[color].soft} ${COLORS[color].text}`;
+}
 
 export const PRIORITY_BADGE: Record<TaskPriority, string> = {
   high: "bg-system-red text-white",
@@ -75,9 +127,13 @@ export function compareBy(by: SortBy) {
         (b.dueDate?.getTime() ?? Number.POSITIVE_INFINITY);
 }
 
+export function isTaskCompleted(task: Task) {
+  return task.completed ?? task.status === "done";
+}
+
 export function isOverdue(task: Task, now = new Date()) {
   return (
-    task.status !== "done" &&
+    !isTaskCompleted(task) &&
     !!task.dueDate &&
     isBefore(task.dueDate, startOfDay(now))
   );

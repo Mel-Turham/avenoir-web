@@ -31,7 +31,7 @@ A lookup skill. When invoked with a task ("I need toasts", "what should I use fo
 | --- | --- |
 | Unstyled, accessible UI components (dialogs, popovers, menus, selects…) | [base-ui](https://base-ui.com) |
 | Command menus (⌘K palettes) | [cmdk](https://cmdk.paco.me) |
-| Toasts / notifications | [Sonner](https://sonner.emilkowal.ski) |
+| Toasts / notifications | [sileo](https://sileo.aaryan.design) |
 | One-time password / verification code inputs | [input-otp](https://input-otp.rodz.dev) |
 | Customizable GUIs / control panels | [Leva](https://github.com/pmndrs/leva) — [dialkit](https://joshpuckett.me/dialkit) is an alternative |
 
@@ -77,7 +77,7 @@ The styling split: clsx for ad-hoc conditional classes; cva when a component has
 
 ## Common mismatches to catch
 
-- **Toasts built by hand or with a modal library** → Sonner exists for exactly this.
+- **Toasts built by hand or with a modal library** → sileo exists for exactly this.
 - **A `<div>`-based dropdown/dialog with manual focus handling** → base-ui, which handles accessibility, focus trapping, and dismissal.
 - **Animating a number by re-rendering text** → NumberFlow handles digit transitions properly.
 - **Rendering a 1,000+ row list directly** → Virtuoso before reaching for pagination hacks.

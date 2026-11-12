@@ -9,7 +9,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -40,16 +40,20 @@ export function CategoryActionsMenu({
       name: `${category.name} (copie)`,
     };
     saveCategory(copy);
-    toast.success("Catégorie dupliquée", { description: copy.name });
+    sileo.success({ title: "Catégorie dupliquée", description: copy.name });
   }
 
   function remove() {
     if (categories.length <= 1) {
-      toast.error("Impossible de supprimer la dernière catégorie");
+      sileo.error({
+        title: "Impossible de supprimer la dernière catégorie",
+        description: "Créez d'abord une autre catégorie pour celle-ci.",
+      });
       return;
     }
     deleteCategory(category.id);
-    toast("Catégorie supprimée", {
+    sileo.show({
+      title: "Catégorie supprimée",
       description:
         "Ses événements et tâches ont été déplacés dans une autre catégorie.",
     });

@@ -1,6 +1,7 @@
 import { createMockEvents } from "@/features/calendar/mock";
 import { mockCategories } from "@/features/categories/mock";
 import { createMockTasks } from "@/features/tasks/mock";
+import { DEFAULT_TASK_COLUMNS } from "@/features/tasks/types";
 import { CURRENT_USER_ID, mockMembers } from "@/features/team/mock";
 import type { Workspace, WorkspaceData } from "@/features/workspaces/types";
 
@@ -26,6 +27,7 @@ function scopedTo(memberIds: string[], now: Date): WorkspaceData {
   return {
     memberIds,
     categories: mockCategories,
+    taskColumns: DEFAULT_TASK_COLUMNS,
     tasks: createMockTasks(now).filter(
       (t) => t.assigneeId && memberIds.includes(t.assigneeId),
     ),
@@ -55,6 +57,7 @@ export function createEmptyWorkspaceData(): WorkspaceData {
   return {
     memberIds: [CURRENT_USER_ID],
     categories: mockCategories,
+    taskColumns: DEFAULT_TASK_COLUMNS,
     tasks: [],
     events: [],
   };
