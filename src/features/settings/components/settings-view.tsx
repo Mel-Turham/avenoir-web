@@ -4,7 +4,7 @@ import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "next-themes";
 import { type ReactNode, useState } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -585,7 +585,10 @@ function ProfileInput({
         const next = draft.trim();
         if (!next || next === value) return setDraft(value);
         onCommit(next);
-        toast.success("Profil mis à jour");
+        sileo.success({
+          title: "Profil mis à jour",
+          description: next,
+        });
       }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
       className="w-full rounded-lg sm:w-60"

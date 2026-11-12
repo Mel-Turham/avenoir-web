@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { type ReactNode, ViewTransition } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { DetailSheet } from "@/components/layout/detail-sheet";
@@ -24,6 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function ShellContent({ children }: { children: ReactNode }) {
   const { activeWorkspace } = useAppStore();
+  const pathname = usePathname();
 
   return (
     <SidebarProvider>
@@ -32,7 +34,15 @@ function ShellContent({ children }: { children: ReactNode }) {
         key={activeWorkspace.id}
         className="h-svh min-w-0 animate-tab-in overflow-y-auto md:h-[calc(100svh-1rem)]"
       >
-        <ViewTransition>{children}</ViewTransition>
+        <ViewTransition
+          key={pathname}
+          default="none"
+          enter="auto"
+          exit="auto"
+          update="none"
+        >
+          {children}
+        </ViewTransition>
       </SidebarInset>
       <EventDialog />
       <AccentColorSync />

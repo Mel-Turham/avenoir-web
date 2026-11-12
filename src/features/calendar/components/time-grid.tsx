@@ -34,6 +34,7 @@ import { useAppStore } from "@/store/app-store";
 const HOUR_HEIGHT = 64;
 const MIN_BLOCK_HEIGHT = 26;
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
+const MAX_ALLDAY_VISIBLE = 2;
 
 type TimeGridProps = {
   days: Date[];
@@ -67,12 +68,9 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
       <DragPreviewProvider preview={preview}>
         <div ref={scrollRef} className="relative flex-1 overflow-auto">
           <div
-            className={cn(
-              "flex min-h-full flex-col",
-              !single && "min-w-[760px]",
-            )}
+            className={cn("flex min-h-full flex-col", !single && "min-w-190")}
           >
-            <div className="material-chrome sticky top-0 z-20 border-b">
+            <div className="bg-background sticky top-0 z-20 border-b">
               <div className="flex">
                 <div className="w-16 shrink-0 bg-background" />
                 {days.map((day) => {
@@ -138,6 +136,7 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
                     day={day}
                     events={events}
                     tasks={tasks}
+                    onSelectDay={onSelectDay}
                   />
                 ))}
               </div>
@@ -181,10 +180,12 @@ function AllDayCell({
   day,
   events,
   tasks,
+  onSelectDay,
 }: {
   day: Date;
   events: CalendarEvent[];
   tasks: Task[];
+  onSelectDay: (day: Date) => void;
 }) {
   const { openNewEvent, openDetail } = useAppStore();
   const { ref, isDropTarget } = useDayDrop(
@@ -192,6 +193,11 @@ function AllDayCell({
     day,
     ALLDAY_EVENT,
   );
+
+  const allDayEvents = events.filter((e) => e.allDay && occursOn(e, day));
+  const allDayTasks = tasksOn(tasks, day).filter((t) => !t.dueTime);
+  const total = allDayEvents.length + allDayTasks.length;
+  const hidden = total - MAX_ALLDAY_VISIBLE;
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: raccourci souris, le bouton « Nouvel événement » reste accessible au clavier
@@ -210,23 +216,33 @@ function AllDayCell({
         isDropTarget && "bg-primary/8",
       )}
     >
-      {events
-        .filter((e) => e.allDay && occursOn(e, day))
-        .map((event) => (
-          <DraggableEvent key={event.id} event={event} fromDay={day}>
-            <EventPill
-              event={event}
-              onClick={() => openDetail({ type: "event", id: event.id })}
-            />
-          </DraggableEvent>
-        ))}
-      {tasksOn(tasks, day)
-        .filter((t) => !t.dueTime)
+      {allDayEvents.slice(0, MAX_ALLDAY_VISIBLE).map((event) => (
+        <DraggableEvent key={event.id} event={event} fromDay={day}>
+          <EventPill
+            event={event}
+            onClick={() => openDetail({ type: "event", id: event.id })}
+          />
+        </DraggableEvent>
+      ))}
+      {allDayTasks
+        .slice(0, Math.max(MAX_ALLDAY_VISIBLE - allDayEvents.length, 0))
         .map((task) => (
           <DraggableTask key={task.id} task={task} fromDay={day}>
             <TaskChip task={task} />
           </DraggableTask>
         ))}
+      {hidden > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDay(day);
+          }}
+          className="self-start px-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
+          +{hidden} de plus…
+        </button>
+      )}
     </div>
   );
 }
@@ -319,7 +335,7 @@ function DayColumn({
 
       {today && (
         <div
-          className="pointer-events-none absolute inset-x-0 z-[2] flex items-center"
+          className="pointer-events-none absolute inset-x-0 z-2 flex items-center"
           style={{ top: nowTop }}
         >
           <span className="-ml-1 size-2.5 rounded-full bg-system-red ring-2 ring-background" />

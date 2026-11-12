@@ -31,12 +31,6 @@
       "skillPath": "skills/apple-design/SKILL.md",
       "computedHash": "f3f1d2cbc8f3e79ccddff05f4e42d34d995f057fb30ff670e4edf8c87d568b69"
     },
-    "ask-sonner": {
-      "source": "emilkowalski/skill",
-      "sourceType": "github",
-      "skillPath": "skills/ask-sonner/SKILL.md",
-      "computedHash": "0168a6a129ba0a3561ccbda3a3d8d0dc0af1d556f373e315e9479e3364420dd3"
-    },
     "break-ui": {
       "source": "emilkowalski/skill",
       "sourceType": "github",

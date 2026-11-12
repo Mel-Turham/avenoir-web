@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { ColorPicker } from "@/components/color-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,7 +79,8 @@ function WorkspaceForm({
       color,
       kind: workspace?.kind ?? "team",
     });
-    toast.success(workspace ? "Espace modifié" : "Espace créé", {
+    sileo.success({
+      title: workspace ? "Espace modifié" : "Espace créé",
       description: cleanName,
     });
     onDone();
@@ -89,7 +90,7 @@ function WorkspaceForm({
     if (!workspace) return;
     if (!confirmingDelete) return setConfirmingDelete(true);
     deleteWorkspace(workspace.id);
-    toast.success("Espace supprimé", { description: workspace.name });
+    sileo.success({ title: "Espace supprimé", description: workspace.name });
     onDone();
   }
 

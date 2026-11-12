@@ -10,7 +10,7 @@ import {
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import {
   DetailBody,
   DetailFooter,
@@ -193,7 +193,10 @@ export function EventDetails({ id }: { id: string }) {
           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
           onClick={() => {
             deleteEvent(event.id);
-            toast("Événement supprimé", { description: event.title });
+            sileo.show({
+              title: "Événement supprimé",
+              description: event.title,
+            });
           }}
         >
           <HugeiconsIcon icon={Delete02Icon} />

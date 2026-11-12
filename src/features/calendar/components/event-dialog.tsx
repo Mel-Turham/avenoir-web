@@ -10,7 +10,7 @@ import {
   startOfHour,
 } from "date-fns";
 import { type FormEvent, useState } from "react";
-import { toast } from "sonner";
+import { sileo } from "sileo";
 import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -164,7 +164,8 @@ function EventForm({
       attendeeIds: values.attendeeIds,
       status: values.status,
     });
-    toast.success(event ? "Événement modifié" : "Événement créé", {
+    sileo.success({
+      title: event ? "Événement modifié" : "Événement créé",
       description: title,
     });
     closeEventDialog();
@@ -173,7 +174,10 @@ function EventForm({
   function handleDelete() {
     if (!event) return;
     deleteEvent(event.id);
-    toast("Événement supprimé", { description: event.title });
+    sileo.show({
+      title: "Événement supprimé",
+      description: event.title,
+    });
     closeEventDialog();
   }
 
