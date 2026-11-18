@@ -2,6 +2,7 @@
 
 import { useDraggable } from "@dnd-kit/react";
 import { motion } from "motion/react";
+import { memo } from "react";
 import { TaskCardView } from "@/features/tasks/components/task-card-view";
 import {
   TASK_DND_TYPE,
@@ -15,14 +16,14 @@ import { useAppStore } from "@/store/app-store";
 
 type TaskCardProps = {
   task: Task;
-  onEdit: () => void;
+  onEdit: (task: Task) => void;
   collapsed?: "first" | "rest";
   animateLayout?: boolean;
   animateEnter?: boolean;
   settling?: boolean;
 };
 
-export function TaskCard({
+export const TaskCard = memo(function TaskCard({
   task,
   onEdit,
   collapsed,
@@ -74,8 +75,13 @@ export function TaskCard({
           collapsed && "invisible absolute inset-x-0 top-0",
         )}
       >
-        <TaskCardView task={task} interactive kanban onEdit={onEdit} />
+        <TaskCardView
+          task={task}
+          interactive
+          kanban
+          onEdit={() => onEdit(task)}
+        />
       </div>
     </motion.div>
   );
-}
+});
