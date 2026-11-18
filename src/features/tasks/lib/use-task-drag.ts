@@ -77,8 +77,17 @@ export function useTaskDrag(options: Options = {}) {
     optionsRef.current = options;
   });
 
+  const moveFrameRef = useRef(0);
+  const moveIdRef = useRef<string | null>(null);
+
+  const cancelMoveFrame = () => {
+    if (moveFrameRef.current) cancelAnimationFrame(moveFrameRef.current);
+    moveFrameRef.current = 0;
+  };
+
   useEffect(
     () => () => {
+      if (moveFrameRef.current) cancelAnimationFrame(moveFrameRef.current);
       if (dropTimerRef.current) window.clearTimeout(dropTimerRef.current);
       if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
     },
@@ -131,6 +140,7 @@ export function useTaskDrag(options: Options = {}) {
   }, [activeId]);
 
   const finish = () => {
+    cancelMoveFrame();
     markDragEnd();
     optionsRef.current.onFinish?.();
     pointerRef.current = null;
@@ -187,15 +197,25 @@ export function useTaskDrag(options: Options = {}) {
     updatePlacement(null);
   };
 
+  // `pointermove` peut tomber plusieurs fois par frame : chaque calcul de
+  // placement lit la géométrie (getBoundingClientRect / getComputedStyle),
+  // on le regroupe donc en un seul passage par frame.
   const onDragMove = ({ operation }: DragMoveEvent) => {
     const { source, position } = operation;
     if (!source) return;
-    const pointer = { x: position.current.x, y: position.current.y };
-    pointerRef.current = pointer;
-    syncPlacement(pointer, String(source.id));
+    pointerRef.current = { x: position.current.x, y: position.current.y };
+    moveIdRef.current = String(source.id);
+    if (moveFrameRef.current) return;
+    moveFrameRef.current = requestAnimationFrame(() => {
+      moveFrameRef.current = 0;
+      const pointer = pointerRef.current;
+      const id = moveIdRef.current;
+      if (pointer && id && !pendingRef.current) syncPlacement(pointer, id);
+    });
   };
 
   const onDragEnd = ({ operation, canceled }: DragEndEvent) => {
+    cancelMoveFrame();
     const { source, position } = operation;
     if (!source) {
       finish();

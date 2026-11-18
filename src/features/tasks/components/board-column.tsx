@@ -4,7 +4,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, useState } from "react";
+import { memo, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ColumnActions } from "@/features/tasks/components/column-actions";
 import { DropSlot } from "@/features/tasks/components/drop-slot";
@@ -25,20 +25,38 @@ type BoardColumnProps = {
   tasks: Task[];
   activeId: string | null;
   activeTask: Task | null;
-  placement: Placement | null;
+  slotIndex: number;
   settledId: string | null;
   emptyLabel: string;
   onEdit: (task: Task) => void;
 };
 
-export function BoardColumn({
+/**
+ * Index de l'emplacement fantôme dans une colonne (-1 si aucun). Calculé par
+ * le board pour que seules les colonnes dont l'emplacement change se re-rendent
+ * pendant le drag (`BoardColumn` est mémoïsé).
+ */
+export function slotIndexFor(
+  status: TaskStatus,
+  tasks: Task[],
+  activeId: string | null,
+  placement: Placement | null,
+) {
+  if (!activeId) return -1;
+  const originIndex = tasks.findIndex((task) => task.id === activeId);
+  const others = tasks.length - (originIndex >= 0 ? 1 : 0);
+  if (placement?.status === status) return Math.min(placement.index, others);
+  return originIndex >= 0 && placement === null ? originIndex : -1;
+}
+
+export const BoardColumn = memo(function BoardColumn({
   status,
   column,
   index,
   tasks,
   activeId,
   activeTask,
-  placement,
+  slotIndex,
   settledId,
   emptyLabel,
   onEdit,
@@ -53,15 +71,6 @@ export function BoardColumn({
   });
   const [composing, setComposing] = useState(false);
 
-  const originIndex = tasks.findIndex((task) => task.id === activeId);
-  const others = tasks.length - (originIndex >= 0 ? 1 : 0);
-  const slotIndex =
-    placement?.status === status
-      ? Math.min(placement.index, others)
-      : originIndex >= 0 && placement === null
-        ? originIndex
-        : -1;
-
   const nodes: ReactNode[] = [];
   let visibleIndex = 0;
   const slot = activeTask && <DropSlot key="drop-slot" task={activeTask} />;
@@ -72,7 +81,7 @@ export function BoardColumn({
         <TaskCard
           key={task.id}
           task={task}
-          onEdit={() => onEdit(task)}
+          onEdit={onEdit}
           collapsed={index === 0 ? "first" : "rest"}
           animateLayout={false}
         />,
@@ -84,7 +93,7 @@ export function BoardColumn({
       <TaskCard
         key={task.id}
         task={task}
-        onEdit={() => onEdit(task)}
+        onEdit={onEdit}
         animateLayout={task.id !== settledId}
         animateEnter={task.id !== settledId}
         settling={task.id === settledId}
@@ -191,4 +200,4 @@ export function BoardColumn({
       )}
     </section>
   );
-}
+});

@@ -10,8 +10,11 @@ import {
 } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { BoardColumn } from "@/features/tasks/components/board-column";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  BoardColumn,
+  slotIndexFor,
+} from "@/features/tasks/components/board-column";
 import { LiftedCard } from "@/features/tasks/components/lifted-card";
 import { TaskCardView } from "@/features/tasks/components/task-card-view";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
@@ -164,6 +167,13 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
     }, REALIGN_DURATION);
   };
 
+  // Tableaux stables : `byStatus` filtre à chaque appel, ce qui cassait la
+  // mémoïsation des colonnes et re-rendait tout le board à chaque mouvement.
+  const tasksByColumn = useMemo(
+    () => new Map(taskColumns.map((column) => [column.id, byStatus(column.id)])),
+    [byStatus, taskColumns],
+  );
+
   const drag = useTaskDrag({
     resolveColumn: (pointer) => {
       pointerRef.current = pointer;
@@ -266,21 +276,29 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
             !snapping && "snap-none",
           )}
         >
-          {taskColumns.map((column, index) => (
-            <BoardColumn
-              key={column.id}
-              status={column.id}
-              column={column}
-              index={index}
-              tasks={byStatus(column.id)}
-              activeId={drag.activeId}
-              activeTask={drag.activeTask}
-              placement={drag.placement}
-              settledId={drag.settledId}
-              emptyLabel={emptyLabel}
-              onEdit={onEdit}
-            />
-          ))}
+          {taskColumns.map((column, index) => {
+            const columnTasks = tasksByColumn.get(column.id) ?? [];
+            return (
+              <BoardColumn
+                key={column.id}
+                status={column.id}
+                column={column}
+                index={index}
+                tasks={columnTasks}
+                activeId={drag.activeId}
+                activeTask={drag.activeTask}
+                slotIndex={slotIndexFor(
+                  column.id,
+                  columnTasks,
+                  drag.activeId,
+                  drag.placement,
+                )}
+                settledId={drag.settledId}
+                emptyLabel={emptyLabel}
+                onEdit={onEdit}
+              />
+            );
+          })}
         </motion.div>
         {(["left", "right"] as const).map((side) => (
           <div
@@ -315,7 +333,7 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
           }
           const column = taskColumns.find((c) => c.id === id);
           if (column) {
-            const columnTasks = byStatus(column.id);
+            const columnTasks = tasksByColumn.get(column.id) ?? [];
             return (
               <LiftedCard className="bg-board-column" rotate={1.5} scale={1.02}>
                 <section className="flex max-h-[70vh] min-h-0 w-[320px] flex-col gap-2 rounded-2xl bg-board-column p-2">
