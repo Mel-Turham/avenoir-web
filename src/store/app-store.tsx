@@ -15,6 +15,10 @@ import type {
   Message,
 } from "@/features/chat/types";
 import type { Category } from "@/features/categories/types";
+import {
+  createMockNotifications,
+  } from "@/features/notifications/mock";
+import type { AppNotification } from "@/features/notifications/types";
 import { defaultSettings } from "@/features/settings/mock";
 import type { Settings } from "@/features/settings/types";
 import { compareBy, type SortBy } from "@/features/tasks/lib/task-meta";
@@ -58,6 +62,8 @@ type State = {
   settings: Settings;
   eventDialog: EventDialogState;
   detail: DetailTarget | null;
+  notifications: AppNotification[];
+  chatFocusId: string | null;
 };
 
 type WorkspaceAction =
@@ -99,7 +105,13 @@ type Action =
   | { type: "eventDialog/open"; event?: CalendarEvent; draft?: EventDraft }
   | { type: "eventDialog/close" }
   | { type: "detail/open"; target: DetailTarget }
-  | { type: "detail/close" };
+  | { type: "detail/close" }
+  | { type: "notification/push"; notification: AppNotification }
+  | { type: "notification/read"; id: string; read: boolean; at: string }
+  | { type: "notification/readAll"; at: string }
+  | { type: "notification/archive"; id: string; archived: boolean; at: string }
+  | { type: "notification/respond"; id: string; accept: boolean; at: string }
+  | { type: "chat/focus"; conversationId: string | null };
 
 function upsert<T extends { id: string }>(list: T[], item: T) {
   return list.some((i) => i.id === item.id)
@@ -355,6 +367,91 @@ function reducer(state: State, action: Action): State {
         workspaces.find((w) => w.kind === "personal") ?? workspaces[0];
       return switchTo(next, fallback.id);
     }
+    case "notification/push":
+      if (state.notifications.some((n) => n.id === action.notification.id)) {
+        return state;
+      }
+      return {
+        ...state,
+        notifications: [action.notification, ...state.notifications],
+      };
+    case "notification/read":
+      return {
+        ...state,
+        notifications: state.notifications.map((n) =>
+          n.id === action.id
+            ? { ...n, readAt: action.read ? action.at : null }
+            : n,
+        ),
+      };
+    case "notification/readAll":
+      return {
+        ...state,
+        notifications: state.notifications.map((n) =>
+          n.readAt || n.archivedAt ? n : { ...n, readAt: action.at },
+        ),
+      };
+    case "notification/archive":
+      return {
+        ...state,
+        notifications: state.notifications.map((n) =>
+          n.id === action.id
+            ? {
+                ...n,
+                archivedAt: action.archived ? action.at : null,
+                readAt: n.readAt ?? action.at,
+              }
+            : n,
+        ),
+      };
+    case "notification/respond": {
+      const target = state.notifications.find((n) => n.id === action.id);
+      if (!target || target.payload.kind !== "invitation") return state;
+      const invitation = target.payload;
+      const notifications = state.notifications.map((n) =>
+        n.id === action.id
+          ? {
+              ...n,
+              readAt: n.readAt ?? action.at,
+              payload: {
+                ...invitation,
+                status: action.accept ? ("accepted" as const) : ("declined" as const),
+              },
+            }
+          : n,
+      );
+      if (!action.accept || state.workspaceData[target.workspaceId]) {
+        return { ...state, notifications };
+      }
+      const empty = createEmptyWorkspaceData(new Date(action.at));
+      return {
+        ...state,
+        notifications,
+        workspaces: [
+          ...state.workspaces,
+          {
+            id: target.workspaceId,
+            name: invitation.workspaceName,
+            color: invitation.workspaceColor,
+            kind: "team",
+          },
+        ],
+        workspaceData: {
+          ...state.workspaceData,
+          [target.workspaceId]: {
+            ...empty,
+            memberships: [
+              ...(target.actorId
+                ? [{ memberId: target.actorId, role: "owner" as const, joinedAt: action.at }]
+                : []),
+              { memberId: CURRENT_USER_ID, role: invitation.role, joinedAt: action.at },
+            ],
+          },
+        },
+      };
+    }
+    case "chat/focus":
+      return { ...state, chatFocusId: action.conversationId };
     case "workspace/switch":
       return switchTo(state, action.id);
     case "settings/update":
@@ -407,14 +504,18 @@ function readActiveWorkspaceId() {
 }
 
 function init(): State {
+  const now = new Date();
+  const workspaceData = createMockWorkspaceData(now);
   return {
     workspaces: mockWorkspaces,
     activeWorkspaceId: readActiveWorkspaceId(),
-    workspaceData: createMockWorkspaceData(new Date()),
+    workspaceData,
     allMembers: mockMembers,
     settings: defaultSettings,
     eventDialog: { open: false },
     detail: null,
+    notifications: createMockNotifications(now, workspaceData),
+    chatFocusId: null,
   };
 }
 
@@ -461,6 +562,12 @@ type Store = Omit<State, "workspaceData" | "allMembers"> & {
   saveTaskColumn: (column: TaskColumn) => void;
   moveTaskColumn: (id: string, beforeId: string | null) => void;
   updateSettings: (settings: Settings) => void;
+  pushNotification: (notification: AppNotification) => void;
+  setNotificationRead: (id: string, read?: boolean) => void;
+  markAllNotificationsRead: () => void;
+  archiveNotification: (id: string, archived?: boolean) => void;
+  respondToInvitation: (id: string, accept: boolean) => void;
+  focusConversation: (conversationId: string | null) => void;
   openNewEvent: (draft?: EventDraft) => void;
   openEditEvent: (event: CalendarEvent) => void;
   closeEventDialog: () => void;
@@ -611,6 +718,36 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       dispatch({ type: "taskColumn/move", id, beforeId }),
     updateSettings: (settings) =>
       dispatch({ type: "settings/update", settings }),
+    pushNotification: (notification) =>
+      dispatch({
+        type: "notification/push",
+        notification: { ...notification, createdAt: new Date().toISOString() },
+      }),
+    setNotificationRead: (id, read = true) =>
+      dispatch({
+        type: "notification/read",
+        id,
+        read,
+        at: new Date().toISOString(),
+      }),
+    markAllNotificationsRead: () =>
+      dispatch({ type: "notification/readAll", at: new Date().toISOString() }),
+    archiveNotification: (id, archived = true) =>
+      dispatch({
+        type: "notification/archive",
+        id,
+        archived,
+        at: new Date().toISOString(),
+      }),
+    respondToInvitation: (id, accept) =>
+      dispatch({
+        type: "notification/respond",
+        id,
+        accept,
+        at: new Date().toISOString(),
+      }),
+    focusConversation: (conversationId) =>
+      dispatch({ type: "chat/focus", conversationId }),
     openNewEvent: (draft) => dispatch({ type: "eventDialog/open", draft }),
     openEditEvent: (event) => dispatch({ type: "eventDialog/open", event }),
     closeEventDialog: () => dispatch({ type: "eventDialog/close" }),

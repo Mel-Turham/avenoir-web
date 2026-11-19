@@ -2,7 +2,7 @@
 
 import { BubbleChatIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -16,7 +16,13 @@ import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
 
 export function ChatView() {
-  const { conversations, messages, activeWorkspace } = useAppStore();
+  const {
+    conversations,
+    messages,
+    activeWorkspace,
+    chatFocusId,
+    focusConversation,
+  } = useAppStore();
   const isWide = useMediaQuery("(min-width: 1280px)");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [paneOpen, setPaneOpen] = useState(true);
@@ -33,6 +39,16 @@ export function ChatView() {
     setPaneOpen(true);
     setSheetOpen(false);
   }
+
+  useEffect(() => {
+    if (!chatFocusId) return;
+    if (conversations.some((c) => c.id === chatFocusId)) {
+      setActiveId(chatFocusId);
+      setPaneOpen(true);
+      setSheetOpen(false);
+    }
+    focusConversation(null);
+  }, [chatFocusId, conversations, focusConversation]);
 
   function toggleDetails() {
     if (isWide) setPaneOpen((open) => !open);

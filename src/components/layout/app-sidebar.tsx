@@ -9,6 +9,7 @@ import {
   DashboardSquare01Icon,
   Logout01Icon,
   Moon02Icon,
+  Notification03Icon,
   PaintBoardIcon,
   Settings02Icon,
   Sun03Icon,
@@ -76,10 +77,23 @@ const THEMES = [
   { id: "system", label: "Système", icon: ComputerIcon },
 ] as const;
 
-export function AppSidebar() {
+export function AppSidebar({
+  onOpenNotifications,
+}: {
+  onOpenNotifications: () => void;
+}) {
   const pathname = usePathname();
-  const { tasks, categories, messages, openNewEvent, getMember } =
-    useAppStore();
+  const {
+    tasks,
+    categories,
+    messages,
+    notifications,
+    openNewEvent,
+    getMember,
+  } = useAppStore();
+  const unreadNotifications = notifications.filter(
+    (n) => !n.readAt && !n.archivedAt,
+  ).length;
   const { theme, setTheme } = useTheme();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -131,6 +145,23 @@ export function AppSidebar() {
           <SidebarGroupLabel>Général</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Notifications"
+                  onClick={() => {
+                    if (isMobile) setOpenMobile(false);
+                    onOpenNotifications();
+                  }}
+                >
+                  <HugeiconsIcon icon={Notification03Icon} />
+                  <span>Notifications</span>
+                </SidebarMenuButton>
+                {unreadNotifications > 0 && (
+                  <SidebarMenuBadge className="bg-system-red text-white!">
+                    {unreadNotifications > 99 ? "+99" : unreadNotifications}
+                  </SidebarMenuBadge>
+                )}
+              </SidebarMenuItem>
               {NAV_MAIN.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
