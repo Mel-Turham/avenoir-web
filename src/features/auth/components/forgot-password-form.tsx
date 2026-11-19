@@ -31,7 +31,7 @@ export function ForgotPasswordForm() {
           error={errors.email?.message}
           {...register("email")}
         />
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" className="h-10 w-full">
           Envoyer le lien de réinitialisation
         </Button>
       </FieldGroup>

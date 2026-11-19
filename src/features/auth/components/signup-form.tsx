@@ -97,7 +97,7 @@ export function SignupForm() {
             </FieldError>
           )}
         </div>
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" className="h-10 w-full">
           Créer mon compte
         </Button>
       </FieldGroup>

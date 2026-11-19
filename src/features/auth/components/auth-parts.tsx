@@ -45,8 +45,7 @@ export function GoogleSignIn() {
       <Button
         type="button"
         variant="outline"
-        size="lg"
-        className="w-full gap-2.5"
+        className="h-10 w-full gap-2.5"
         onClick={() =>
           sileo.info({
             title: "Bientôt disponible",

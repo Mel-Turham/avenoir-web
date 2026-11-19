@@ -1,4 +1,3 @@
-const STORAGE_KEY = "avenoir.notification-sound";
 const MIN_GAP = 900;
 const VOLUME = 0.32;
 
@@ -29,20 +28,6 @@ export function unlockNotificationSound() {
   return ctx?.state === "running";
 }
 
-export function isNotificationSoundEnabled() {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
-
-export function setNotificationSoundEnabled(enabled: boolean) {
-  try {
-    localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
-  } catch {}
-}
-
 function chime(ctx: AudioContext) {
   const start = ctx.currentTime + 0.02;
   const master = ctx.createGain();
@@ -71,7 +56,6 @@ function chime(ctx: AudioContext) {
 }
 
 export function playNotificationSound() {
-  if (!isNotificationSoundEnabled()) return;
   const ctx = getContext();
   if (!ctx) return;
   const now = performance.now();

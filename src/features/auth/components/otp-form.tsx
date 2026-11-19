@@ -71,7 +71,7 @@ export function OtpForm() {
           {errors.code.message}
         </FieldError>
       )}
-      <Button type="submit" size="lg" className="w-full">
+      <Button type="submit" className="h-10 w-full">
         Vérifier le code
       </Button>
     </form>

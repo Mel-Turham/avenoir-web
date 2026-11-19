@@ -43,7 +43,7 @@ export function ResendVerificationForm({
             {...register("email")}
           />
         )}
-        <Button type="submit" size="lg" variant="outline" className="w-full">
+        <Button type="submit" variant="outline" className="h-10 w-full">
           Renvoyer l’email de confirmation
         </Button>
       </FieldGroup>

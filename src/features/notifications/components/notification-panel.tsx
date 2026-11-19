@@ -4,11 +4,9 @@ import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
   Notification03Icon,
-  VolumeHighIcon,
-  VolumeOffIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,19 +16,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { NotificationItem } from "@/features/notifications/components/notification-item";
 import { dayGroup } from "@/features/notifications/lib/notification-content";
-import {
-  isNotificationSoundEnabled,
-  playNotificationSound,
-  setNotificationSoundEnabled,
-  unlockNotificationSound,
-} from "@/features/notifications/lib/notification-sound";
 import type {
   AppNotification,
   NotificationFilter,
@@ -67,21 +54,6 @@ export function NotificationPanel({
 }) {
   const { notifications, markAllNotificationsRead } = useAppStore();
   const [filter, setFilter] = useState<NotificationFilter>("all");
-  const [sound, setSound] = useState(true);
-
-  useEffect(() => {
-    if (open) setSound(isNotificationSoundEnabled());
-  }, [open]);
-
-  function toggleSound() {
-    const next = !sound;
-    setSound(next);
-    setNotificationSoundEnabled(next);
-    if (next) {
-      unlockNotificationSound();
-      window.setTimeout(playNotificationSound, 60);
-    }
-  }
 
   const active = notifications.filter((n) => !n.archivedAt);
   const counts: Record<NotificationFilter, number> = {
@@ -110,47 +82,27 @@ export function NotificationPanel({
       <SheetContent
         side="left"
         showCloseButton={false}
-        className="w-full gap-0 p-0 sm:max-w-md"
+        className="gap-0 bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-full data-[side=left]:max-w-none sm:data-[side=left]:w-md sm:data-[side=left]:max-w-md"
       >
-        <header className="flex items-center gap-2 px-4 pt-4 pb-3">
+        <header className="flex items-center gap-1 px-4 pt-4 pb-3 sm:gap-2">
           <div className="min-w-0 flex-1">
             <SheetTitle className="text-base font-semibold">Notifications</SheetTitle>
-            <SheetDescription className="text-xs">
+            <SheetDescription className="truncate text-xs">
               {counts.unread === 0
                 ? "Tout est lu"
                 : `${counts.unread} non lue${counts.unread > 1 ? "s" : ""}`}
             </SheetDescription>
           </div>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={toggleSound}
-                  aria-pressed={sound}
-                  aria-label={
-                    sound
-                      ? "Couper le son des notifications"
-                      : "Activer le son des notifications"
-                  }
-                  className="text-muted-foreground"
-                />
-              }
-            >
-              <HugeiconsIcon icon={sound ? VolumeHighIcon : VolumeOffIcon} />
-            </TooltipTrigger>
-            <TooltipContent>{sound ? "Son activé" : "Son coupé"}</TooltipContent>
-          </Tooltip>
           <Button
             variant="ghost"
             size="sm"
             disabled={counts.unread === 0}
             onClick={markAllNotificationsRead}
-            className="text-muted-foreground"
+            aria-label="Tout marquer comme lu"
+            className="text-muted-foreground max-sm:size-7 max-sm:px-0"
           >
             <HugeiconsIcon icon={CheckmarkCircle02Icon} />
-            Tout marquer comme lu
+            <span className="hidden sm:inline">Tout marquer comme lu</span>
           </Button>
           <SheetClose
             render={
@@ -185,7 +137,7 @@ export function NotificationPanel({
           </Tabs>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto border-t px-2 pb-4 [scrollbar-width:thin]">
+        <div className="min-h-0 flex-1 overflow-y-auto border-t pb-4 [scrollbar-width:thin]">
           {groups.length === 0 ? (
             <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -199,10 +151,10 @@ export function NotificationPanel({
           ) : (
             groups.map((group) => (
               <section key={group.label} className="pt-3">
-                <h3 className="px-3 pb-1.5 text-xs font-medium text-muted-foreground">
+                <h3 className="border-b px-4 pb-2 text-xs font-medium text-muted-foreground">
                   {group.label}
                 </h3>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col">
                   {group.items.map((notification) => (
                     <NotificationItem
                       key={notification.id}

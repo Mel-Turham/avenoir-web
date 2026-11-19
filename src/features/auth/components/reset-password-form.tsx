@@ -45,7 +45,7 @@ export function ResetPasswordForm() {
           error={errors.confirmPassword?.message}
           {...register("confirmPassword")}
         />
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" className="h-10 w-full">
           Réinitialiser le mot de passe
         </Button>
       </FieldGroup>
