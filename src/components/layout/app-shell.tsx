@@ -1,12 +1,14 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { type ReactNode, ViewTransition } from "react";
+import { type ReactNode, useState, ViewTransition } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { DetailSheet } from "@/components/layout/detail-sheet";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventDialog } from "@/features/calendar/components/event-dialog";
+import { NotificationPanel } from "@/features/notifications/components/notification-panel";
+import { NotificationPopups } from "@/features/notifications/components/notification-popups";
 import { AccentColorSync } from "@/features/settings/components/accent-color-sync";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { AppStoreProvider, useAppStore } from "@/store/app-store";
@@ -26,10 +28,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 function ShellContent({ children }: { children: ReactNode }) {
   const { activeWorkspace } = useAppStore();
   const pathname = usePathname();
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar onOpenNotifications={() => setNotificationsOpen(true)} />
       <SidebarInset
         key={activeWorkspace.id}
         className="h-svh min-w-0 animate-tab-in overflow-y-auto md:h-[calc(100svh-1rem)]"
@@ -47,6 +50,11 @@ function ShellContent({ children }: { children: ReactNode }) {
       <EventDialog />
       <AccentColorSync />
       <DetailSheet />
+      <NotificationPanel
+        open={notificationsOpen}
+        onOpenChange={setNotificationsOpen}
+      />
+      <NotificationPopups onOpenPanel={() => setNotificationsOpen(true)} />
     </SidebarProvider>
   );
 }
