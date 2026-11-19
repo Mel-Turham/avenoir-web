@@ -16,6 +16,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LoadRing } from "@/features/team/components/load-ring";
 import { MemberActionsMenu } from "@/features/team/components/member-actions-menu";
+import { RoleBadge } from "@/features/team/components/role-badge";
 import {
   MemberAvatar,
   STATUS_DOT,
@@ -208,15 +209,18 @@ export function MemberTable({
                         />
                       </div>
                       <div className="min-w-0">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            openDetail({ type: "member", id: member.id })
-                          }
-                          className="block truncate font-medium transition-colors hover:text-primary"
-                        >
-                          {member.name}
-                        </button>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openDetail({ type: "member", id: member.id })
+                            }
+                            className="block truncate font-medium transition-colors hover:text-primary"
+                          >
+                            {member.name}
+                          </button>
+                          <RoleBadge memberId={member.id} />
+                        </div>
                         <p className="truncate text-xs text-muted-foreground">
                           {member.role} · {DEPARTMENT_LABELS[member.department]}
                         </p>

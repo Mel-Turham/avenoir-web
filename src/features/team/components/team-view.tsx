@@ -12,7 +12,6 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
-import { sileo } from "sileo";
 import { KpiCard } from "@/components/kpi-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { TabTransition } from "@/components/tab-transition";
@@ -26,14 +25,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { InviteMemberDialog } from "@/features/team/components/invite-member-dialog";
 import { MemberCard } from "@/features/team/components/member-card";
 import { MemberTable } from "@/features/team/components/member-table";
+import { PendingInvitations } from "@/features/team/components/pending-invitations";
 import { useTeamStats } from "@/features/team/lib/team-stats";
 import {
   DEPARTMENT_LABELS,
   type Department,
   type MemberStatus,
 } from "@/features/team/types";
+import { canManageMembers } from "@/features/workspaces/lib/roles";
+import { useAppStore } from "@/store/app-store";
 
 type Layout = "cards" | "table";
 type StatusFilter = MemberStatus | "all";
@@ -56,6 +59,9 @@ export function TeamView() {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [department, setDepartment] = useState<Department | "all">("all");
   const [query, setQuery] = useState("");
+  const [inviting, setInviting] = useState(false);
+  const { myRole, invitations } = useAppStore();
+  const canManage = canManageMembers(myRole);
 
   const countBy = (s: StatusFilter) =>
     s === "all"
@@ -84,18 +90,12 @@ export function TeamView() {
         title="Équipe"
         description={`${members.length} ${members.length === 1 ? "membre" : "membres"} · ${countBy("available")} ${countBy("available") === 1 ? "disponible" : "disponibles"} maintenant`}
         actions={
-          <Button
-            onClick={() =>
-              sileo.info({
-                title: "Bientôt disponible",
-                description:
-                  "L'invitation de membres arrivera avec le backend.",
-              })
-            }
-          >
-            <HugeiconsIcon icon={UserAdd01Icon} />
-            <span className="hidden sm:inline">Inviter un membre</span>
-          </Button>
+          canManage && (
+            <Button onClick={() => setInviting(true)}>
+              <HugeiconsIcon icon={UserAdd01Icon} />
+              <span className="hidden sm:inline">Inviter des membres</span>
+            </Button>
+          )
         }
       />
 
@@ -106,7 +106,11 @@ export function TeamView() {
             accent="blue"
             label="Membres"
             value={String(members.length)}
-            detail="dans l’équipe"
+            detail={
+              invitations.length > 0
+                ? `+ ${invitations.length} ${invitations.length === 1 ? "invitation" : "invitations"} en attente`
+                : "dans l’espace"
+            }
           />
           <KpiCard
             icon={<HugeiconsIcon icon={UserCheck01Icon} />}
@@ -224,7 +228,11 @@ export function TeamView() {
             />
           )}
         </TabTransition>
+
+        <PendingInvitations canManage={canManage} />
       </div>
+
+      <InviteMemberDialog open={inviting} onOpenChange={setInviting} />
     </div>
   );
 }

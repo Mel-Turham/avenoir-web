@@ -6,20 +6,36 @@ import {
   Copy01Icon,
   Mail01Icon,
   MoreHorizontalIcon,
+  Shield01Icon,
+  UserRemove01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
+import { useState } from "react";
 import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { CURRENT_USER_ID } from "@/features/team/mock";
 import type { Member } from "@/features/team/types";
+import {
+  canManageMembers,
+  INVITABLE_ROLES,
+  ROLE_LABELS,
+} from "@/features/workspaces/lib/roles";
+import type { WorkspaceRole } from "@/features/workspaces/types";
 import { cn } from "@/lib/utils";
+import { useAppStore } from "@/store/app-store";
 
 export function MemberActionsMenu({
   member,
@@ -28,6 +44,34 @@ export function MemberActionsMenu({
   member: Member;
   className?: string;
 }) {
+  const { activeWorkspace, myRole, roleOf, updateMemberRole, removeMember } =
+    useAppStore();
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const role = roleOf(member.id);
+  const manageable =
+    canManageMembers(myRole) &&
+    member.id !== CURRENT_USER_ID &&
+    role !== null &&
+    role !== "owner";
+
+  function changeRole(next: WorkspaceRole) {
+    if (next === role) return;
+    updateMemberRole(member.id, next);
+    sileo.success({
+      title: "Rôle mis à jour",
+      description: `${member.name} est maintenant ${ROLE_LABELS[next].toLowerCase()}.`,
+    });
+  }
+
+  function handleRemove() {
+    if (!confirmingRemove) return setConfirmingRemove(true);
+    removeMember(member.id);
+    sileo.success({
+      title: "Membre retiré",
+      description: `${member.name} n’a plus accès à ${activeWorkspace.name}.`,
+    });
+  }
+
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(member.email);
@@ -41,7 +85,11 @@ export function MemberActionsMenu({
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (!open) setConfirmingRemove(false);
+      }}
+    >
       <DropdownMenuTrigger
         render={
           <Button
@@ -78,6 +126,37 @@ export function MemberActionsMenu({
           <HugeiconsIcon icon={Copy01Icon} />
           Copier l'email
         </DropdownMenuItem>
+        {manageable && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <HugeiconsIcon icon={Shield01Icon} />
+                Changer le rôle
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-40">
+                <DropdownMenuRadioGroup
+                  value={role}
+                  onValueChange={(value) => changeRole(value as WorkspaceRole)}
+                >
+                  {INVITABLE_ROLES.map((item) => (
+                    <DropdownMenuRadioItem key={item} value={item}>
+                      {ROLE_LABELS[item]}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuItem
+              variant="destructive"
+              closeOnClick={confirmingRemove}
+              onClick={handleRemove}
+            >
+              <HugeiconsIcon icon={UserRemove01Icon} />
+              {confirmingRemove ? "Confirmer le retrait" : "Retirer de l’espace"}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
