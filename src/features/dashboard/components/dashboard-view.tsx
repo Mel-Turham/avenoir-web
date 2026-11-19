@@ -323,7 +323,7 @@ export function DashboardView() {
                   return (
                     <li
                       key={task.id}
-                      className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/40"
+                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5"
                     >
                       <Checkbox
                         checked={false}
@@ -335,23 +335,44 @@ export function DashboardView() {
                       <span className="hidden w-16 shrink-0 font-mono text-xs text-muted-foreground sm:block">
                         {taskKey(task, getCategory(task.categoryId)?.name)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openDetail({ type: "task", id: task.id })
-                        }
-                        className="min-w-0 flex-1 truncate text-left text-sm font-medium transition-colors hover:text-primary"
-                      >
-                        {task.title}
-                      </button>
-                      <PriorityChip
-                        task={task}
-                        interactive={false}
-                        variant="badge"
-                      />
+                      <div className="min-w-0 flex-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openDetail({ type: "task", id: task.id })
+                          }
+                          className="block w-full truncate text-left text-sm font-medium transition-colors hover:text-primary"
+                        >
+                          {task.title}
+                        </button>
+                        <span className="mt-1 flex min-w-0 items-center gap-2 sm:hidden">
+                          <PriorityChip
+                            task={task}
+                            interactive={false}
+                            variant="badge"
+                          />
+                          <span
+                            className={cn(
+                              "truncate text-xs",
+                              due?.overdue
+                                ? "font-medium text-system-red-text"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            {due ? due.label : "Sans échéance"}
+                          </span>
+                        </span>
+                      </div>
+                      <span className="hidden shrink-0 sm:block">
+                        <PriorityChip
+                          task={task}
+                          interactive={false}
+                          variant="badge"
+                        />
+                      </span>
                       <span
                         className={cn(
-                          "hidden w-28 shrink-0 text-right text-xs md:block",
+                          "hidden w-28 shrink-0 text-right text-xs sm:block",
                           due?.overdue
                             ? "font-medium text-system-red-text"
                             : "text-muted-foreground",
@@ -421,7 +442,7 @@ export function DashboardView() {
                         {stats.activity ?? member.role}
                       </span>
                     </span>
-                    <span className="text-xs text-muted-foreground tabular-nums">
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                       {stats.load} %
                     </span>
                   </button>

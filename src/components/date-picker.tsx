@@ -34,8 +34,8 @@ export function DatePicker({
           render={
             <Button
               type="button"
-              variant="outline"
-              className="w-full justify-start font-normal"
+              variant="ghost"
+              className="h-9 w-full justify-start rounded-2xl bg-input/50 px-3 font-normal hover:bg-input/70 aria-expanded:bg-input/70 dark:hover:bg-input/70"
             />
           }
         >

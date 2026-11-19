@@ -100,7 +100,7 @@ export function TeamView() {
       />
 
       <div className="flex flex-col gap-6 p-4 md:p-6">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <KpiCard
             icon={<HugeiconsIcon icon={UserGroupIcon} />}
             accent="blue"
@@ -139,8 +139,12 @@ export function TeamView() {
           <Tabs
             value={status}
             onValueChange={(value) => setStatus(value as StatusFilter)}
+            className="basis-full sm:basis-auto"
           >
-            <TabsList aria-label="Filtrer par statut">
+            <TabsList
+              aria-label="Filtrer par statut"
+              className="w-full sm:w-fit"
+            >
               {STATUS_FILTERS.map((filter) => (
                 <TabsTrigger
                   key={filter.id}
@@ -148,7 +152,7 @@ export function TeamView() {
                   className="group/status px-2.5"
                 >
                   {filter.label}
-                  <span className="rounded-md bg-foreground/6 px-1.5 text-xs text-muted-foreground tabular-nums group-data-active/status:text-foreground">
+                  <span className="hidden rounded-md bg-foreground/6 px-1.5 sm:inline text-xs text-muted-foreground tabular-nums group-data-active/status:text-foreground">
                     {countBy(filter.id)}
                   </span>
                 </TabsTrigger>
@@ -174,7 +178,7 @@ export function TeamView() {
             value={department}
             onValueChange={(v) => v && setDepartment(v as Department | "all")}
           >
-            <SelectTrigger className="w-full border-border bg-background shadow-xs sm:w-48">
+            <SelectTrigger className="min-w-0 flex-1 border-border bg-background shadow-xs sm:w-48 sm:flex-none">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

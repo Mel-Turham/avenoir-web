@@ -58,6 +58,17 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
   }, [settings.dayStartHour]);
 
   const single = days.length === 1;
+  const firstDay = days[0]?.toISOString();
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller || single || !firstDay) return;
+    const today = scroller.querySelector<HTMLElement>("[data-today]");
+    const gutter = scroller.querySelector<HTMLElement>("[data-gutter]");
+    scroller.scrollTo({
+      left: today ? today.offsetLeft - (gutter?.offsetWidth ?? 0) : 0,
+    });
+  }, [single, firstDay]);
 
   return (
     <DragDropProvider
@@ -68,11 +79,17 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
       <DragPreviewProvider preview={preview}>
         <div ref={scrollRef} className="relative flex-1 overflow-auto">
           <div
-            className={cn("flex min-h-full flex-col", !single && "min-w-190")}
+            className={cn(
+              "flex min-h-full flex-col",
+              !single && "min-w-[calc(3rem+7*6.5rem)] md:min-w-190",
+            )}
           >
             <div className="bg-background sticky top-0 z-20 border-b">
               <div className="flex">
-                <div className="w-16 shrink-0 bg-background" />
+                <div
+                  data-gutter
+                  className="sticky left-0 z-10 w-12 shrink-0 bg-background md:w-16"
+                />
                 {days.map((day) => {
                   const dayEvents = eventsOn(events, day);
                   const dayTasks = tasksOn(tasks, day);
@@ -85,13 +102,14 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
                     <button
                       key={day.toISOString()}
                       type="button"
+                      data-today={today || undefined}
                       onClick={() => onSelectDay(day)}
                       title={
                         minutes > 0
                           ? `${formatDuration(minutes)} planifiées`
                           : undefined
                       }
-                      className="flex min-w-0 flex-1 basis-0 items-center gap-2 border-l px-3 py-2 text-left transition-colors hover:bg-muted/50"
+                      className="flex min-w-0 flex-1 basis-0 items-center gap-2 border-l px-2 py-2 text-left transition-colors hover:bg-muted/50 md:px-3"
                     >
                       <span
                         className={cn(
@@ -127,8 +145,9 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
               </div>
 
               <div className="flex border-t">
-                <div className="flex w-16 shrink-0 items-start justify-end bg-background px-2 py-1.5 text-[11px] text-muted-foreground">
-                  Journée
+                <div className="sticky left-0 z-10 flex w-12 shrink-0 items-center justify-center bg-background px-1.5 py-1.5 md:items-start md:justify-end text-[11px] text-muted-foreground md:w-16 md:px-2">
+                  <span className="md:hidden">Jour</span>
+                  <span className="hidden md:inline">Journée</span>
                 </div>
                 {days.map((day) => (
                   <AllDayCell
@@ -143,7 +162,7 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
             </div>
 
             <div className="relative flex flex-1">
-              <div className="sticky left-0 z-10 w-16 shrink-0 bg-background">
+              <div className="sticky left-0 z-10 w-12 shrink-0 bg-background md:w-16">
                 {HOURS.map((h) => (
                   <div
                     key={h}
@@ -151,7 +170,7 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
                     className="relative"
                   >
                     {h > 0 && (
-                      <span className="absolute -top-2 right-2 text-[11px] text-muted-foreground tabular-nums">
+                      <span className="absolute -top-2 right-1.5 text-[11px] md:right-2 text-muted-foreground tabular-nums">
                         {formatHour(h, settings.timeFormat)}
                       </span>
                     )}

@@ -28,7 +28,7 @@ type DialogMode = "create" | "edit" | null;
 export function WorkspaceSwitcher() {
   const { workspaces, activeWorkspace, memberCountOf, switchWorkspace } =
     useAppStore();
-  const { isMobile, state } = useSidebar();
+  const { isMobile, state, setOpenMobile } = useSidebar();
   const [dialog, setDialog] = useState<DialogMode>(null);
 
   return (
@@ -67,7 +67,10 @@ export function WorkspaceSwitcher() {
               return (
                 <DropdownMenuItem
                   key={workspace.id}
-                  onClick={() => switchWorkspace(workspace.id)}
+                  onClick={() => {
+                    if (isMobile) setOpenMobile(false);
+                    switchWorkspace(workspace.id);
+                  }}
                 >
                   <WorkspaceTile workspace={workspace} />
                   <span className="grid min-w-0 flex-1 leading-tight">

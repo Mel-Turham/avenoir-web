@@ -20,6 +20,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { type MouseEvent, useEffect } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,6 +47,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { isTaskCompleted } from "@/features/tasks/lib/task-meta";
@@ -75,6 +77,17 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { tasks, categories, openNewEvent, getMember } = useAppStore();
   const { theme, setTheme } = useTheme();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  useEffect(() => {
+    if (pathname) setOpenMobile(false);
+  }, [pathname, setOpenMobile]);
+
+  const closeOnNavigate = (event: MouseEvent) => {
+    if (!isMobile) return;
+    const target = event.target as Element;
+    if (target.closest("a[href]")) setOpenMobile(false);
+  };
   const me = getMember(CURRENT_USER_ID);
   const openTasks = tasks.filter((t) => !isTaskCompleted(t)).length;
 
@@ -83,6 +96,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="inset">
+      <div onClickCapture={closeOnNavigate} className="contents">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -93,7 +107,10 @@ export function AppSidebar() {
             <SidebarMenuButton
               variant="outline"
               tooltip="Nouvel événement"
-              onClick={() => openNewEvent()}
+              onClick={() => {
+                if (isMobile) setOpenMobile(false);
+                openNewEvent();
+              }}
               className="mt-2"
             >
               <HugeiconsIcon icon={Add01Icon} />
@@ -246,6 +263,7 @@ export function AppSidebar() {
           )}
         </SidebarMenu>
       </SidebarFooter>
+      </div>
       <SidebarRail />
     </Sidebar>
   );

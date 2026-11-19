@@ -3,6 +3,7 @@
 import {
   Add01Icon,
   Cancel01Icon,
+  FilterHorizontalIcon,
   KanbanIcon,
   LeftToRightListBulletIcon,
   Search01Icon,
@@ -11,7 +12,16 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactNode, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { TabTransition } from "@/components/tab-transition";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -53,6 +63,7 @@ export function TasksView() {
   const [category, setCategory] = useState(ALL);
   const [dialog, setDialog] = useState<DialogState>({ open: false });
   const [columnDialogOpen, setColumnDialogOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filtered = tasks.filter(
     (t) =>
@@ -65,12 +76,12 @@ export function TasksView() {
   const byStatus = (status: TaskStatus) =>
     filtered.filter((t) => t.status === status);
 
-  const activeFilters =
+  const selectFilters =
     Number(due !== "all") +
     Number(assignee !== ALL) +
     Number(priority !== ALL) +
-    Number(category !== ALL) +
-    Number(query.trim() !== "");
+    Number(category !== ALL);
+  const activeFilters = selectFilters + Number(query.trim() !== "");
   const emptyLabel =
     activeFilters > 0
       ? "Aucune tâche ne correspond aux filtres"
@@ -83,6 +94,75 @@ export function TasksView() {
     setPriority(ALL);
     setCategory(ALL);
   }
+
+  const renderSelects = (selectClassName?: string) => (
+    <>
+      <FilterSelect
+        className={selectClassName}
+        label="Échéance"
+        value={due}
+        onChange={(v) => setDue(v as DueFilter)}
+        items={DUE_FILTER_LABELS}
+      />
+
+      <FilterSelect
+        className={selectClassName}
+        label="Assignée"
+        value={assignee}
+        onChange={setAssignee}
+        items={{
+          [ALL]: "Toutes",
+          ...Object.fromEntries(
+            members.map((m) => [m.id, m.name.split(" ")[0]]),
+          ),
+        }}
+        renderItem={(id, label) => {
+          const member = members.find((m) => m.id === id);
+          return member ? (
+            <>
+              <MemberAvatar member={member} size="sm" />
+              {member.name}
+            </>
+          ) : (
+            label
+          );
+        }}
+      />
+
+      <FilterSelect
+        className={selectClassName}
+        label="Priorité"
+        value={priority}
+        onChange={(v) => setPriority(v as TaskPriority | typeof ALL)}
+        items={{
+          [ALL]: "Toutes",
+          high: "Haute",
+          medium: "Moyenne",
+          low: "Basse",
+        }}
+      />
+
+      <FilterSelect
+        className={selectClassName}
+        label="Catégorie"
+        value={category}
+        onChange={setCategory}
+        items={{
+          [ALL]: "Toutes",
+          ...Object.fromEntries(categories.map((c) => [c.id, c.name])),
+        }}
+        renderItem={(id, label) => {
+          const cat = categories.find((c) => c.id === id);
+          return (
+            <>
+              {cat && <CategoryDot color={cat.color} />}
+              {label}
+            </>
+          );
+        }}
+      />
+    </>
+  );
 
   const doneCount = tasks.filter((t) => isTaskCompleted(t)).length;
   const openNew = (status?: TaskStatus) => setDialog({ open: true, status });
@@ -113,8 +193,12 @@ export function TasksView() {
       />
 
       <div className="flex flex-wrap items-center gap-2 px-4 pt-4 md:px-6">
-        <Tabs value={layout} onValueChange={(v) => setLayout(v as TasksLayout)}>
-          <TabsList>
+        <Tabs
+          value={layout}
+          onValueChange={(v) => setLayout(v as TasksLayout)}
+          className="basis-full sm:basis-auto"
+        >
+          <TabsList className="w-full sm:w-fit">
             <TabsTrigger value="board">
               <HugeiconsIcon icon={KanbanIcon} />
               Kanban
@@ -128,7 +212,7 @@ export function TasksView() {
 
         <span className="mx-1 hidden h-5 w-px bg-border sm:block" />
 
-        <div className="relative w-full sm:w-60">
+        <div className="relative min-w-0 flex-1 sm:w-60 sm:flex-none">
           <HugeiconsIcon
             icon={Search01Icon}
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -141,71 +225,24 @@ export function TasksView() {
           />
         </div>
 
-        <FilterSelect
-          label="Échéance"
-          value={due}
-          onChange={(v) => setDue(v as DueFilter)}
-          items={DUE_FILTER_LABELS}
-        />
+        <Button
+          variant="outline"
+          className="sm:hidden"
+          onClick={() => setFiltersOpen(true)}
+        >
+          <HugeiconsIcon icon={FilterHorizontalIcon} />
+          Filtres
+          {selectFilters > 0 && (
+            <Badge className="ml-0.5 tabular-nums">{selectFilters}</Badge>
+          )}
+        </Button>
 
-        <FilterSelect
-          label="Assignée"
-          value={assignee}
-          onChange={setAssignee}
-          items={{
-            [ALL]: "Toutes",
-            ...Object.fromEntries(
-              members.map((m) => [m.id, m.name.split(" ")[0]]),
-            ),
-          }}
-          renderItem={(id, label) => {
-            const member = members.find((m) => m.id === id);
-            return member ? (
-              <>
-                <MemberAvatar member={member} size="sm" />
-                {member.name}
-              </>
-            ) : (
-              label
-            );
-          }}
-        />
-
-        <FilterSelect
-          label="Priorité"
-          value={priority}
-          onChange={(v) => setPriority(v as TaskPriority | typeof ALL)}
-          items={{
-            [ALL]: "Toutes",
-            high: "Haute",
-            medium: "Moyenne",
-            low: "Basse",
-          }}
-        />
-
-        <FilterSelect
-          label="Catégorie"
-          value={category}
-          onChange={setCategory}
-          items={{
-            [ALL]: "Toutes",
-            ...Object.fromEntries(categories.map((c) => [c.id, c.name])),
-          }}
-          renderItem={(id, label) => {
-            const cat = categories.find((c) => c.id === id);
-            return (
-              <>
-                {cat && <CategoryDot color={cat.color} />}
-                {label}
-              </>
-            );
-          }}
-        />
+        <div className="hidden sm:contents">{renderSelects()}</div>
 
         {activeFilters > 0 && (
           <Button
             variant="ghost"
-            className="text-muted-foreground"
+            className="hidden text-muted-foreground sm:inline-flex"
             onClick={resetFilters}
           >
             <HugeiconsIcon icon={Cancel01Icon} />
@@ -236,6 +273,32 @@ export function TasksView() {
         )}
       </TabTransition>
 
+      <Drawer open={filtersOpen} onOpenChange={setFiltersOpen} showSwipeHandle>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Filtres</DrawerTitle>
+          </DrawerHeader>
+          <div className="flex flex-col gap-2 px-4">
+            {renderSelects("h-11 w-full justify-between")}
+          </div>
+          <DrawerFooter className="flex-row">
+            <Button
+              variant="outline"
+              className="flex-1"
+              disabled={activeFilters === 0}
+              onClick={resetFilters}
+            >
+              Réinitialiser
+            </Button>
+            <DrawerClose render={<Button className="flex-1" />}>
+              {filtered.length === 0
+                ? "Aucune tâche"
+                : `Voir ${filtered.length} tâche${filtered.length > 1 ? "s" : ""}`}
+            </DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+
       <TaskDialog
         open={dialog.open}
         task={dialog.task}
@@ -256,7 +319,9 @@ function FilterSelect({
   onChange,
   items,
   renderItem,
+  className,
 }: {
+  className?: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -269,6 +334,7 @@ function FilterSelect({
         className={cn(
           "border-border bg-background shadow-xs hover:bg-muted/60",
           value !== ALL && "border-primary/40 bg-primary/5",
+          className,
         )}
       >
         <span className="text-muted-foreground">{label}</span>
