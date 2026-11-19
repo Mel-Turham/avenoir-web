@@ -21,7 +21,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "flex flex-col surface-shell",
+        "flex min-w-0 flex-col surface-shell",
         className,
       )}
     >

@@ -42,7 +42,6 @@ import { UpcomingPanel } from "@/features/calendar/components/upcoming-panel";
 import type { CalendarView as View } from "@/features/calendar/types";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { capitalize, fmt, isOffDay } from "@/lib/date";
 import { useAppStore } from "@/store/app-store";
 
@@ -77,10 +76,9 @@ function CalendarScreen({
   initialView?: View;
 }) {
   const { events, tasks, categories, settings, openNewEvent } = useAppStore();
-  const isMobile = useIsMobile();
 
   const [date, setDate] = useState(() => new Date());
-  const [preferredView, setView] = useState<View>(
+  const [view, setView] = useState<View>(
     initialView ?? settings.defaultView,
   );
   const [showPanel, setShowPanel] = useState(true);
@@ -93,7 +91,6 @@ function CalendarScreen({
       ),
   );
 
-  const view = isMobile && preferredView === "week" ? "day" : preferredView;
   const weekStartsOn = settings.weekStartsOn;
   const visibleEvents = events.filter((e) => !hidden.has(e.categoryId));
   const visibleTasks = showTasks
@@ -177,14 +174,14 @@ function CalendarScreen({
           </Button>
         </div>
 
-        <Tabs value={view} onValueChange={(v) => setView(v as View)}>
-          <TabsList>
+        <Tabs
+          value={view}
+          onValueChange={(v) => setView(v as View)}
+          className="order-first basis-full sm:order-none sm:basis-auto"
+        >
+          <TabsList className="w-full sm:w-fit">
             {(Object.keys(VIEW_LABELS) as View[]).map((v) => (
-              <TabsTrigger
-                key={v}
-                value={v}
-                disabled={isMobile && v === "week"}
-              >
+              <TabsTrigger key={v} value={v}>
                 {VIEW_LABELS[v]}
               </TabsTrigger>
             ))}
@@ -193,9 +190,13 @@ function CalendarScreen({
 
         <div className="ml-auto flex items-center gap-2">
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" />}>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="outline" aria-label="Filtrer les catégories" />
+              }
+            >
               <HugeiconsIcon icon={FilterHorizontalIcon} />
-              Catégories
+              <span className="hidden sm:inline">Catégories</span>
               {hidden.size > 0 && (
                 <Badge variant="secondary" className="ml-0.5 tabular-nums">
                   {categories.length - hidden.size}/{categories.length}

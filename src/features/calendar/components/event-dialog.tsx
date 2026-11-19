@@ -227,8 +227,8 @@ function EventForm({
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Field>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Field className={values.allDay ? undefined : "col-span-2 sm:col-span-1"}>
             <FieldLabel>{values.allDay ? "Du" : "Date"}</FieldLabel>
             <DatePicker
               value={values.day}
@@ -300,7 +300,7 @@ function EventForm({
           )}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <Field>
             <FieldLabel>Catégorie</FieldLabel>
             <Select
@@ -349,8 +349,8 @@ function EventForm({
               render={
                 <Button
                   type="button"
-                  variant="outline"
-                  className="w-full justify-start font-normal"
+                  variant="ghost"
+                  className="h-9 w-full justify-start rounded-2xl bg-input/50 px-3 font-normal hover:bg-input/70 aria-expanded:bg-input/70 dark:hover:bg-input/70"
                 />
               }
             >
@@ -404,23 +404,24 @@ function EventForm({
         {error && <FieldError>{error}</FieldError>}
       </FieldGroup>
 
-      <DialogFooter className="sm:justify-between">
-        {event ? (
-          <Button type="button" variant="destructive" onClick={handleDelete}>
+      <DialogFooter>
+        {event && (
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={handleDelete}
+            className="basis-full sm:mr-auto sm:basis-auto"
+          >
             <HugeiconsIcon icon={Delete02Icon} />
             Supprimer
           </Button>
-        ) : (
-          <span />
         )}
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={closeEventDialog}>
-            Annuler
-          </Button>
-          <Button type="submit">
-            {event ? "Enregistrer" : "Créer l'événement"}
-          </Button>
-        </div>
+        <Button type="button" variant="outline" onClick={closeEventDialog}>
+          Annuler
+        </Button>
+        <Button type="submit">
+          {event ? "Enregistrer" : "Créer l'événement"}
+        </Button>
       </DialogFooter>
     </form>
   );

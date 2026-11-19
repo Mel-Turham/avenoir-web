@@ -138,7 +138,7 @@ function WorkspaceForm({
             type="button"
             variant="destructive"
             onClick={handleDelete}
-            className="sm:mr-auto"
+            className="basis-full sm:mr-auto sm:basis-auto"
           >
             {confirmingDelete ? "Confirmer la suppression" : "Supprimer"}
           </Button>
