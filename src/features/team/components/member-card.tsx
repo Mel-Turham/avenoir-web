@@ -11,6 +11,7 @@ import { avatarGradient } from "@/components/user-avatar";
 import { WeekBars } from "@/components/week-bars";
 import { LoadRing } from "@/features/team/components/load-ring";
 import { MemberActionsMenu } from "@/features/team/components/member-actions-menu";
+import { RoleBadge } from "@/features/team/components/role-badge";
 import {
   MemberAvatar,
   STATUS_DOT,
@@ -77,15 +78,18 @@ export function MemberCard({
             />
           </div>
 
-          <h2 className="mt-3 truncate text-lg font-semibold tracking-tight">
-            <button
-              type="button"
-              onClick={showProfile}
-              className="truncate transition-colors hover:text-primary"
-            >
-              {member.name}
-            </button>
-          </h2>
+          <div className="mt-3 flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-lg font-semibold tracking-tight">
+              <button
+                type="button"
+                onClick={showProfile}
+                className="truncate transition-colors hover:text-primary"
+              >
+                {member.name}
+              </button>
+            </h2>
+            <RoleBadge memberId={member.id} />
+          </div>
           <p className="truncate text-sm text-muted-foreground">
             {member.role}
           </p>

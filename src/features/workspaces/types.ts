@@ -12,10 +12,29 @@ export type Workspace = {
   kind: WorkspaceKind;
 };
 
+export type WorkspaceRole = "owner" | "admin" | "member";
+
+export type Membership = {
+  memberId: string;
+  role: WorkspaceRole;
+  joinedAt: string;
+};
+
+export type Invitation = {
+  id: string;
+  email: string;
+  role: Exclude<WorkspaceRole, "owner">;
+  message?: string;
+  invitedById: string;
+  invitedAt: string;
+  expiresAt: string;
+};
+
 export type WorkspaceData = {
   events: CalendarEvent[];
   tasks: Task[];
   categories: Category[];
   taskColumns: TaskColumn[];
-  memberIds: string[];
+  memberships: Membership[];
+  invitations: Invitation[];
 };

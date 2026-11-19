@@ -14,7 +14,7 @@ import type { Settings } from "@/features/settings/types";
 import { compareBy, type SortBy } from "@/features/tasks/lib/task-meta";
 import type { Task, TaskColumn, TaskStatus } from "@/features/tasks/types";
 import { DEFAULT_TASK_COLUMNS } from "@/features/tasks/types";
-import { mockMembers } from "@/features/team/mock";
+import { CURRENT_USER_ID, mockMembers } from "@/features/team/mock";
 import type { Member } from "@/features/team/types";
 import {
   createEmptyWorkspaceData,
@@ -22,7 +22,14 @@ import {
   DEFAULT_WORKSPACE_ID,
   mockWorkspaces,
 } from "@/features/workspaces/mock";
-import type { Workspace, WorkspaceData } from "@/features/workspaces/types";
+import { invitationExpiry } from "@/features/workspaces/lib/roles";
+import type {
+  Invitation,
+  Membership,
+  Workspace,
+  WorkspaceData,
+  WorkspaceRole,
+} from "@/features/workspaces/types";
 
 const ACTIVE_WORKSPACE_KEY = "avenoir.active-workspace";
 
@@ -63,7 +70,14 @@ type WorkspaceAction =
   | { type: "category/save"; category: Category }
   | { type: "category/delete"; id: string }
   | { type: "taskColumn/save"; column: TaskColumn }
-  | { type: "taskColumn/move"; id: string; beforeId: string | null };
+  | { type: "taskColumn/move"; id: string; beforeId: string | null }
+  | { type: "invitation/send"; invitations: Invitation[] }
+  | { type: "invitation/revoke"; id: string }
+  | { type: "invitation/resend"; id: string; at: Date }
+  | { type: "membership/role"; memberId: string; role: WorkspaceRole }
+  | { type: "membership/remove"; memberId: string };
+
+export type InvitationDraft = Pick<Invitation, "email" | "role" | "message">;
 
 type Action =
   | WorkspaceAction
@@ -179,6 +193,64 @@ function workspaceReducer(
         taskColumns: [...rest.slice(0, at), col, ...rest.slice(at)],
       };
     }
+    case "invitation/send":
+      return {
+        ...data,
+        invitations: [...action.invitations, ...data.invitations],
+      };
+    case "invitation/revoke":
+      return {
+        ...data,
+        invitations: data.invitations.filter((i) => i.id !== action.id),
+      };
+    case "invitation/resend":
+      return {
+        ...data,
+        invitations: data.invitations.map((i) =>
+          i.id === action.id
+            ? {
+                ...i,
+                invitedAt: action.at.toISOString(),
+                expiresAt: invitationExpiry(action.at),
+              }
+            : i,
+        ),
+      };
+    case "membership/role":
+      if (action.role === "owner") return data;
+      return {
+        ...data,
+        memberships: data.memberships.map((m) =>
+          m.memberId === action.memberId && m.role !== "owner"
+            ? { ...m, role: action.role }
+            : m,
+        ),
+      };
+    case "membership/remove": {
+      const target = data.memberships.find(
+        (m) => m.memberId === action.memberId,
+      );
+      if (!target || target.role === "owner") return data;
+      return {
+        ...data,
+        memberships: data.memberships.filter(
+          (m) => m.memberId !== action.memberId,
+        ),
+        tasks: data.tasks.map((t) =>
+          t.assigneeId === action.memberId ? { ...t, assigneeId: undefined } : t,
+        ),
+        events: data.events.map((e) =>
+          e.attendeeIds.includes(action.memberId)
+            ? {
+                ...e,
+                attendeeIds: e.attendeeIds.filter(
+                  (id) => id !== action.memberId,
+                ),
+              }
+            : e,
+        ),
+      };
+    }
   }
 }
 
@@ -238,8 +310,12 @@ function reducer(state: State, action: Action): State {
     case "detail/close":
       return { ...state, detail: null };
     default: {
-      const deleted =
-        action.type === "event/delete" || action.type === "task/delete";
+      const deletedId =
+        action.type === "event/delete" || action.type === "task/delete"
+          ? action.id
+          : action.type === "membership/remove"
+            ? action.memberId
+            : undefined;
       return {
         ...state,
         workspaceData: {
@@ -249,7 +325,10 @@ function reducer(state: State, action: Action): State {
             action,
           ),
         },
-        detail: deleted && state.detail?.id === action.id ? null : state.detail,
+        detail:
+          deletedId && state.detail?.id === deletedId
+            ? null
+            : state.detail,
       };
     }
   }
@@ -285,6 +364,15 @@ type Store = Omit<State, "workspaceData" | "allMembers"> & {
   categories: Category[];
   taskColumns: TaskColumn[];
   members: Member[];
+  memberships: Membership[];
+  invitations: Invitation[];
+  myRole: WorkspaceRole | null;
+  roleOf: (memberId: string) => WorkspaceRole | null;
+  sendInvitations: (drafts: InvitationDraft[]) => Invitation[];
+  revokeInvitation: (id: string) => void;
+  resendInvitation: (id: string) => void;
+  updateMemberRole: (memberId: string, role: WorkspaceRole) => void;
+  removeMember: (memberId: string) => void;
   saveWorkspace: (workspace: Workspace) => void;
   deleteWorkspace: (id: string) => void;
   switchWorkspace: (id: string) => void;
@@ -310,6 +398,10 @@ type Store = Omit<State, "workspaceData" | "allMembers"> & {
   getMember: (id: string) => Member | undefined;
 };
 
+function roleIn(data: WorkspaceData, memberId: string) {
+  return data.memberships.find((m) => m.memberId === memberId)?.role ?? null;
+}
+
 const StoreContext = createContext<Store | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
@@ -334,12 +426,37 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     tasks: active.tasks,
     categories: active.categories,
     taskColumns: active.taskColumns ?? DEFAULT_TASK_COLUMNS,
-    members: allMembers.filter((m) => active.memberIds.includes(m.id)),
+    members: allMembers.filter((m) =>
+      active.memberships.some((ms) => ms.memberId === m.id),
+    ),
+    memberships: active.memberships,
+    invitations: active.invitations,
+    myRole: roleIn(active, CURRENT_USER_ID),
+    roleOf: (memberId) => roleIn(active, memberId),
+    sendInvitations: (drafts) => {
+      const now = new Date();
+      const invitations = drafts.map((draft) => ({
+        ...draft,
+        id: newId("inv"),
+        invitedById: CURRENT_USER_ID,
+        invitedAt: now.toISOString(),
+        expiresAt: invitationExpiry(now),
+      }));
+      dispatch({ type: "invitation/send", invitations });
+      return invitations;
+    },
+    revokeInvitation: (id) => dispatch({ type: "invitation/revoke", id }),
+    resendInvitation: (id) =>
+      dispatch({ type: "invitation/resend", id, at: new Date() }),
+    updateMemberRole: (memberId, role) =>
+      dispatch({ type: "membership/role", memberId, role }),
+    removeMember: (memberId) =>
+      dispatch({ type: "membership/remove", memberId }),
     saveWorkspace: (workspace) =>
       dispatch({ type: "workspace/save", workspace }),
     deleteWorkspace: (id) => dispatch({ type: "workspace/delete", id }),
     switchWorkspace: (id) => dispatch({ type: "workspace/switch", id }),
-    memberCountOf: (id) => workspaceData[id]?.memberIds.length ?? 0,
+    memberCountOf: (id) => workspaceData[id]?.memberships.length ?? 0,
     saveEvent: (event) => dispatch({ type: "event/save", event }),
     deleteEvent: (id) => dispatch({ type: "event/delete", id }),
     saveTask: (task) => dispatch({ type: "task/save", task }),
