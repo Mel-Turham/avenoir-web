@@ -2,6 +2,7 @@
 
 import {
   Add01Icon,
+  BubbleChatIcon,
   Calendar03Icon,
   CheckListIcon,
   ComputerIcon,
@@ -50,6 +51,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { totalUnread } from "@/features/chat/lib/chat";
 import { isTaskCompleted } from "@/features/tasks/lib/task-meta";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { CURRENT_USER_ID } from "@/features/team/mock";
@@ -60,6 +62,7 @@ const NAV_MAIN = [
   { href: "/dashboard", label: "Tableau de bord", icon: DashboardSquare01Icon },
   { href: "/calendar", label: "Calendrier", icon: Calendar03Icon },
   { href: "/tasks", label: "Tâches", icon: CheckListIcon },
+  { href: "/chat", label: "Messages", icon: BubbleChatIcon },
 ];
 
 const NAV_ORGANIZE = [
@@ -75,7 +78,8 @@ const THEMES = [
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { tasks, categories, openNewEvent, getMember } = useAppStore();
+  const { tasks, categories, messages, openNewEvent, getMember } =
+    useAppStore();
   const { theme, setTheme } = useTheme();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -90,6 +94,7 @@ export function AppSidebar() {
   };
   const me = getMember(CURRENT_USER_ID);
   const openTasks = tasks.filter((t) => !isTaskCompleted(t)).length;
+  const unreadMessages = totalUnread(messages);
 
   const isActive = (href: string) =>
     href === "/dashboard" ? pathname === href : pathname.startsWith(href);
@@ -139,6 +144,11 @@ export function AppSidebar() {
                   {item.href === "/tasks" && openTasks > 0 && (
                     <SidebarMenuBadge className="bg-primary text-white!">
                       {openTasks > 99 ? "+99" : openTasks}
+                    </SidebarMenuBadge>
+                  )}
+                  {item.href === "/chat" && unreadMessages > 0 && (
+                    <SidebarMenuBadge className="bg-system-red text-white!">
+                      {unreadMessages > 99 ? "+99" : unreadMessages}
                     </SidebarMenuBadge>
                   )}
                 </SidebarMenuItem>

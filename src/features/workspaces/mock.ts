@@ -1,4 +1,5 @@
 import { createMockEvents } from "@/features/calendar/mock";
+import { createMockChat } from "@/features/chat/mock";
 import { mockCategories } from "@/features/categories/mock";
 import { createMockTasks } from "@/features/tasks/mock";
 import { DEFAULT_TASK_COLUMNS } from "@/features/tasks/types";
@@ -59,6 +60,7 @@ function invitation(
 }
 
 function scopedTo(
+  key: string,
   memberships: Membership[],
   invitations: Invitation[],
   now: Date,
@@ -67,6 +69,7 @@ function scopedTo(
   return {
     memberships,
     invitations,
+    ...createMockChat(key, memberIds, now),
     categories: mockCategories,
     taskColumns: DEFAULT_TASK_COLUMNS,
     tasks: createMockTasks(now).filter(
@@ -86,11 +89,13 @@ export function createMockWorkspaceData(
 ): Record<string, WorkspaceData> {
   return {
     "ws-personal": scopedTo(
+      "personal",
       [membership(CURRENT_USER_ID, "owner", daysAgo(now, 120))],
       [],
       now,
     ),
     [DEFAULT_WORKSPACE_ID]: scopedTo(
+      "team",
       mockMembers.map((m, index) =>
         membership(
           m.id,
@@ -106,6 +111,7 @@ export function createMockWorkspaceData(
       now,
     ),
     "ws-studio": scopedTo(
+      "studio",
       [
         membership("m-2", "owner", daysAgo(now, 60)),
         membership(CURRENT_USER_ID, "admin", daysAgo(now, 45)),
@@ -121,6 +127,8 @@ export function createEmptyWorkspaceData(now = new Date()): WorkspaceData {
   return {
     memberships: [membership(CURRENT_USER_ID, "owner", now)],
     invitations: [],
+    conversations: [],
+    messages: [],
     categories: mockCategories,
     taskColumns: DEFAULT_TASK_COLUMNS,
     tasks: [],

@@ -1,4 +1,5 @@
 import type { CalendarEvent } from "@/features/calendar/types";
+import type { Conversation, Message } from "@/features/chat/types";
 import type { Category } from "@/features/categories/types";
 import type { Task, TaskColumn } from "@/features/tasks/types";
 import type { ColorKey } from "@/lib/colors";
@@ -37,4 +38,6 @@ export type WorkspaceData = {
   taskColumns: TaskColumn[];
   memberships: Membership[];
   invitations: Invitation[];
+  conversations: Conversation[];
+  messages: Message[];
 };

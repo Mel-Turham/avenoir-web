@@ -8,6 +8,12 @@ import {
   useReducer,
 } from "react";
 import type { CalendarEvent } from "@/features/calendar/types";
+import type {
+  Attachment,
+  Conversation,
+  ConversationDraft,
+  Message,
+} from "@/features/chat/types";
 import type { Category } from "@/features/categories/types";
 import { defaultSettings } from "@/features/settings/mock";
 import type { Settings } from "@/features/settings/types";
@@ -75,7 +81,12 @@ type WorkspaceAction =
   | { type: "invitation/revoke"; id: string }
   | { type: "invitation/resend"; id: string; at: Date }
   | { type: "membership/role"; memberId: string; role: WorkspaceRole }
-  | { type: "membership/remove"; memberId: string };
+  | { type: "membership/remove"; memberId: string }
+  | { type: "chat/send"; message: Message }
+  | { type: "chat/read"; conversationId: string; memberId: string }
+  | { type: "chat/pin"; conversationId: string }
+  | { type: "chat/deleteMessage"; id: string }
+  | { type: "chat/create"; conversation: Conversation };
 
 export type InvitationDraft = Pick<Invitation, "email" | "role" | "message">;
 
@@ -226,6 +237,48 @@ function workspaceReducer(
             : m,
         ),
       };
+    case "chat/send":
+      return {
+        ...data,
+        messages: [...data.messages, action.message],
+        conversations: data.conversations.map((c) =>
+          c.id === action.message.conversationId
+            ? {
+                ...c,
+                typingIds: c.typingIds.filter(
+                  (id) => id !== action.message.authorId,
+                ),
+              }
+            : c,
+        ),
+      };
+    case "chat/read":
+      return {
+        ...data,
+        messages: data.messages.map((m) =>
+          m.conversationId === action.conversationId &&
+          !m.readBy.includes(action.memberId)
+            ? { ...m, readBy: [...m.readBy, action.memberId] }
+            : m,
+        ),
+      };
+    case "chat/pin":
+      return {
+        ...data,
+        conversations: data.conversations.map((c) =>
+          c.id === action.conversationId ? { ...c, pinned: !c.pinned } : c,
+        ),
+      };
+    case "chat/deleteMessage":
+      return {
+        ...data,
+        messages: data.messages.filter((m) => m.id !== action.id),
+      };
+    case "chat/create":
+      return {
+        ...data,
+        conversations: [action.conversation, ...data.conversations],
+      };
     case "membership/remove": {
       const target = data.memberships.find(
         (m) => m.memberId === action.memberId,
@@ -238,6 +291,14 @@ function workspaceReducer(
         ),
         tasks: data.tasks.map((t) =>
           t.assigneeId === action.memberId ? { ...t, assigneeId: undefined } : t,
+        ),
+        conversations: data.conversations.map((c) =>
+          c.kind === "group" && c.memberIds.includes(action.memberId)
+            ? {
+                ...c,
+                memberIds: c.memberIds.filter((id) => id !== action.memberId),
+              }
+            : c,
         ),
         events: data.events.map((e) =>
           e.attendeeIds.includes(action.memberId)
@@ -373,6 +434,17 @@ type Store = Omit<State, "workspaceData" | "allMembers"> & {
   resendInvitation: (id: string) => void;
   updateMemberRole: (memberId: string, role: WorkspaceRole) => void;
   removeMember: (memberId: string) => void;
+  conversations: Conversation[];
+  messages: Message[];
+  sendMessage: (
+    conversationId: string,
+    body: string,
+    attachments?: Omit<Attachment, "id">[],
+  ) => void;
+  markConversationRead: (conversationId: string) => void;
+  togglePinConversation: (conversationId: string) => void;
+  deleteMessage: (id: string) => void;
+  createConversation: (draft: ConversationDraft) => string;
   saveWorkspace: (workspace: Workspace) => void;
   deleteWorkspace: (id: string) => void;
   switchWorkspace: (id: string) => void;
@@ -452,6 +524,72 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       dispatch({ type: "membership/role", memberId, role }),
     removeMember: (memberId) =>
       dispatch({ type: "membership/remove", memberId }),
+    conversations: active.conversations,
+    messages: active.messages,
+    sendMessage: (conversationId, body, attachments = []) => {
+      const id = newId("msg");
+      dispatch({
+        type: "chat/send",
+        message: {
+          id,
+          conversationId,
+          authorId: CURRENT_USER_ID,
+          body,
+          sentAt: new Date().toISOString(),
+          attachments: attachments.map((attachment, index) => ({
+            ...attachment,
+            id: `${id}-a${index}`,
+          })),
+          readBy: [CURRENT_USER_ID],
+        },
+      });
+    },
+    markConversationRead: (conversationId) => {
+      const unread = active.messages.some(
+        (m) =>
+          m.conversationId === conversationId &&
+          !m.readBy.includes(CURRENT_USER_ID),
+      );
+      if (unread) {
+        dispatch({
+          type: "chat/read",
+          conversationId,
+          memberId: CURRENT_USER_ID,
+        });
+      }
+    },
+    togglePinConversation: (conversationId) =>
+      dispatch({ type: "chat/pin", conversationId }),
+    deleteMessage: (id) => dispatch({ type: "chat/deleteMessage", id }),
+    createConversation: (draft) => {
+      const memberIds = [
+        CURRENT_USER_ID,
+        ...draft.memberIds.filter((id) => id !== CURRENT_USER_ID),
+      ];
+      if (draft.kind === "direct") {
+        const existing = active.conversations.find(
+          (c) =>
+            c.kind === "direct" &&
+            c.memberIds.length === memberIds.length &&
+            memberIds.every((id) => c.memberIds.includes(id)),
+        );
+        if (existing) return existing.id;
+      }
+      const conversation: Conversation = {
+        id: newId("conv"),
+        kind: draft.kind,
+        name: draft.name,
+        description: draft.description,
+        color: draft.kind === "group" ? "blue" : undefined,
+        memberIds,
+        pinned: false,
+        createdById: CURRENT_USER_ID,
+        createdAt: new Date().toISOString(),
+        typingIds: [],
+      };
+      dispatch({ type: "chat/create", conversation });
+      return conversation.id;
+    },
     saveWorkspace: (workspace) =>
       dispatch({ type: "workspace/save", workspace }),
     deleteWorkspace: (id) => dispatch({ type: "workspace/delete", id }),
