@@ -71,8 +71,10 @@ export function NotificationItem({
   return (
     <article
       className={cn(
-        "group/notif relative flex gap-3 rounded-2xl px-3 py-3 transition-colors",
-        unread ? "bg-primary/[0.045]" : "hover:bg-muted/60",
+        "group/notif relative flex gap-3 border-b px-4 py-3.5 transition-colors",
+        unread
+          ? "bg-card"
+          : "hover:bg-sidebar-accent",
       )}
     >
       {clickable && (
@@ -83,7 +85,7 @@ export function NotificationItem({
             onOpened?.();
           }}
           aria-label="Ouvrir la notification"
-          className="absolute inset-0 h-auto rounded-2xl hover:bg-transparent dark:hover:bg-transparent"
+          className="absolute inset-0 h-auto rounded-none hover:bg-transparent dark:hover:bg-transparent"
         />
       )}
       <span
@@ -100,12 +102,14 @@ export function NotificationItem({
           <p className="text-sm leading-snug text-muted-foreground">
             {notificationSentence(notification, actor, workspace?.name)}
           </p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-            {timeAgo(notification.createdAt)}
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="shrink-0 whitespace-nowrap">
+              {timeAgo(notification.createdAt)}
+            </span>
             {workspace && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="truncate">{workspace.name}</span>
+                <span className="min-w-0 truncate">{workspace.name}</span>
               </>
             )}
           </p>
@@ -145,17 +149,12 @@ export function NotificationItem({
         )}
 
         {payload.kind === "task_reminder" && (
-          <div className="flex items-center gap-3 rounded-xl border border-system-orange/25 bg-system-orange/8 px-3 py-2.5">
-            <HugeiconsIcon
-              icon={Clock01Icon}
-              className="size-4 shrink-0 text-system-orange-text"
-            />
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">
-              {payload.taskTitle}
-            </span>
-            <span className="shrink-0 text-xs font-medium text-system-orange-text">
-              {capitalize(relativeDue(payload.dueAt))}
-            </span>
+          <div className="flex w-fit items-center gap-2 rounded-xl border border-system-orange/25 bg-system-orange/8 px-3 py-2 text-xs font-medium text-system-orange-text">
+            <HugeiconsIcon icon={Clock01Icon} className="size-4 shrink-0" />
+            Échéance {relativeDue(payload.dueAt)}
+            {payload.personal && (
+              <span className="text-muted-foreground">· Personnelle</span>
+            )}
           </div>
         )}
 

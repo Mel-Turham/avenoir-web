@@ -54,7 +54,7 @@ export function LoginForm() {
           }
           {...register("password")}
         />
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" className="h-10 w-full">
           Se connecter
         </Button>
         <p className="text-center text-xs leading-5 text-muted-foreground">
