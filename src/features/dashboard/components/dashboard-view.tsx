@@ -19,15 +19,17 @@ import { Panel } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { WeekBars } from "@/components/week-bars";
-import { eventsOn, formatEventRange } from "@/features/calendar/lib/events";
+import { formatEventRange } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
 import { CategoryOverview } from "@/features/categories/components/category-overview";
 import { categoryColorVar } from "@/features/categories/components/category-tile";
 import { useCategoryStats } from "@/features/categories/lib/category-stats";
+import { useDashboardQuery } from "@/features/dashboard/hooks/use-stats";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { PriorityChip } from "@/features/tasks/components/task-chips";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import {
   dueLabel,
-  PRIORITY_ORDER,
   taskKey,
 } from "@/features/tasks/lib/task-meta";
 import { LoadRing } from "@/features/team/components/load-ring";
@@ -38,41 +40,33 @@ import {
   STATUS_LABELS,
 } from "@/features/team/components/member-avatar";
 import { useTeamStats } from "@/features/team/lib/team-stats";
-import { CURRENT_USER_ID } from "@/features/team/mock";
 import type { MemberStatus } from "@/features/team/types";
+import { useCurrentUser, } from "@/features/users/hooks/use-me";
+import { displayName } from "@/features/users/lib/display-name";
 import { capitalize, fmt, formatDuration, formatTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppActions, useAppStore, useGetCategory, useGetMember, useMembers } from "@/store/app-store";
 
 const STATUS_ORDER: MemberStatus[] = ["available", "busy", "away"];
 
 const AGENDA_LIMIT = 4;
 
 export function DashboardView() {
-  const {
-    events,
-    tasks,
-    members,
-    settings,
-    getMember,
-    getCategory,
-    saveTask,
-    openNewEvent,
-    openDetail,
-  } = useAppStore();
+  const { openNewEvent, openDetail } = useAppActions();
+  const { updateTask } = useTaskActions();
+  const workspaceId = useAppStore((s) => s.activeWorkspaceId);
+  const { data: dashboard } = useDashboardQuery(workspaceId);
+  const currentUser = useCurrentUser();
+  const members = useMembers();
+  const settings = useSettings();
+  const getMember = useGetMember();
+  const getCategory = useGetCategory();
   const { statsOf, weekDays, now } = useTeamStats();
   const categoryStats = useCategoryStats();
-  const me = getMember(CURRENT_USER_ID);
-  const mine = me ? statsOf(me) : null;
+  const mine = dashboard?.me ?? null;
+  const firstName = currentUser ? displayName(currentUser).split(" ")[0] : "";
 
-  const myEvents = events.filter(
-    (e) => e.attendeeIds.includes(CURRENT_USER_ID) && e.status !== "cancelled",
-  );
-  const today = eventsOn(myEvents, now).sort(
-    (a, b) =>
-      Number(b.allDay) - Number(a.allDay) ||
-      a.start.getTime() - b.start.getTime(),
-  );
+  const today = dashboard?.today ?? [];
   const remaining = today.filter((e) => e.allDay || e.end > now);
   const next = today.find((e) => !e.allDay && e.start > now);
   const ongoing = today.find((e) => !e.allDay && e.start <= now && e.end > now);
@@ -83,19 +77,12 @@ export function DashboardView() {
   const agenda = today.slice(agendaStart, agendaStart + AGENDA_LIMIT);
   const hiddenAgenda = today.length - agenda.length;
 
-  const openTasks = tasks.filter((t) => t.status !== "done");
-  const doneTasks = tasks.length - openTasks.length;
-  const completion = tasks.length
-    ? Math.round((doneTasks / tasks.length) * 100)
-    : 0;
-  const priorityTasks = openTasks
-    .slice()
-    .sort(
-      (a, b) =>
-        PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] ||
-        (a.dueDate?.getTime() ?? Infinity) - (b.dueDate?.getTime() ?? Infinity),
-    )
-    .slice(0, 8);
+  const taskTotals = dashboard?.tasks;
+  const openCount = taskTotals?.open ?? 0;
+  const doneTasks = taskTotals?.completed ?? 0;
+  const totalTasks = taskTotals?.total ?? 0;
+  const completion = taskTotals?.completion ?? 0;
+  const priorityTasks = taskTotals?.priority ?? [];
 
   const team = members
     .map((member) => ({ member, stats: statsOf(member) }))
@@ -114,7 +101,7 @@ export function DashboardView() {
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
-        title={`${greeting}, ${me?.name.split(" ")[0] ?? ""}`}
+        title={firstName ? `${greeting}, ${firstName}` : greeting}
         description={capitalize(fmt(now, "EEEE d MMMM yyyy"))}
         actions={
           <Button onClick={() => openNewEvent()}>
@@ -146,7 +133,7 @@ export function DashboardView() {
             icon={<HugeiconsIcon icon={CheckListIcon} strokeWidth={2} />}
             accent="orange"
             label="Tâches ouvertes"
-            value={String(openTasks.length)}
+            value={String(openCount)}
             detail={`dont ${mine?.openTasks ?? 0} pour vous`}
           />
           <KpiCard
@@ -156,7 +143,7 @@ export function DashboardView() {
             accent="green"
             label="Progression"
             value={`${completion} %`}
-            detail={`${doneTasks} sur ${tasks.length} tâches terminées`}
+            detail={`${doneTasks} sur ${totalTasks} tâches terminées`}
           />
         </div>
 
@@ -279,7 +266,7 @@ export function DashboardView() {
             </div>
             <WeekBars
               minutes={mine?.dailyMinutes ?? Array(7).fill(0)}
-              days={weekDays}
+              days={dashboard?.weekDays ?? weekDays}
               now={now}
               color="var(--primary)"
               height="h-40"
@@ -304,7 +291,7 @@ export function DashboardView() {
                   />
                 </span>
                 <span className="tabular-nums">
-                  {doneTasks}/{tasks.length} terminées
+                  {doneTasks}/{totalTasks} terminées
                 </span>
               </span>
             }
@@ -328,7 +315,7 @@ export function DashboardView() {
                       <Checkbox
                         checked={false}
                         onCheckedChange={() =>
-                          saveTask({ ...task, status: "done" })
+                          updateTask(task.id, { completed: true })
                         }
                         aria-label={`Terminer « ${task.title} »`}
                       />
