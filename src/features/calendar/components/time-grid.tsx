@@ -23,13 +23,14 @@ import {
   occursOn,
 } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { tasksOn } from "@/features/tasks/lib/task-calendar";
 import type { Task } from "@/features/tasks/types";
 import { useNow } from "@/hooks/use-now";
 import { fmt, formatDuration, formatHour, isOffDay } from "@/lib/date";
 import { DRAG_SENSORS } from "@/lib/dnd";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppActions } from "@/store/app-store";
 
 const HOUR_HEIGHT = 64;
 const MIN_BLOCK_HEIGHT = 26;
@@ -44,7 +45,7 @@ type TimeGridProps = {
 };
 
 export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
-  const { settings } = useAppStore();
+  const settings = useSettings();
   const now = useNow();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { preview, onDragMove, onDragEnd } = useEventDrag({
@@ -206,7 +207,7 @@ function AllDayCell({
   tasks: Task[];
   onSelectDay: (day: Date) => void;
 }) {
-  const { openNewEvent, openDetail } = useAppStore();
+  const { openNewEvent, openDetail } = useAppActions();
   const { ref, isDropTarget } = useDayDrop(
     `allday-${day.toISOString()}`,
     day,
@@ -277,7 +278,8 @@ function DayColumn({
   tasks: Task[];
   now: Date;
 }) {
-  const { settings, openNewEvent, openDetail } = useAppStore();
+  const { openNewEvent, openDetail } = useAppActions();
+  const settings = useSettings();
   const { ref, isDropTarget } = useDayDrop(
     `timed-${day.toISOString()}`,
     day,

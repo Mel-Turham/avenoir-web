@@ -24,12 +24,13 @@ import { TaskChip } from "@/features/calendar/components/task-chip";
 import { ALLDAY_EVENT, TIMED_EVENT } from "@/features/calendar/lib/event-dnd";
 import { dayItems, type GridItem } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import type { Task } from "@/features/tasks/types";
 import { useNow } from "@/hooks/use-now";
 import { fmt } from "@/lib/date";
 import { DRAG_SENSORS } from "@/lib/dnd";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppActions } from "@/store/app-store";
 
 const MAX_VISIBLE = 3;
 
@@ -46,7 +47,7 @@ export function MonthGrid({
   tasks,
   onSelectDay,
 }: MonthGridProps) {
-  const { settings } = useAppStore();
+  const settings = useSettings();
   const now = useNow();
   const { preview, onDragMove, onDragEnd } = useEventDrag();
   const weekStartsOn = settings.weekStartsOn;
@@ -117,7 +118,8 @@ function MonthCell({
   lastRow: boolean;
   onSelectDay: (day: Date) => void;
 }) {
-  const { settings, openNewEvent, openDetail } = useAppStore();
+  const { openNewEvent, openDetail } = useAppActions();
+  const settings = useSettings();
   const { ref, isDropTarget } = useDayDrop(`month-${day.toISOString()}`, day, [
     TIMED_EVENT,
     ALLDAY_EVENT,
