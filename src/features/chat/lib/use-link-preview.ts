@@ -57,7 +57,9 @@ export function useLinkPreview(url: string | null | undefined, delay = 300) {
       fetchLinkPreview(url).then((preview) => {
         if (!active) return;
         setState(
-          preview ? { status: "ready", url, preview } : { status: "error", url },
+          preview
+            ? { status: "ready", url, preview }
+            : { status: "error", url },
         );
       });
     }, delay);

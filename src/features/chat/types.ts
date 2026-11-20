@@ -8,11 +8,15 @@ export type Conversation = {
   name?: string;
   description?: string;
   color?: ColorKey;
+  image?: string;
   memberIds: string[];
   pinned: boolean;
-  createdById: string;
+  createdById: string | null;
   createdAt: string;
   typingIds: string[];
+  recordingIds?: string[];
+  unreadCount?: number;
+  lastMessageAt?: string | null;
 };
 
 export type AttachmentKind = "image" | "file" | "audio" | "link";

@@ -12,8 +12,15 @@ import {
   TickDouble02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { sileo } from "sileo";
+import { FadeArc } from "@/components/fade-arc";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,6 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ActivityIndicator } from "@/features/chat/components/activity-indicator";
 import { ConversationAvatar } from "@/features/chat/components/conversation-avatar";
 import {
   DocumentCard,
@@ -29,36 +37,37 @@ import {
   VoiceNote,
 } from "@/features/chat/components/message-attachments";
 import { MessageComposer } from "@/features/chat/components/message-composer";
+import { UploadProgressRing } from "@/features/chat/components/upload-progress-ring";
+import { useChatActions } from "@/features/chat/hooks/use-chat-actions";
+import { useConversationHistory } from "@/features/chat/hooks/use-conversation-history";
 import {
   conversationTitle,
   dayLabel,
+  extractUrls,
   groupMessages,
   isReadByAll,
   type MessageBlock,
   type MessagePart,
   messagesOf,
   otherMember,
-  extractUrls,
   splitLinks,
   splitMessage,
 } from "@/features/chat/lib/chat";
+import { setOpenConversation } from "@/features/chat/lib/open-conversation";
+import { directSubtitle } from "@/features/chat/lib/presence-label";
+import { useOnlineCount, usePresence } from "@/features/chat/lib/presence-store";
 import { useLinkPreview } from "@/features/chat/lib/use-link-preview";
-import type {
-  Conversation,
-  LinkPreview,
-  Message,
-} from "@/features/chat/types";
+import type { Conversation, LinkPreview, Message } from "@/features/chat/types";
 import {
   MemberAvatar,
-  STATUS_LABELS,
 } from "@/features/team/components/member-avatar";
-import { CURRENT_USER_ID } from "@/features/team/mock";
 import type { Member } from "@/features/team/types";
+import { useCurrentUserId } from "@/features/users/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { COLORS } from "@/lib/colors";
 import { fmt } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectMessages, useAppStore, useGetMember } from "@/store/app-store";
 
 const MINE_BG = "bg-primary text-primary-foreground";
 const MINE_FILL = "text-primary";
@@ -77,8 +86,12 @@ export function MessageThread({
   onBack: () => void;
   onToggleDetails: () => void;
 }) {
-  const { messages, getMember, markConversationRead, togglePinConversation } =
-    useAppStore();
+  const { markConversationRead, togglePinConversation } = useChatActions();
+  const messages = useAppStore(selectMessages);
+  const workspaceId = useAppStore((s) => s.activeWorkspaceId);
+  const getMember = useGetMember();
+  const meId = useCurrentUserId();
+  const history = useConversationHistory(workspaceId, conversation.id);
   const now = useNow();
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -86,24 +99,39 @@ export function MessageThread({
   const [awayFromBottom, setAwayFromBottom] = useState(false);
   const thread = messagesOf(messages, conversation.id);
   const days = groupMessages(thread);
-  const title = conversationTitle(conversation, getMember);
-  const typing = conversation.typingIds
-    .map((id) => getMember(id)?.name.split(" ")[0])
-    .filter(Boolean);
-  const other = otherMember(conversation, getMember);
+  const title = conversationTitle(conversation, getMember, meId);
+  const membersOf = (ids: string[]) =>
+    ids
+      .filter((id) => id !== meId)
+      .flatMap((id) => {
+        const member = getMember(id);
+        return member ? [member] : [];
+      });
+  const typers = membersOf(conversation.typingIds);
+  const recorders = membersOf(conversation.recordingIds ?? []);
+  const other = otherMember(conversation, getMember, meId);
+  const otherPresence = usePresence(other?.id);
+  const othersOnline = useOnlineCount(
+    conversation.memberIds.filter((id) => id !== meId),
+  );
   const subtitle =
-    typing.length > 0
-      ? `${typing.join(", ")} écrit…`
-      : conversation.kind === "group"
-        ? conversation.memberIds
+    conversation.kind === "group"
+      ? [
+          conversation.memberIds
             .map((id) =>
-              id === CURRENT_USER_ID ? "Vous" : getMember(id)?.name.split(" ")[0],
+              id === meId ? "Vous" : getMember(id)?.name.split(" ")[0],
             )
             .filter(Boolean)
-            .join(", ")
-        : other
-          ? STATUS_LABELS[other.status]
-          : "";
+            .join(", "),
+          othersOnline > 0 ? `${othersOnline} en ligne` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : other
+        ? directSubtitle(otherPresence, other.status)
+        : "";
+  const subtitleOnline =
+    conversation.kind === "direct" && otherPresence.online;
 
   const scrollToBottom = (behavior: ScrollBehavior = "auto") => {
     const scroller = scrollRef.current;
@@ -111,7 +139,7 @@ export function MessageThread({
   };
 
   const lastId = thread.at(-1)?.id;
-  const lastMine = thread.at(-1)?.authorId === CURRENT_USER_ID;
+  const lastMine = thread.at(-1)?.authorId === meId;
 
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
@@ -133,9 +161,26 @@ export function MessageThread({
     return () => observer.disconnect();
   }, []);
 
+  async function loadOlder() {
+    const scroller = scrollRef.current;
+    const before = scroller?.scrollHeight ?? 0;
+    stickRef.current = false;
+    await history.loadOlder();
+    requestAnimationFrame(() => {
+      if (scroller) scroller.scrollTop += scroller.scrollHeight - before;
+    });
+  }
+
+  const markRead = useEffectEvent(() => markConversationRead(conversation.id));
+
   useEffect(() => {
-    markConversationRead(conversation.id);
-  }, [conversation.id, markConversationRead]);
+    setOpenConversation(conversation.id);
+    return () => setOpenConversation(null);
+  }, [conversation.id]);
+
+  useEffect(() => {
+    if (conversation.unreadCount) markRead();
+  }, [conversation.unreadCount]);
 
   function onScroll() {
     const scroller = scrollRef.current;
@@ -169,8 +214,8 @@ export function MessageThread({
             <span
               className={cn(
                 "truncate text-xs",
-                typing.length > 0
-                  ? "font-medium text-system-green-text"
+                subtitleOnline
+                  ? "text-system-green-text"
                   : "text-muted-foreground",
               )}
             >
@@ -214,34 +259,61 @@ export function MessageThread({
           className="absolute inset-0 overflow-y-auto overscroll-contain bg-muted/50 px-2 py-3 [scrollbar-width:thin] sm:px-4 lg:px-8"
         >
           <div ref={contentRef} className="flex min-h-full flex-col">
-          {days.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-              <ConversationAvatar conversation={conversation} size="xl" />
-              <p className="text-sm font-medium">{title}</p>
-              <p className="max-w-xs rounded-xl bg-card px-4 py-2 text-xs text-muted-foreground shadow-xs">
-                Envoyez le premier message pour démarrer la conversation.
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {days.map((day) => (
-                <div key={day.key} className="flex flex-col gap-2">
-                  <div className="sticky top-0 z-10 flex justify-center py-1">
-                    <span className="rounded-lg bg-card/95 px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur">
-                      {dayLabel(day.date, now)}
-                    </span>
+            {history.hasOlder && (
+              <div className="flex justify-center pb-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="min-w-40 text-muted-foreground"
+                  loading={history.loadingOlder}
+                  onClick={loadOlder}
+                >
+                  Messages précédents
+                </Button>
+              </div>
+            )}
+            {days.length === 0 && history.loading ? (
+              <div className="flex flex-1 items-center justify-center">
+                <FadeArc aria-label="Chargement" className="size-6" />
+              </div>
+            ) : days.length === 0 ? (
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+                <ConversationAvatar conversation={conversation} size="xl" />
+                <p className="text-sm font-medium">{title}</p>
+                <p className="max-w-xs rounded-xl bg-card px-4 py-2 text-xs text-muted-foreground shadow-xs">
+                  Envoyez le premier message pour démarrer la conversation.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {days.map((day) => (
+                  <div key={day.key} className="flex flex-col gap-2">
+                    <div className="sticky top-0 z-10 flex justify-center py-1">
+                      <span className="rounded-lg bg-card/95 px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur">
+                        {dayLabel(day.date, now)}
+                      </span>
+                    </div>
+                    {day.blocks.map((block) => (
+                      <MessageGroup
+                        key={block.key}
+                        block={block}
+                        conversation={conversation}
+                      />
+                    ))}
                   </div>
-                  {day.blocks.map((block) => (
-                    <MessageGroup
-                      key={block.key}
-                      block={block}
-                      conversation={conversation}
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+            <ActivityIndicator
+              typers={typers}
+              recorders={recorders}
+              group={conversation.kind === "group"}
+              lastMessageKey={
+                thread.at(-1)
+                  ? `${thread.at(-1)?.id}:${thread.at(-1)?.authorId}`
+                  : ""
+              }
+            />
           </div>
         </div>
         {awayFromBottom && (
@@ -272,8 +344,9 @@ function MessageGroup({
   block: MessageBlock;
   conversation: Conversation;
 }) {
-  const { getMember } = useAppStore();
-  const mine = block.authorId === CURRENT_USER_ID;
+  const getMember = useGetMember();
+  const meId = useCurrentUserId();
+  const mine = block.authorId === meId;
   const author = getMember(block.authorId);
   const showAuthor = conversation.kind === "group" && !mine;
   const parts = block.messages.flatMap(splitMessage);
@@ -287,9 +360,9 @@ function MessageGroup({
         >
           {showAuthor &&
             (index === 0 && author ? (
-              <MemberAvatar member={author} className="mt-0.5" />
+              <MemberAvatar member={author} size="sm" />
             ) : (
-              <span className="w-8 shrink-0" />
+              <span className="w-6 shrink-0" />
             ))}
           <MessageBubble
             message={message}
@@ -365,7 +438,8 @@ function BubbleLinkPreview({
   mine: boolean;
 }) {
   const state = useLinkPreview(preview ? null : url, 0);
-  const data = preview ?? (state.status === "ready" ? state.preview : undefined);
+  const data =
+    preview ?? (state.status === "ready" ? state.preview : undefined);
   if (!data) return null;
   return <LinkPreviewCard url={url} preview={data} mine={mine} />;
 }
@@ -385,7 +459,7 @@ function MessageBubble({
   author?: Member;
   voiceAuthor?: Member;
 }) {
-  const { deleteMessage } = useAppStore();
+  const { deleteMessage } = useChatActions();
   const images = message.attachments.filter((a) => a.kind === "image");
   const audio = message.attachments.find((a) => a.kind === "audio");
   const files = message.attachments.filter((a) => a.kind === "file");
@@ -440,11 +514,14 @@ function MessageBubble({
         <ImageGrid
           images={images}
           overlay={
-            imagesOnly ? (
-              <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end bg-linear-to-t from-black/50 to-transparent px-2 pt-6 pb-1.5">
-                {meta("text-white [&_svg]:text-white")}
-              </span>
-            ) : undefined
+            <>
+              <UploadProgressRing messageId={message.id} />
+              {imagesOnly && (
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end bg-linear-to-t from-black/50 to-transparent px-2 pt-6 pb-1.5">
+                  {meta("text-white [&_svg]:text-white")}
+                </span>
+              )}
+            </>
           }
         />
       )}
