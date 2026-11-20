@@ -7,6 +7,7 @@ import {
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import Link from "next/link";
 import { useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import {
@@ -19,17 +20,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
+import { settingsRoute } from "@/core/config/app-routes";
 import { WorkspaceDialog } from "@/features/workspaces/components/workspace-dialog";
 import { WorkspaceTile } from "@/features/workspaces/components/workspace-tile";
-import { useAppStore } from "@/store/app-store";
-
-type DialogMode = "create" | "edit" | null;
+import {
+  selectActiveWorkspace,
+  useAppActions,
+  useAppStore,
+  useMemberCountOf,
+} from "@/store/app-store";
 
 export function WorkspaceSwitcher() {
-  const { workspaces, activeWorkspace, memberCountOf, switchWorkspace } =
-    useAppStore();
+  const { switchWorkspace } = useAppActions();
+  const workspaces = useAppStore((s) => s.workspaces);
+  const activeWorkspace = useAppStore(selectActiveWorkspace);
+  const memberCountOf = useMemberCountOf();
   const { isMobile, state, setOpenMobile } = useSidebar();
-  const [dialog, setDialog] = useState<DialogMode>(null);
+  const [creating, setCreating] = useState(false);
 
   return (
     <>
@@ -89,22 +96,21 @@ export function WorkspaceSwitcher() {
             })}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => setDialog("edit")}>
+          <DropdownMenuItem
+            render={<Link href={settingsRoute("workspace")} />}
+            onClick={() => isMobile && setOpenMobile(false)}
+          >
             <HugeiconsIcon icon={Settings02Icon} />
             Paramètres de l’espace
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setDialog("create")}>
+          <DropdownMenuItem onClick={() => setCreating(true)}>
             <HugeiconsIcon icon={Add01Icon} />
             Nouvel espace de travail
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <WorkspaceDialog
-        open={dialog !== null}
-        onOpenChange={(open) => !open && setDialog(null)}
-        workspace={dialog === "edit" ? activeWorkspace : undefined}
-      />
+      <WorkspaceDialog open={creating} onOpenChange={setCreating} />
     </>
   );
 }
