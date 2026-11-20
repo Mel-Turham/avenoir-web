@@ -8,10 +8,11 @@ import { Drawer, DrawerClose, DrawerContent } from "@/components/ui/drawer";
 import { EventDetails } from "@/features/calendar/components/event-details";
 import { TaskDetails } from "@/features/tasks/components/task-details";
 import { MemberDetails } from "@/features/team/components/member-details";
-import { type DetailTarget, useAppStore } from "@/store/app-store";
+import { type DetailTarget, useAppActions, useAppStore } from "@/store/app-store";
 
 export function DetailSheet() {
-  const { detail, closeDetail } = useAppStore();
+  const { closeDetail } = useAppActions();
+  const detail = useAppStore((s) => s.detail);
   const [target, setTarget] = useState<DetailTarget | null>(detail);
   if (detail && detail !== target) setTarget(detail);
 

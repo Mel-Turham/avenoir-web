@@ -83,6 +83,50 @@
 
   --animate-tab-in: tab-in 200ms var(--ease-apple);
   --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-typing-dot: typing-dot 1.2s var(--ease-apple-in-out) infinite;
+  --animate-typing-dot-fade: typing-dot-fade 1.4s var(--ease-apple-in-out)
+    infinite;
+  @keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0) scale(0.85);
+      opacity: 0.4;
+    }
+    30% {
+      transform: translateY(-2px) scale(1);
+      opacity: 1;
+    }
+  }
+  --animate-recording-bar: recording-bar 0.9s var(--ease-apple-in-out) infinite;
+  --animate-recording-mic: recording-mic 1.4s var(--ease-apple-in-out) infinite;
+  @keyframes recording-bar {
+    0%,
+    100% {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes recording-mic {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes typing-dot-fade {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
   @keyframes shimmer {
     from {
       background-position: 200% 0;

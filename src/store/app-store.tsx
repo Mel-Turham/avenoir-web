@@ -3,36 +3,27 @@
 import {
   createContext,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
-  useReducer,
+  useState,
 } from "react";
+import { createStore, type StoreApi, useStore } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 import type { CalendarEvent } from "@/features/calendar/types";
+import type { Category } from "@/features/categories/types";
 import type {
-  Attachment,
   Conversation,
-  ConversationDraft,
   Message,
 } from "@/features/chat/types";
-import type { Category } from "@/features/categories/types";
-import {
-  createMockNotifications,
-  } from "@/features/notifications/mock";
 import type { AppNotification } from "@/features/notifications/types";
-import { defaultSettings } from "@/features/settings/mock";
-import type { Settings } from "@/features/settings/types";
 import { compareBy, type SortBy } from "@/features/tasks/lib/task-meta";
 import type { Task, TaskColumn, TaskStatus } from "@/features/tasks/types";
-import { DEFAULT_TASK_COLUMNS } from "@/features/tasks/types";
-import { CURRENT_USER_ID, mockMembers } from "@/features/team/mock";
+import { mockMembers } from "@/features/team/mock";
 import type { Member } from "@/features/team/types";
 import {
   createEmptyWorkspaceData,
-  createMockWorkspaceData,
-  DEFAULT_WORKSPACE_ID,
-  mockWorkspaces,
 } from "@/features/workspaces/mock";
-import { invitationExpiry } from "@/features/workspaces/lib/roles";
 import type {
   Invitation,
   Membership,
@@ -42,6 +33,12 @@ import type {
 } from "@/features/workspaces/types";
 
 const ACTIVE_WORKSPACE_KEY = "avenoir.active-workspace";
+
+export function rememberActiveWorkspace(id: string) {
+  try {
+    localStorage.setItem(ACTIVE_WORKSPACE_KEY, id);
+  } catch {}
+}
 
 export type EventDraft = Partial<Omit<CalendarEvent, "id">>;
 
@@ -59,7 +56,6 @@ type State = {
   activeWorkspaceId: string;
   workspaceData: Record<string, WorkspaceData>;
   allMembers: Member[];
-  settings: Settings;
   eventDialog: EventDialogState;
   detail: DetailTarget | null;
   notifications: AppNotification[];
@@ -79,38 +75,139 @@ type WorkspaceAction =
       beforeId: string | null;
     }
   | { type: "task/sort"; status: TaskStatus; by: SortBy }
-  | { type: "category/save"; category: Category }
-  | { type: "category/delete"; id: string }
   | { type: "taskColumn/save"; column: TaskColumn }
   | { type: "taskColumn/move"; id: string; beforeId: string | null }
-  | { type: "invitation/send"; invitations: Invitation[] }
-  | { type: "invitation/revoke"; id: string }
-  | { type: "invitation/resend"; id: string; at: Date }
   | { type: "membership/role"; memberId: string; role: WorkspaceRole }
-  | { type: "membership/remove"; memberId: string }
-  | { type: "chat/send"; message: Message }
-  | { type: "chat/read"; conversationId: string; memberId: string }
-  | { type: "chat/pin"; conversationId: string }
-  | { type: "chat/deleteMessage"; id: string }
-  | { type: "chat/create"; conversation: Conversation };
+  | { type: "membership/remove"; memberId: string };
 
-export type InvitationDraft = Pick<Invitation, "email" | "role" | "message">;
+export type ChatAction = Extract<
+  Action,
+  {
+    type:
+      | "chat/syncConversations"
+      | "chat/syncMessages"
+      | "chat/upsertConversation"
+      | "chat/patchConversation"
+      | "chat/removeConversation"
+      | "chat/upsertMessage"
+      | "chat/removeMessage"
+      | "chat/markRead"
+      | "chat/typing"
+      | "chat/recording";
+  }
+>;
+
+export type NotificationAction = Extract<
+  Action,
+  {
+    type:
+      | "notifications/sync"
+      | "notifications/upsert"
+      | "notifications/remove"
+      | "notifications/readMany";
+  }
+>;
 
 type Action =
   | WorkspaceAction
   | { type: "workspace/save"; workspace: Workspace }
   | { type: "workspace/delete"; id: string }
   | { type: "workspace/switch"; id: string }
-  | { type: "settings/update"; settings: Settings }
+  | { type: "workspace/sync"; workspaces: Workspace[] }
+  | { type: "categories/sync"; workspaceId: string; categories: Category[] }
+  | { type: "tasks/sync"; workspaceId: string; tasks: Task[] }
+  | { type: "events/sync"; workspaceId: string; events: CalendarEvent[] }
+  | {
+      type: "events/replace";
+      workspaceId: string;
+      id: string;
+      event: CalendarEvent;
+    }
+  | {
+      type: "chat/syncConversations";
+      workspaceId: string;
+      conversations: Conversation[];
+      lastMessages: Message[];
+    }
+  | {
+      type: "chat/syncMessages";
+      conversationId: string;
+      messages: Message[];
+    }
+  | {
+      type: "chat/upsertConversation";
+      workspaceId: string;
+      conversation: Conversation;
+    }
+  | {
+      type: "chat/patchConversation";
+      conversationId: string;
+      patch: Partial<Omit<Conversation, "id">>;
+    }
+  | { type: "chat/removeConversation"; conversationId: string }
+  | {
+      type: "chat/upsertMessage";
+      message: Message;
+      replaceId?: string;
+    }
+  | { type: "chat/removeMessage"; conversationId: string; messageId: string }
+  | {
+      type: "chat/markRead";
+      conversationId: string;
+      userId: string;
+      readAt: string;
+    }
+  | {
+      type: "chat/typing";
+      conversationId: string;
+      userId: string;
+      typing: boolean;
+    }
+  | {
+      type: "chat/recording";
+      conversationId: string;
+      userId: string;
+      recording: boolean;
+    }
+  | { type: "notifications/sync"; notifications: AppNotification[] }
+  | { type: "notifications/upsert"; notification: AppNotification }
+  | { type: "notifications/remove"; id: string }
+  | { type: "notifications/readMany"; ids: string[]; readAt: string }
+  | {
+      type: "invitations/sync";
+      workspaceId: string;
+      invitations: Invitation[];
+    }
+  | { type: "taskColumns/sync"; workspaceId: string; columns: TaskColumn[] }
+  | {
+      type: "tasks/replace";
+      workspaceId: string;
+      id: string;
+      task: Task;
+    }
+  | {
+      type: "taskColumns/replace";
+      workspaceId: string;
+      id: string;
+      column: TaskColumn;
+    }
+  | {
+      type: "members/sync";
+      workspaceId: string;
+      members: Member[];
+      memberships: Membership[];
+    }
+  | { type: "categories/upsert"; workspaceId: string; category: Category }
+  | {
+      type: "categories/remove";
+      workspaceId: string;
+      id: string;
+      fallbackId: string;
+    }
   | { type: "eventDialog/open"; event?: CalendarEvent; draft?: EventDraft }
   | { type: "eventDialog/close" }
   | { type: "detail/open"; target: DetailTarget }
   | { type: "detail/close" }
-  | { type: "notification/push"; notification: AppNotification }
-  | { type: "notification/read"; id: string; read: boolean; at: string }
-  | { type: "notification/readAll"; at: string }
-  | { type: "notification/archive"; id: string; archived: boolean; at: string }
-  | { type: "notification/respond"; id: string; accept: boolean; at: string }
   | { type: "chat/focus"; conversationId: string | null };
 
 function upsert<T extends { id: string }>(list: T[], item: T) {
@@ -179,25 +276,6 @@ function workspaceReducer(
         ),
       };
     }
-    case "category/save":
-      return {
-        ...data,
-        categories: upsert(data.categories, action.category),
-      };
-    case "category/delete": {
-      const remaining = data.categories.filter((c) => c.id !== action.id);
-      const fallback = remaining[0]?.id ?? "";
-      return {
-        ...data,
-        categories: remaining,
-        events: data.events.map((e) =>
-          e.categoryId === action.id ? { ...e, categoryId: fallback } : e,
-        ),
-        tasks: data.tasks.map((t) =>
-          t.categoryId === action.id ? { ...t, categoryId: fallback } : t,
-        ),
-      };
-    }
     case "taskColumn/save":
       return {
         ...data,
@@ -216,29 +294,6 @@ function workspaceReducer(
         taskColumns: [...rest.slice(0, at), col, ...rest.slice(at)],
       };
     }
-    case "invitation/send":
-      return {
-        ...data,
-        invitations: [...action.invitations, ...data.invitations],
-      };
-    case "invitation/revoke":
-      return {
-        ...data,
-        invitations: data.invitations.filter((i) => i.id !== action.id),
-      };
-    case "invitation/resend":
-      return {
-        ...data,
-        invitations: data.invitations.map((i) =>
-          i.id === action.id
-            ? {
-                ...i,
-                invitedAt: action.at.toISOString(),
-                expiresAt: invitationExpiry(action.at),
-              }
-            : i,
-        ),
-      };
     case "membership/role":
       if (action.role === "owner") return data;
       return {
@@ -248,48 +303,6 @@ function workspaceReducer(
             ? { ...m, role: action.role }
             : m,
         ),
-      };
-    case "chat/send":
-      return {
-        ...data,
-        messages: [...data.messages, action.message],
-        conversations: data.conversations.map((c) =>
-          c.id === action.message.conversationId
-            ? {
-                ...c,
-                typingIds: c.typingIds.filter(
-                  (id) => id !== action.message.authorId,
-                ),
-              }
-            : c,
-        ),
-      };
-    case "chat/read":
-      return {
-        ...data,
-        messages: data.messages.map((m) =>
-          m.conversationId === action.conversationId &&
-          !m.readBy.includes(action.memberId)
-            ? { ...m, readBy: [...m.readBy, action.memberId] }
-            : m,
-        ),
-      };
-    case "chat/pin":
-      return {
-        ...data,
-        conversations: data.conversations.map((c) =>
-          c.id === action.conversationId ? { ...c, pinned: !c.pinned } : c,
-        ),
-      };
-    case "chat/deleteMessage":
-      return {
-        ...data,
-        messages: data.messages.filter((m) => m.id !== action.id),
-      };
-    case "chat/create":
-      return {
-        ...data,
-        conversations: [action.conversation, ...data.conversations],
       };
     case "membership/remove": {
       const target = data.memberships.find(
@@ -327,13 +340,96 @@ function workspaceReducer(
   }
 }
 
+function withoutCategory(
+  data: WorkspaceData,
+  id: string,
+  fallbackId: string,
+): WorkspaceData {
+  return {
+    ...data,
+    categories: data.categories.filter((c) => c.id !== id),
+    events: data.events.map((e) =>
+      e.categoryId === id ? { ...e, categoryId: fallbackId } : e,
+    ),
+    tasks: data.tasks.map((t) =>
+      t.categoryId === id ? { ...t, categoryId: fallbackId } : t,
+    ),
+  };
+}
+
+function sameItems<T>(a: T[], b: T[]) {
+  return a.length === b.length && a.every((item, index) => item === b[index]);
+}
+
+function replaceById<T extends { id: string }>(list: T[], id: string, item: T) {
+  return list.some((i) => i.id === id)
+    ? list.map((i) => (i.id === id ? item : i))
+    : upsert(list, item);
+}
+
+function workspaceOfConversation(state: State, conversationId: string) {
+  return Object.keys(state.workspaceData).find((id) =>
+    state.workspaceData[id]?.conversations.some((c) => c.id === conversationId),
+  );
+}
+
+function updateConversationData(
+  state: State,
+  conversationId: string,
+  change: (data: WorkspaceData) => WorkspaceData,
+): State {
+  const workspaceId = workspaceOfConversation(state, conversationId);
+  return workspaceId ? updateWorkspaceData(state, workspaceId, change) : state;
+}
+
+function mergeMessages(existing: Message[], incoming: Message[]) {
+  if (incoming.length === 0) return existing;
+  const byId = new Map(existing.map((m) => [m.id, m]));
+  for (const message of incoming) byId.set(message.id, message);
+  return [...byId.values()].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+}
+
+function updateWorkspaceData(
+  state: State,
+  workspaceId: string,
+  change: (data: WorkspaceData) => WorkspaceData,
+): State {
+  const data = state.workspaceData[workspaceId];
+  if (!data) return state;
+  return {
+    ...state,
+    workspaceData: { ...state.workspaceData, [workspaceId]: change(data) },
+  };
+}
+
 function switchTo(state: State, id: string): State {
   return {
     ...state,
     activeWorkspaceId: id,
+    workspaceData: state.workspaceData[id]
+      ? state.workspaceData
+      : { ...state.workspaceData, [id]: createEmptyWorkspaceData() },
     eventDialog: { open: false },
     detail: null,
   };
+}
+
+function fallbackWorkspaceId(workspaces: Workspace[]) {
+  return (workspaces.find((w) => w.kind === "personal") ?? workspaces[0])?.id;
+}
+
+function syncWorkspaces(state: State, workspaces: Workspace[]): State {
+  if (state.workspaces === workspaces) return state;
+  const workspaceData = Object.fromEntries(
+    workspaces.map((w) => [
+      w.id,
+      state.workspaceData[w.id] ?? createEmptyWorkspaceData(),
+    ]),
+  );
+  const next = { ...state, workspaces, workspaceData };
+  if (workspaces.some((w) => w.id === state.activeWorkspaceId)) return next;
+  const fallback = fallbackWorkspaceId(workspaces);
+  return fallback ? switchTo(next, fallback) : next;
 }
 
 function reducer(state: State, action: Action): State {
@@ -363,99 +459,237 @@ function reducer(state: State, action: Action): State {
       const workspaces = state.workspaces.filter((w) => w.id !== action.id);
       const next = { ...state, workspaces, workspaceData };
       if (state.activeWorkspaceId !== action.id) return next;
-      const fallback =
-        workspaces.find((w) => w.kind === "personal") ?? workspaces[0];
-      return switchTo(next, fallback.id);
-    }
-    case "notification/push":
-      if (state.notifications.some((n) => n.id === action.notification.id)) {
-        return state;
-      }
-      return {
-        ...state,
-        notifications: [action.notification, ...state.notifications],
-      };
-    case "notification/read":
-      return {
-        ...state,
-        notifications: state.notifications.map((n) =>
-          n.id === action.id
-            ? { ...n, readAt: action.read ? action.at : null }
-            : n,
-        ),
-      };
-    case "notification/readAll":
-      return {
-        ...state,
-        notifications: state.notifications.map((n) =>
-          n.readAt || n.archivedAt ? n : { ...n, readAt: action.at },
-        ),
-      };
-    case "notification/archive":
-      return {
-        ...state,
-        notifications: state.notifications.map((n) =>
-          n.id === action.id
-            ? {
-                ...n,
-                archivedAt: action.archived ? action.at : null,
-                readAt: n.readAt ?? action.at,
-              }
-            : n,
-        ),
-      };
-    case "notification/respond": {
-      const target = state.notifications.find((n) => n.id === action.id);
-      if (!target || target.payload.kind !== "invitation") return state;
-      const invitation = target.payload;
-      const notifications = state.notifications.map((n) =>
-        n.id === action.id
-          ? {
-              ...n,
-              readAt: n.readAt ?? action.at,
-              payload: {
-                ...invitation,
-                status: action.accept ? ("accepted" as const) : ("declined" as const),
-              },
-            }
-          : n,
-      );
-      if (!action.accept || state.workspaceData[target.workspaceId]) {
-        return { ...state, notifications };
-      }
-      const empty = createEmptyWorkspaceData(new Date(action.at));
-      return {
-        ...state,
-        notifications,
-        workspaces: [
-          ...state.workspaces,
-          {
-            id: target.workspaceId,
-            name: invitation.workspaceName,
-            color: invitation.workspaceColor,
-            kind: "team",
-          },
-        ],
-        workspaceData: {
-          ...state.workspaceData,
-          [target.workspaceId]: {
-            ...empty,
-            memberships: [
-              ...(target.actorId
-                ? [{ memberId: target.actorId, role: "owner" as const, joinedAt: action.at }]
-                : []),
-              { memberId: CURRENT_USER_ID, role: invitation.role, joinedAt: action.at },
-            ],
-          },
-        },
-      };
+      const fallback = fallbackWorkspaceId(workspaces);
+      return fallback ? switchTo(next, fallback) : next;
     }
     case "chat/focus":
       return { ...state, chatFocusId: action.conversationId };
     case "workspace/switch":
-      return switchTo(state, action.id);
-    case "settings/update":
-      return { ...state, settings: action.settings };
+      return state.workspaces.some((w) => w.id === action.id)
+        ? switchTo(state, action.id)
+        : state;
+    case "workspace/sync":
+      return syncWorkspaces(state, action.workspaces);
+    case "categories/sync":
+      return updateWorkspaceData(state, action.workspaceId, (data) =>
+        data.categories === action.categories
+          ? data
+          : { ...data, categories: action.categories },
+      );
+    case "tasks/sync":
+      return updateWorkspaceData(state, action.workspaceId, (data) =>
+        sameItems(data.tasks, action.tasks)
+          ? data
+          : { ...data, tasks: action.tasks },
+      );
+    case "events/sync":
+      return updateWorkspaceData(state, action.workspaceId, (data) =>
+        sameItems(data.events, action.events)
+          ? data
+          : { ...data, events: action.events },
+      );
+    case "events/replace":
+      return {
+        ...updateWorkspaceData(state, action.workspaceId, (data) => ({
+          ...data,
+          events: replaceById(data.events, action.id, action.event),
+        })),
+        detail:
+          state.detail?.type === "event" && state.detail.id === action.id
+            ? { type: "event", id: action.event.id }
+            : state.detail,
+      };
+    case "chat/syncConversations":
+      return updateWorkspaceData(state, action.workspaceId, (data) => ({
+        ...data,
+        conversations: action.conversations.map((c) => {
+          const old = data.conversations.find((item) => item.id === c.id);
+          return {
+            ...c,
+            typingIds: old?.typingIds ?? [],
+            recordingIds: old?.recordingIds ?? [],
+          };
+        }),
+        messages: mergeMessages(data.messages, action.lastMessages),
+      }));
+    case "chat/syncMessages":
+      return updateConversationData(state, action.conversationId, (data) => ({
+        ...data,
+        messages: mergeMessages(data.messages, action.messages),
+      }));
+    case "chat/upsertConversation":
+      return updateWorkspaceData(state, action.workspaceId, (data) => ({
+        ...data,
+        conversations: upsert(data.conversations, action.conversation),
+      }));
+    case "chat/patchConversation":
+      return updateConversationData(state, action.conversationId, (data) => ({
+        ...data,
+        conversations: data.conversations.map((c) =>
+          c.id === action.conversationId ? { ...c, ...action.patch } : c,
+        ),
+      }));
+    case "chat/removeConversation":
+      return updateConversationData(state, action.conversationId, (data) => ({
+        ...data,
+        conversations: data.conversations.filter(
+          (c) => c.id !== action.conversationId,
+        ),
+        messages: data.messages.filter(
+          (m) => m.conversationId !== action.conversationId,
+        ),
+      }));
+    case "chat/upsertMessage":
+      return updateConversationData(
+        state,
+        action.message.conversationId,
+        (data) => {
+          const messages = action.replaceId
+            ? data.messages.filter((m) => m.id !== action.replaceId)
+            : data.messages;
+          return {
+            ...data,
+            messages: mergeMessages(messages, [action.message]),
+            conversations: data.conversations.map((c) =>
+              c.id === action.message.conversationId
+                ? {
+                    ...c,
+                    lastMessageAt: action.message.sentAt,
+                    typingIds: c.typingIds.filter(
+                      (id) => id !== action.message.authorId,
+                    ),
+                    recordingIds: (c.recordingIds ?? []).filter(
+                      (id) => id !== action.message.authorId,
+                    ),
+                  }
+                : c,
+            ),
+          };
+        },
+      );
+    case "chat/removeMessage":
+      return updateConversationData(state, action.conversationId, (data) => ({
+        ...data,
+        messages: data.messages.filter((m) => m.id !== action.messageId),
+      }));
+    case "chat/markRead":
+      return updateConversationData(state, action.conversationId, (data) => ({
+        ...data,
+        messages: data.messages.map((m) =>
+          m.conversationId === action.conversationId &&
+          m.sentAt <= action.readAt &&
+          !m.readBy.includes(action.userId)
+            ? { ...m, readBy: [...m.readBy, action.userId] }
+            : m,
+        ),
+      }));
+    case "chat/typing":
+      return updateConversationData(state, action.conversationId, (data) => ({
+        ...data,
+        conversations: data.conversations.map((c) => {
+          if (c.id !== action.conversationId) return c;
+          const others = c.typingIds.filter((id) => id !== action.userId);
+          return {
+            ...c,
+            typingIds: action.typing ? [...others, action.userId] : others,
+          };
+        }),
+      }));
+    case "chat/recording":
+      return updateConversationData(state, action.conversationId, (data) => ({
+        ...data,
+        conversations: data.conversations.map((c) => {
+          if (c.id !== action.conversationId) return c;
+          const others = (c.recordingIds ?? []).filter(
+            (id) => id !== action.userId,
+          );
+          return {
+            ...c,
+            recordingIds: action.recording
+              ? [...others, action.userId]
+              : others,
+            typingIds: action.recording
+              ? c.typingIds.filter((id) => id !== action.userId)
+              : c.typingIds,
+          };
+        }),
+      }));
+    case "notifications/sync":
+      return sameItems(state.notifications, action.notifications)
+        ? state
+        : { ...state, notifications: action.notifications };
+    case "notifications/upsert":
+      return {
+        ...state,
+        notifications: upsert(state.notifications, action.notification),
+      };
+    case "notifications/remove":
+      return {
+        ...state,
+        notifications: state.notifications.filter((n) => n.id !== action.id),
+      };
+    case "notifications/readMany": {
+      const ids = new Set(action.ids);
+      return {
+        ...state,
+        notifications: state.notifications.map((n) =>
+          ids.has(n.id) && !n.readAt ? { ...n, readAt: action.readAt } : n,
+        ),
+      };
+    }
+    case "invitations/sync":
+      return updateWorkspaceData(state, action.workspaceId, (data) =>
+        sameItems(data.invitations, action.invitations)
+          ? data
+          : { ...data, invitations: action.invitations },
+      );
+    case "taskColumns/sync":
+      return updateWorkspaceData(state, action.workspaceId, (data) =>
+        sameItems(data.taskColumns, action.columns)
+          ? data
+          : { ...data, taskColumns: action.columns },
+      );
+    case "tasks/replace":
+      return {
+        ...updateWorkspaceData(state, action.workspaceId, (data) => ({
+          ...data,
+          tasks: replaceById(data.tasks, action.id, action.task),
+        })),
+        detail:
+          state.detail?.type === "task" && state.detail.id === action.id
+            ? { type: "task", id: action.task.id }
+            : state.detail,
+      };
+    case "taskColumns/replace":
+      return updateWorkspaceData(state, action.workspaceId, (data) => ({
+        ...data,
+        taskColumns: replaceById(data.taskColumns, action.id, action.column),
+        tasks:
+          action.id === action.column.id
+            ? data.tasks
+            : data.tasks.map((t) =>
+                t.status === action.id ? { ...t, status: action.column.id } : t,
+              ),
+      }));
+    case "members/sync": {
+      const known = new Map(state.allMembers.map((m) => [m.id, m]));
+      for (const member of action.members) known.set(member.id, member);
+      const next = updateWorkspaceData(state, action.workspaceId, (data) =>
+        sameItems(data.memberships, action.memberships)
+          ? data
+          : { ...data, memberships: action.memberships },
+      );
+      return { ...next, allMembers: [...known.values()] };
+    }
+    case "categories/upsert":
+      return updateWorkspaceData(state, action.workspaceId, (data) => ({
+        ...data,
+        categories: upsert(data.categories, action.category),
+      }));
+    case "categories/remove":
+      return updateWorkspaceData(state, action.workspaceId, (data) =>
+        withoutCategory(data, action.id, action.fallbackId),
+      );
     case "eventDialog/open":
       return {
         ...state,
@@ -492,64 +726,59 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-function readActiveWorkspaceId() {
+function readActiveWorkspaceId(workspaces: Workspace[]) {
+  const fallback = fallbackWorkspaceId(workspaces) ?? "";
   try {
     const stored = localStorage.getItem(ACTIVE_WORKSPACE_KEY);
-    return (
-      mockWorkspaces.find((w) => w.id === stored)?.id ?? DEFAULT_WORKSPACE_ID
-    );
+    return workspaces.find((w) => w.id === stored)?.id ?? fallback;
   } catch {
-    return DEFAULT_WORKSPACE_ID;
+    return fallback;
   }
 }
 
-function init(): State {
-  const now = new Date();
-  const workspaceData = createMockWorkspaceData(now);
+function init(workspaces: Workspace[]): State {
   return {
-    workspaces: mockWorkspaces,
-    activeWorkspaceId: readActiveWorkspaceId(),
-    workspaceData,
+    workspaces,
+    activeWorkspaceId: readActiveWorkspaceId(workspaces),
+    workspaceData: Object.fromEntries(
+      workspaces.map((w) => [w.id, createEmptyWorkspaceData()]),
+    ),
     allMembers: mockMembers,
-    settings: defaultSettings,
     eventDialog: { open: false },
     detail: null,
-    notifications: createMockNotifications(now, workspaceData),
+    notifications: [],
     chatFocusId: null,
   };
 }
 
-type Store = Omit<State, "workspaceData" | "allMembers"> & {
-  activeWorkspace: Workspace;
-  events: CalendarEvent[];
-  tasks: Task[];
-  categories: Category[];
-  taskColumns: TaskColumn[];
-  members: Member[];
-  memberships: Membership[];
-  invitations: Invitation[];
-  myRole: WorkspaceRole | null;
-  roleOf: (memberId: string) => WorkspaceRole | null;
-  sendInvitations: (drafts: InvitationDraft[]) => Invitation[];
-  revokeInvitation: (id: string) => void;
-  resendInvitation: (id: string) => void;
+export type AppActions = {
   updateMemberRole: (memberId: string, role: WorkspaceRole) => void;
   removeMember: (memberId: string) => void;
-  conversations: Conversation[];
-  messages: Message[];
-  sendMessage: (
-    conversationId: string,
-    body: string,
-    attachments?: Omit<Attachment, "id">[],
-  ) => void;
-  markConversationRead: (conversationId: string) => void;
-  togglePinConversation: (conversationId: string) => void;
-  deleteMessage: (id: string) => void;
-  createConversation: (draft: ConversationDraft) => string;
   saveWorkspace: (workspace: Workspace) => void;
   deleteWorkspace: (id: string) => void;
   switchWorkspace: (id: string) => void;
-  memberCountOf: (workspaceId: string) => number;
+  syncWorkspaces: (workspaces: Workspace[]) => void;
+  syncCategories: (workspaceId: string, categories: Category[]) => void;
+  syncTasks: (workspaceId: string, tasks: Task[]) => void;
+  syncEvents: (workspaceId: string, events: CalendarEvent[]) => void;
+  replaceEvent: (workspaceId: string, id: string, event: CalendarEvent) => void;
+  syncInvitations: (workspaceId: string, invitations: Invitation[]) => void;
+  chat: (action: ChatAction) => void;
+  notificationsChanged: (action: NotificationAction) => void;
+  syncTaskColumns: (workspaceId: string, columns: TaskColumn[]) => void;
+  replaceTask: (workspaceId: string, id: string, task: Task) => void;
+  replaceTaskColumn: (
+    workspaceId: string,
+    id: string,
+    column: TaskColumn,
+  ) => void;
+  syncMembers: (
+    workspaceId: string,
+    members: Member[],
+    memberships: Membership[],
+  ) => void;
+  upsertCategory: (workspaceId: string, category: Category) => void;
+  removeCategory: (workspaceId: string, id: string, fallbackId: string) => void;
   saveEvent: (event: CalendarEvent) => void;
   deleteEvent: (id: string) => void;
   saveTask: (task: Task) => void;
@@ -557,217 +786,201 @@ type Store = Omit<State, "workspaceData" | "allMembers"> & {
   updateTask: (id: string, patch: Partial<Omit<Task, "id">>) => void;
   moveTask: (id: string, status: TaskStatus, beforeId: string | null) => void;
   sortStatus: (status: TaskStatus, by: SortBy) => void;
-  saveCategory: (category: Category) => void;
-  deleteCategory: (id: string) => void;
   saveTaskColumn: (column: TaskColumn) => void;
   moveTaskColumn: (id: string, beforeId: string | null) => void;
-  updateSettings: (settings: Settings) => void;
-  pushNotification: (notification: AppNotification) => void;
-  setNotificationRead: (id: string, read?: boolean) => void;
-  markAllNotificationsRead: () => void;
-  archiveNotification: (id: string, archived?: boolean) => void;
-  respondToInvitation: (id: string, accept: boolean) => void;
   focusConversation: (conversationId: string | null) => void;
   openNewEvent: (draft?: EventDraft) => void;
   openEditEvent: (event: CalendarEvent) => void;
   closeEventDialog: () => void;
   openDetail: (target: DetailTarget) => void;
   closeDetail: () => void;
-  getCategory: (id: string) => Category | undefined;
-  getMember: (id: string) => Member | undefined;
 };
 
-function roleIn(data: WorkspaceData, memberId: string) {
-  return data.memberships.find((m) => m.memberId === memberId)?.role ?? null;
+export type AppState = State & { actions: AppActions };
+
+type AppStore = StoreApi<AppState>;
+
+function createAppStore(workspaces: Workspace[]): AppStore {
+  return createStore<AppState>()((set) => {
+    const dispatch = (action: Action) => set((state) => reducer(state, action));
+
+    const actions: AppActions = {
+      updateMemberRole: (memberId, role) =>
+        dispatch({ type: "membership/role", memberId, role }),
+      removeMember: (memberId) =>
+        dispatch({ type: "membership/remove", memberId }),
+      saveWorkspace: (workspace) =>
+        dispatch({ type: "workspace/save", workspace }),
+      deleteWorkspace: (id) => dispatch({ type: "workspace/delete", id }),
+      switchWorkspace: (id) => dispatch({ type: "workspace/switch", id }),
+      syncWorkspaces: (list) =>
+        dispatch({ type: "workspace/sync", workspaces: list }),
+      syncCategories: (workspaceId, categories) =>
+        dispatch({ type: "categories/sync", workspaceId, categories }),
+      syncTasks: (workspaceId, tasks) =>
+        dispatch({ type: "tasks/sync", workspaceId, tasks }),
+      syncEvents: (workspaceId, events) =>
+        dispatch({ type: "events/sync", workspaceId, events }),
+      replaceEvent: (workspaceId, id, event) =>
+        dispatch({ type: "events/replace", workspaceId, id, event }),
+      syncInvitations: (workspaceId, invitations) =>
+        dispatch({ type: "invitations/sync", workspaceId, invitations }),
+      chat: (action) => dispatch(action),
+      notificationsChanged: (action) => dispatch(action),
+      syncTaskColumns: (workspaceId, columns) =>
+        dispatch({ type: "taskColumns/sync", workspaceId, columns }),
+      replaceTask: (workspaceId, id, task) =>
+        dispatch({ type: "tasks/replace", workspaceId, id, task }),
+      replaceTaskColumn: (workspaceId, id, column) =>
+        dispatch({ type: "taskColumns/replace", workspaceId, id, column }),
+      syncMembers: (workspaceId, members, memberships) =>
+        dispatch({ type: "members/sync", workspaceId, members, memberships }),
+      upsertCategory: (workspaceId, category) =>
+        dispatch({ type: "categories/upsert", workspaceId, category }),
+      removeCategory: (workspaceId, id, fallbackId) =>
+        dispatch({ type: "categories/remove", workspaceId, id, fallbackId }),
+      saveEvent: (event) => dispatch({ type: "event/save", event }),
+      deleteEvent: (id) => dispatch({ type: "event/delete", id }),
+      saveTask: (task) => dispatch({ type: "task/save", task }),
+      deleteTask: (id) => dispatch({ type: "task/delete", id }),
+      updateTask: (id, patch) => dispatch({ type: "task/update", id, patch }),
+      moveTask: (id, status, beforeId) =>
+        dispatch({ type: "task/move", id, status, beforeId }),
+      sortStatus: (status, by) => dispatch({ type: "task/sort", status, by }),
+      saveTaskColumn: (column) =>
+        dispatch({ type: "taskColumn/save", column }),
+      moveTaskColumn: (id, beforeId) =>
+        dispatch({ type: "taskColumn/move", id, beforeId }),
+      focusConversation: (conversationId) =>
+        dispatch({ type: "chat/focus", conversationId }),
+      openNewEvent: (draft) => dispatch({ type: "eventDialog/open", draft }),
+      openEditEvent: (event) => dispatch({ type: "eventDialog/open", event }),
+      closeEventDialog: () => dispatch({ type: "eventDialog/close" }),
+      openDetail: (target) => dispatch({ type: "detail/open", target }),
+      closeDetail: () => dispatch({ type: "detail/close" }),
+    };
+
+    return { ...init(workspaces), actions };
+  });
 }
 
-const StoreContext = createContext<Store | null>(null);
+const StoreContext = createContext<AppStore | null>(null);
 
-export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, init);
-
-  const { workspaceData, allMembers, ...shared } = state;
-  const { activeWorkspaceId } = state;
-  const active = workspaceData[activeWorkspaceId];
+export function AppStoreProvider({
+  workspaces,
+  children,
+}: {
+  workspaces: Workspace[];
+  children: ReactNode;
+}) {
+  const [store] = useState(() => createAppStore(workspaces));
 
   useEffect(() => {
-    try {
-      localStorage.setItem(ACTIVE_WORKSPACE_KEY, activeWorkspaceId);
-    } catch {}
-  }, [activeWorkspaceId]);
+    store.getState().actions.syncWorkspaces(workspaces);
+  }, [store, workspaces]);
 
-  const store: Store = {
-    ...shared,
-    activeWorkspace:
-      state.workspaces.find((w) => w.id === activeWorkspaceId) ??
-      state.workspaces[0],
-    events: active.events,
-    tasks: active.tasks,
-    categories: active.categories,
-    taskColumns: active.taskColumns ?? DEFAULT_TASK_COLUMNS,
-    members: allMembers.filter((m) =>
-      active.memberships.some((ms) => ms.memberId === m.id),
-    ),
-    memberships: active.memberships,
-    invitations: active.invitations,
-    myRole: roleIn(active, CURRENT_USER_ID),
-    roleOf: (memberId) => roleIn(active, memberId),
-    sendInvitations: (drafts) => {
-      const now = new Date();
-      const invitations = drafts.map((draft) => ({
-        ...draft,
-        id: newId("inv"),
-        invitedById: CURRENT_USER_ID,
-        invitedAt: now.toISOString(),
-        expiresAt: invitationExpiry(now),
-      }));
-      dispatch({ type: "invitation/send", invitations });
-      return invitations;
-    },
-    revokeInvitation: (id) => dispatch({ type: "invitation/revoke", id }),
-    resendInvitation: (id) =>
-      dispatch({ type: "invitation/resend", id, at: new Date() }),
-    updateMemberRole: (memberId, role) =>
-      dispatch({ type: "membership/role", memberId, role }),
-    removeMember: (memberId) =>
-      dispatch({ type: "membership/remove", memberId }),
-    conversations: active.conversations,
-    messages: active.messages,
-    sendMessage: (conversationId, body, attachments = []) => {
-      const id = newId("msg");
-      dispatch({
-        type: "chat/send",
-        message: {
-          id,
-          conversationId,
-          authorId: CURRENT_USER_ID,
-          body,
-          sentAt: new Date().toISOString(),
-          attachments: attachments.map((attachment, index) => ({
-            ...attachment,
-            id: `${id}-a${index}`,
-          })),
-          readBy: [CURRENT_USER_ID],
-        },
-      });
-    },
-    markConversationRead: (conversationId) => {
-      const unread = active.messages.some(
-        (m) =>
-          m.conversationId === conversationId &&
-          !m.readBy.includes(CURRENT_USER_ID),
-      );
-      if (unread) {
-        dispatch({
-          type: "chat/read",
-          conversationId,
-          memberId: CURRENT_USER_ID,
-        });
+  useEffect(() => {
+    const persist = (id: string) => {
+      try {
+        localStorage.setItem(ACTIVE_WORKSPACE_KEY, id);
+      } catch {}
+    };
+    persist(store.getState().activeWorkspaceId);
+    return store.subscribe((state, previous) => {
+      if (state.activeWorkspaceId !== previous.activeWorkspaceId) {
+        persist(state.activeWorkspaceId);
       }
-    },
-    togglePinConversation: (conversationId) =>
-      dispatch({ type: "chat/pin", conversationId }),
-    deleteMessage: (id) => dispatch({ type: "chat/deleteMessage", id }),
-    createConversation: (draft) => {
-      const memberIds = [
-        CURRENT_USER_ID,
-        ...draft.memberIds.filter((id) => id !== CURRENT_USER_ID),
-      ];
-      if (draft.kind === "direct") {
-        const existing = active.conversations.find(
-          (c) =>
-            c.kind === "direct" &&
-            c.memberIds.length === memberIds.length &&
-            memberIds.every((id) => c.memberIds.includes(id)),
-        );
-        if (existing) return existing.id;
-      }
-      const conversation: Conversation = {
-        id: newId("conv"),
-        kind: draft.kind,
-        name: draft.name,
-        description: draft.description,
-        color: draft.kind === "group" ? "blue" : undefined,
-        memberIds,
-        pinned: false,
-        createdById: CURRENT_USER_ID,
-        createdAt: new Date().toISOString(),
-        typingIds: [],
-      };
-      dispatch({ type: "chat/create", conversation });
-      return conversation.id;
-    },
-    saveWorkspace: (workspace) =>
-      dispatch({ type: "workspace/save", workspace }),
-    deleteWorkspace: (id) => dispatch({ type: "workspace/delete", id }),
-    switchWorkspace: (id) => dispatch({ type: "workspace/switch", id }),
-    memberCountOf: (id) => workspaceData[id]?.memberships.length ?? 0,
-    saveEvent: (event) => dispatch({ type: "event/save", event }),
-    deleteEvent: (id) => dispatch({ type: "event/delete", id }),
-    saveTask: (task) => dispatch({ type: "task/save", task }),
-    deleteTask: (id) => dispatch({ type: "task/delete", id }),
-    updateTask: (id, patch) => dispatch({ type: "task/update", id, patch }),
-    moveTask: (id, status, beforeId) =>
-      dispatch({ type: "task/move", id, status, beforeId }),
-    sortStatus: (status, by) => dispatch({ type: "task/sort", status, by }),
-    saveCategory: (category) => dispatch({ type: "category/save", category }),
-    deleteCategory: (id) => dispatch({ type: "category/delete", id }),
-    saveTaskColumn: (column) =>
-      dispatch({ type: "taskColumn/save", column }),
-    moveTaskColumn: (id, beforeId) =>
-      dispatch({ type: "taskColumn/move", id, beforeId }),
-    updateSettings: (settings) =>
-      dispatch({ type: "settings/update", settings }),
-    pushNotification: (notification) =>
-      dispatch({
-        type: "notification/push",
-        notification: { ...notification, createdAt: new Date().toISOString() },
-      }),
-    setNotificationRead: (id, read = true) =>
-      dispatch({
-        type: "notification/read",
-        id,
-        read,
-        at: new Date().toISOString(),
-      }),
-    markAllNotificationsRead: () =>
-      dispatch({ type: "notification/readAll", at: new Date().toISOString() }),
-    archiveNotification: (id, archived = true) =>
-      dispatch({
-        type: "notification/archive",
-        id,
-        archived,
-        at: new Date().toISOString(),
-      }),
-    respondToInvitation: (id, accept) =>
-      dispatch({
-        type: "notification/respond",
-        id,
-        accept,
-        at: new Date().toISOString(),
-      }),
-    focusConversation: (conversationId) =>
-      dispatch({ type: "chat/focus", conversationId }),
-    openNewEvent: (draft) => dispatch({ type: "eventDialog/open", draft }),
-    openEditEvent: (event) => dispatch({ type: "eventDialog/open", event }),
-    closeEventDialog: () => dispatch({ type: "eventDialog/close" }),
-    openDetail: (target) => dispatch({ type: "detail/open", target }),
-    closeDetail: () => dispatch({ type: "detail/close" }),
-    getCategory: (id) => active.categories.find((c) => c.id === id),
-    getMember: (id) => allMembers.find((m) => m.id === id),
-  };
+    });
+  }, [store]);
 
   return (
     <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
   );
 }
 
-export function useAppStore() {
+export function useAppStoreApi() {
   const store = useContext(StoreContext);
   if (!store) {
     throw new Error("useAppStore doit être utilisé dans <AppStoreProvider>");
   }
   return store;
+}
+
+export function useAppStore<T>(selector: (state: AppState) => T): T {
+  return useStore(useAppStoreApi(), selector);
+}
+
+const NO_COLUMNS: TaskColumn[] = [];
+
+export const selectActiveData = (state: State) =>
+  state.workspaceData[state.activeWorkspaceId];
+export const selectActiveWorkspace = (state: State) =>
+  state.workspaces.find((w) => w.id === state.activeWorkspaceId) ??
+  state.workspaces[0];
+export const selectEvents = (state: State) => selectActiveData(state).events;
+export const selectTasks = (state: State) => selectActiveData(state).tasks;
+export const selectCategories = (state: State) =>
+  selectActiveData(state).categories;
+export const selectTaskColumns = (state: State) =>
+  selectActiveData(state).taskColumns ?? NO_COLUMNS;
+export const selectMemberships = (state: State) =>
+  selectActiveData(state).memberships;
+export const selectInvitations = (state: State) =>
+  selectActiveData(state).invitations;
+export const selectConversations = (state: State) =>
+  selectActiveData(state).conversations;
+export const selectMessages = (state: State) =>
+  selectActiveData(state).messages;
+export const selectMyRole = (state: State) =>
+  selectActiveWorkspace(state)?.myRole ?? null;
+
+export function useAppActions() {
+  return useAppStore((state) => state.actions);
+}
+
+export function useMembers() {
+  return useAppStore(
+    useShallow((state) => {
+      const { memberships } = selectActiveData(state);
+      return state.allMembers.filter((m) =>
+        memberships.some((ms) => ms.memberId === m.id),
+      );
+    }),
+  );
+}
+
+export function useGetMember() {
+  const allMembers = useAppStore((state) => state.allMembers);
+  return useCallback(
+    (id: string) => allMembers.find((m) => m.id === id),
+    [allMembers],
+  );
+}
+
+export function useGetCategory() {
+  const categories = useAppStore(selectCategories);
+  return useCallback(
+    (id: string) => categories.find((c) => c.id === id),
+    [categories],
+  );
+}
+
+export function useRoleOf() {
+  const memberships = useAppStore(selectMemberships);
+  return useCallback(
+    (memberId: string) =>
+      memberships.find((m) => m.memberId === memberId)?.role ?? null,
+    [memberships],
+  );
+}
+
+export function useMemberCountOf() {
+  const workspaces = useAppStore((state) => state.workspaces);
+  return useCallback(
+    (workspaceId: string) =>
+      workspaces.find((w) => w.id === workspaceId)?.memberCount ?? 0,
+    [workspaces],
+  );
 }
 
 export function newId(prefix: string) {
