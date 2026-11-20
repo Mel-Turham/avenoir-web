@@ -4,6 +4,7 @@ import {
   UserAvatarStack,
 } from "@/components/user-avatar";
 import type { Member, MemberStatus } from "@/features/team/types";
+import { useAvatarOf } from "@/features/users/hooks/use-avatar-of";
 
 const MEMBER_SIZES: Record<"xs" | "sm" | "default" | "lg" | "xl", AvatarSize> =
   {
@@ -23,10 +24,12 @@ export function MemberAvatar({
   size?: keyof typeof MEMBER_SIZES;
   className?: string;
 }) {
+  const avatarOf = useAvatarOf();
   return (
     <UserAvatar
       seed={member.id}
       name={member.name}
+      src={avatarOf(member)}
       size={MEMBER_SIZES[size]}
       className={className}
     />
@@ -37,17 +40,24 @@ export function MiniAvatarStack({
   members,
   max = 3,
   size = "xs",
+  ringClassName = "ring-card",
 }: {
   members: Member[];
   max?: number;
   size?: "xs" | "sm";
+  ringClassName?: string;
 }) {
+  const avatarOf = useAvatarOf();
   return (
     <UserAvatarStack
-      people={members}
+      people={members.map((member) => ({
+        id: member.id,
+        name: member.name,
+        src: avatarOf(member),
+      }))}
       max={max}
       size={size}
-      ringClassName="ring-card"
+      ringClassName={ringClassName}
     />
   );
 }

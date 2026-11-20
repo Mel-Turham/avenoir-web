@@ -11,11 +11,12 @@ import {
   PriorityChip,
   TaskChips,
 } from "@/features/tasks/components/task-chips";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import { wasJustDragged } from "@/features/tasks/lib/task-dnd";
 import { isTaskCompleted, taskKey } from "@/features/tasks/lib/task-meta";
 import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, useAppActions, useAppStore, useGetCategory } from "@/store/app-store";
 
 export const ROW_GRID =
   "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_92px_140px_150px_64px_28px]";
@@ -37,7 +38,10 @@ export function TaskRowView({
   onEdit,
   className,
 }: TaskRowViewProps) {
-  const { updateTask, openDetail, getCategory, taskColumns } = useAppStore();
+  const { openDetail } = useAppActions();
+  const { updateTask } = useTaskActions();
+  const getCategory = useGetCategory();
+  const taskColumns = useAppStore(selectTaskColumns);
   const category = getCategory(task.categoryId);
   const column = taskColumns.find((c) => c.id === task.status);
   const done = isTaskCompleted(task);

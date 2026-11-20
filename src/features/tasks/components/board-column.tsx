@@ -16,7 +16,7 @@ import { getStatusPill } from "@/features/tasks/lib/task-meta";
 import { REVEAL } from "@/features/tasks/lib/task-motion";
 import type { Task, TaskColumn, TaskStatus } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, useAppStore } from "@/store/app-store";
 
 type BoardColumnProps = {
   status: TaskStatus;
@@ -61,7 +61,7 @@ export const BoardColumn = memo(function BoardColumn({
   emptyLabel,
   onEdit,
 }: BoardColumnProps) {
-  const { taskColumns } = useAppStore();
+  const taskColumns = useAppStore(selectTaskColumns);
   const col = column ?? taskColumns.find((c) => c.id === status);
   const label = col?.label ?? status;
   const { ref: sortableRef, handleRef, isDragSource } = useSortable({

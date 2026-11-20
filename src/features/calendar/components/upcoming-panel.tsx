@@ -5,11 +5,12 @@ import { motion, useReducedMotion } from "motion/react";
 import { Calendar } from "@/components/ui/calendar";
 import { formatEventRange } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { useNow } from "@/hooks/use-now";
 import { COLORS } from "@/lib/colors";
 import { capitalize, fmt, locale } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppActions, useGetCategory } from "@/store/app-store";
 
 const PANEL_WIDTH = 256;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -31,7 +32,9 @@ export function UpcomingPanel({
   events,
   onSelectDate,
 }: UpcomingPanelProps) {
-  const { settings, getCategory, openDetail } = useAppStore();
+  const { openDetail } = useAppActions();
+  const settings = useSettings();
+  const getCategory = useGetCategory();
   const now = useNow();
   const reduceMotion = useReducedMotion();
 

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { APP_ROUTES } from "@/core/config/app-routes";
 import { AuthLink } from "@/features/auth/components/auth-parts";
 import { AuthStatusScreen } from "@/features/auth/components/auth-status-screen";
 import { ResendVerificationForm } from "@/features/auth/components/resend-verification-form";
+import { VerifyEmailToken } from "@/features/auth/components/verify-email-token";
 
 export const metadata: Metadata = { title: "Vérification de l’email" };
 
@@ -20,8 +22,12 @@ export default function VerifyEmailPage({
 async function VerifyEmailContent({
   searchParams,
 }: Pick<PageProps<"/verify-email">, "searchParams">) {
-  const { email: rawEmail } = await searchParams;
+  const { email: rawEmail, token } = await searchParams;
   const email = typeof rawEmail === "string" ? rawEmail : undefined;
+
+  if (typeof token === "string" && token) {
+    return <VerifyEmailToken token={token} />;
+  }
 
   return (
     <AuthStatusScreen
@@ -42,7 +48,9 @@ async function VerifyEmailContent({
           Pensez à vérifier vos courriers indésirables.
         </>
       }
-      footer={<AuthLink href="/login">Retour à la connexion</AuthLink>}
+      footer={
+        <AuthLink href={APP_ROUTES.auth.login}>Retour à la connexion</AuthLink>
+      }
     >
       <ResendVerificationForm initialEmail={email} />
     </AuthStatusScreen>

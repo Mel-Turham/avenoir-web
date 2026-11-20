@@ -5,6 +5,7 @@ import {
   Mail01Icon,
   TaskAdd01Icon,
   UserAdd01Icon,
+  UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import {
   differenceInCalendarDays,
@@ -13,7 +14,10 @@ import {
 } from "date-fns";
 import { fr } from "date-fns/locale";
 import type { ReactNode } from "react";
-import type { AppNotification, NotificationKind } from "@/features/notifications/types";
+import type {
+  AppNotification,
+  NotificationKind,
+} from "@/features/notifications/types";
 import type { Member } from "@/features/team/types";
 import { ROLE_LABELS } from "@/features/workspaces/lib/roles";
 
@@ -33,7 +37,8 @@ export const KIND_META: Record<
     toast: {
       title: "normal-case! text-system-purple!",
       badge: "bg-system-purple/15! text-system-purple!",
-      button: "bg-system-purple/12! text-system-purple! hover:bg-system-purple/20!",
+      button:
+        "bg-system-purple/12! text-system-purple! hover:bg-system-purple/20!",
     },
   },
   member_joined: {
@@ -43,7 +48,8 @@ export const KIND_META: Record<
     toast: {
       title: "normal-case! text-system-green-text!",
       badge: "bg-system-green/15! text-system-green!",
-      button: "bg-system-green/12! text-system-green-text! hover:bg-system-green/20!",
+      button:
+        "bg-system-green/12! text-system-green-text! hover:bg-system-green/20!",
     },
   },
   task_reminder: {
@@ -53,7 +59,8 @@ export const KIND_META: Record<
     toast: {
       title: "normal-case! text-system-orange-text!",
       badge: "bg-system-orange/15! text-system-orange!",
-      button: "bg-system-orange/12! text-system-orange-text! hover:bg-system-orange/20!",
+      button:
+        "bg-system-orange/12! text-system-orange-text! hover:bg-system-orange/20!",
     },
   },
   message: {
@@ -73,7 +80,18 @@ export const KIND_META: Record<
     toast: {
       title: "normal-case! text-system-blue-text!",
       badge: "bg-system-blue/15! text-system-blue!",
-      button: "bg-system-blue/12! text-system-blue-text! hover:bg-system-blue/20!",
+      button:
+        "bg-system-blue/12! text-system-blue-text! hover:bg-system-blue/20!",
+    },
+  },
+  group_added: {
+    icon: UserGroupIcon,
+    badge: "bg-primary text-primary-foreground",
+    label: "Nouveau groupe",
+    toast: {
+      title: "normal-case! text-primary!",
+      badge: "bg-primary/15! text-primary!",
+      button: "bg-primary/12! text-primary! hover:bg-primary/20!",
     },
   },
   task_completed: {
@@ -83,7 +101,8 @@ export const KIND_META: Record<
     toast: {
       title: "normal-case! text-system-green-text!",
       badge: "bg-system-green/15! text-system-green!",
-      button: "bg-system-green/12! text-system-green-text! hover:bg-system-green/20!",
+      button:
+        "bg-system-green/12! text-system-green-text! hover:bg-system-green/20!",
     },
   },
 };
@@ -95,7 +114,9 @@ function Strong({ children }: { children: ReactNode }) {
 export function relativeDue(iso: string, now = new Date()) {
   const date = new Date(iso);
   const distance = formatDistanceToNow(date, { locale: fr });
-  return date.getTime() >= now.getTime() ? `dans ${distance}` : `il y a ${distance}`;
+  return date.getTime() >= now.getTime()
+    ? `dans ${distance}`
+    : `il y a ${distance}`;
 }
 
 export function timeAgo(iso: string) {
@@ -153,6 +174,13 @@ export function notificationSentence(
       return (
         <>
           {who} a terminé <Strong>{payload.taskTitle}</Strong>
+        </>
+      );
+    case "group_added":
+      return (
+        <>
+          {who} vous a ajouté au groupe{" "}
+          <Strong>{payload.conversationName}</Strong>
         </>
       );
   }

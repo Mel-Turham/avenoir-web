@@ -1,19 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useNotificationActions } from "@/features/notifications/hooks/use-notification-actions";
 import type { AppNotification } from "@/features/notifications/types";
-import { useAppStore } from "@/store/app-store";
+import { selectActiveWorkspace, useAppActions, useAppStore } from "@/store/app-store";
 
 export function useOpenNotification() {
   const router = useRouter();
-  const {
-    workspaces,
-    activeWorkspace,
-    switchWorkspace,
-    setNotificationRead,
-    focusConversation,
-    openDetail,
-  } = useAppStore();
+  const { switchWorkspace, focusConversation, openDetail } = useAppActions();
+  const { setNotificationRead } = useNotificationActions();
+  const workspaces = useAppStore((s) => s.workspaces);
+  const activeWorkspace = useAppStore(selectActiveWorkspace);
 
   return (notification: AppNotification) => {
     setNotificationRead(notification.id);
@@ -31,6 +28,7 @@ export function useOpenNotification() {
     }
     switch (payload.kind) {
       case "message":
+      case "group_added":
         focusConversation(payload.conversationId);
         router.push("/chat");
         return;

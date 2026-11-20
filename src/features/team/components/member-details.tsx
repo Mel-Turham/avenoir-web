@@ -21,6 +21,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
 import { dueLabel, sortTasks } from "@/features/tasks/lib/task-meta";
 import {
@@ -33,7 +34,7 @@ import {
   STATUS_PILL,
   useTeamStats,
 } from "@/features/team/lib/team-stats";
-import { DEPARTMENT_LABELS } from "@/features/team/types";
+import { departmentLabel } from "@/features/team/types";
 import { COLORS } from "@/lib/colors";
 import {
   capitalize,
@@ -43,10 +44,14 @@ import {
   formatTime,
 } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectEvents, selectTasks, useAppActions, useAppStore, useGetCategory } from "@/store/app-store";
 
 export function MemberDetails({ id }: { id: string }) {
-  const { events, tasks, settings, getCategory, openDetail } = useAppStore();
+  const { openDetail } = useAppActions();
+  const events = useAppStore(selectEvents);
+  const tasks = useAppStore(selectTasks);
+  const settings = useSettings();
+  const getCategory = useGetCategory();
   const { members, statsOf } = useTeamStats();
   const member = members.find((m) => m.id === id);
   if (!member) return null;
@@ -100,7 +105,7 @@ export function MemberDetails({ id }: { id: string }) {
               : (stats.activity ?? STATUS_LABELS[stats.status])}
           </span>
           <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            {DEPARTMENT_LABELS[member.department]}
+            {departmentLabel(member.department)}
           </span>
         </div>
         <div className="mt-1 grid w-full grid-cols-2 gap-2">
@@ -133,7 +138,7 @@ export function MemberDetails({ id }: { id: string }) {
             {member.location}
           </DetailRow>
           <DetailRow icon={Building03Icon} label="Équipe">
-            {DEPARTMENT_LABELS[member.department]}
+            {departmentLabel(member.department)}
           </DetailRow>
           <DetailRow icon={Clock01Icon} label="Horaires">
             <span className="tabular-nums">

@@ -46,9 +46,6 @@ export const DEFAULT_TASK_COLUMNS: TaskColumn[] = [
   { id: "ready", label: "Prêt", color: "green", icon: "target" },
 ];
 
-export const TASK_STATUS_LABELS: Record<string, string> =
-  Object.fromEntries(DEFAULT_TASK_COLUMNS.map((c) => [c.id, c.label]));
-
 export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
   low: "Basse",
   medium: "Moyenne",

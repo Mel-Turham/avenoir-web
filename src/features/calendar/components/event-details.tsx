@@ -4,6 +4,7 @@ import {
   Calendar03Icon,
   Clock01Icon,
   Delete02Icon,
+  LinkSquare02Icon,
   Location01Icon,
   Notification01Icon,
   PencilEdit01Icon,
@@ -24,9 +25,12 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { GoogleCalendar } from "@/components/ui/svgs/googleCalendar";
+import { useEventActions } from "@/features/calendar/hooks/use-event-actions";
 import { eventMinutes, formatEventRange } from "@/features/calendar/lib/events";
 import type { EventStatus } from "@/features/calendar/types";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import {
   MemberAvatar,
   STATUS_DOT,
@@ -34,7 +38,7 @@ import {
 import { COLORS } from "@/lib/colors";
 import { capitalize, fmt, formatDuration } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectEvents, useAppActions, useAppStore, useGetCategory, useMembers } from "@/store/app-store";
 
 const STATUS_BADGE: Record<EventStatus, { label: string; className: string }> =
   {
@@ -53,16 +57,12 @@ const STATUS_BADGE: Record<EventStatus, { label: string; className: string }> =
   };
 
 export function EventDetails({ id }: { id: string }) {
-  const {
-    events,
-    members,
-    settings,
-    getCategory,
-    deleteEvent,
-    openEditEvent,
-    openDetail,
-    closeDetail,
-  } = useAppStore();
+  const { openEditEvent, openDetail, closeDetail } = useAppActions();
+  const { deleteEvent } = useEventActions();
+  const events = useAppStore(selectEvents);
+  const members = useMembers();
+  const settings = useSettings();
+  const getCategory = useGetCategory();
   const event = events.find((e) => e.id === id);
   if (!event) return null;
 
@@ -187,6 +187,33 @@ export function EventDetails({ id }: { id: string }) {
         )}
       </DetailBody>
 
+      {event.source === "google" && (
+        <DetailFooter>
+          <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+            <GoogleCalendar className="size-4 shrink-0" />
+            Importé de Google Agenda
+          </span>
+          {event.externalUrl && (
+            <Button
+              variant="outline"
+              className="ml-auto"
+              nativeButton={false}
+              render={
+                <a
+                  href={event.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <HugeiconsIcon icon={LinkSquare02Icon} />
+              Ouvrir dans Google
+            </Button>
+          )}
+        </DetailFooter>
+      )}
+
+      {event.canEdit !== false && (
       <DetailFooter>
         <Button
           variant="ghost"
@@ -213,6 +240,7 @@ export function EventDetails({ id }: { id: string }) {
           Modifier
         </Button>
       </DetailFooter>
+      )}
     </>
   );
 }

@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 let stopCurrent: (() => void) | null = null;
 
-export function useAudioPlayer(url: string | undefined, fallbackDuration: number) {
+export function useAudioPlayer(
+  url: string | undefined,
+  fallbackDuration: number,
+) {
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [duration, setDuration] = useState(fallbackDuration);

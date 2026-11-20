@@ -17,8 +17,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PriorityIcon } from "@/features/tasks/components/priority-icon";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import type { TaskColumn, TaskStatus } from "@/features/tasks/types";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, useAppStore } from "@/store/app-store";
 
 export function ColumnActions({
   status,
@@ -31,7 +32,8 @@ export function ColumnActions({
   count: number;
   onAdd: () => void;
 }) {
-  const { sortStatus, taskColumns } = useAppStore();
+  const { sortStatus } = useTaskActions();
+  const taskColumns = useAppStore(selectTaskColumns);
   const label = column?.label ?? taskColumns.find((c) => c.id === status)?.label ?? status;
 
   return (

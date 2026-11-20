@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 import { sileo } from "sileo";
+import { useEventActions } from "@/features/calendar/hooks/use-event-actions";
 import {
   type CalendarDragData,
   type DayDropData,
@@ -27,18 +28,21 @@ import {
 } from "@/features/calendar/lib/event-dnd";
 import { formatEventRange } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
+import { useSettings } from "@/features/settings/hooks/use-settings";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import { formatTaskTime } from "@/features/tasks/lib/task-calendar";
 import type { Task } from "@/features/tasks/types";
 import { capitalize, fmt } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
 
 type DragPreview = { sourceId: string; label: string } | null;
 
 const DragPreviewContext = createContext<DragPreview>(null);
 
 export function useEventDrag(options: { hourHeight?: number } = {}) {
-  const { saveEvent, updateTask, settings } = useAppStore();
+  const { saveEvent } = useEventActions();
+  const { updateTask } = useTaskActions();
+  const settings = useSettings();
   const [preview, setPreview] = useState<DragPreview>(null);
 
   const describe = (event: CalendarEvent) =>

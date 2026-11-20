@@ -11,6 +11,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { sileo } from "sileo";
 import {
+  LIFTED_CARD_ATTRIBUTE,
+  REST_SHADOW,
+} from "@/features/tasks/components/lifted-card";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
+import {
   columnAtPoint,
   layoutRect,
   markDragEnd,
@@ -18,13 +23,9 @@ import {
   placementInColumn,
   samePlacement,
 } from "@/features/tasks/lib/task-dnd";
-import {
-  LIFTED_CARD_ATTRIBUTE,
-  REST_SHADOW,
-} from "@/features/tasks/components/lifted-card";
 import { CARD_SPRING } from "@/features/tasks/lib/task-motion";
 import type { Task, TaskStatus } from "@/features/tasks/types";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, selectTasks, useAppStore } from "@/store/app-store";
 
 export type Point = { x: number; y: number };
 
@@ -60,7 +61,9 @@ async function waitForSlot(status: string) {
 }
 
 export function useTaskDrag(options: Options = {}) {
-  const { tasks, taskColumns, moveTask } = useAppStore();
+  const { moveTask } = useTaskActions();
+  const tasks = useAppStore(selectTasks);
+  const taskColumns = useAppStore(selectTaskColumns);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
   const [settledId, setSettledId] = useState<string | null>(null);

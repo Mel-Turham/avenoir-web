@@ -5,11 +5,12 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
 import { TaskActionsMenu } from "@/features/tasks/components/task-actions-menu";
 import { TaskChips } from "@/features/tasks/components/task-chips";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import { wasJustDragged } from "@/features/tasks/lib/task-dnd";
 import { isTaskCompleted } from "@/features/tasks/lib/task-meta";
 import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, useAppActions, useAppStore } from "@/store/app-store";
 
 type TaskCardViewProps = {
   task: Task;
@@ -30,7 +31,9 @@ export function TaskCardView({
   onEdit,
   className,
 }: TaskCardViewProps) {
-  const { updateTask, openDetail, taskColumns } = useAppStore();
+  const { openDetail } = useAppActions();
+  const { updateTask } = useTaskActions();
+  const taskColumns = useAppStore(selectTaskColumns);
   const done = isTaskCompleted(task);
   const column = taskColumns.find((c) => c.id === task.status);
   const titleClass = cn(

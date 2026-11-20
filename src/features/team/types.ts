@@ -15,12 +15,13 @@ export type Member = {
   email: string;
   phone: string;
   role: string;
-  department: Department;
+  department: Department | null;
   location: string;
   initials: string;
   color: ColorKey;
   status: MemberStatus;
   workHours: [number, number];
+  userAvatar?: string | null;
 };
 
 export const DEPARTMENT_LABELS: Record<Department, string> = {
@@ -30,3 +31,6 @@ export const DEPARTMENT_LABELS: Record<Department, string> = {
   marketing: "Marketing",
   support: "Support",
 };
+
+export const departmentLabel = (department: Department | null) =>
+  department ? DEPARTMENT_LABELS[department] : "Sans département";

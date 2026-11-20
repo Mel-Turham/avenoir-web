@@ -21,9 +21,11 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ApiError } from "@/core/api/api-error";
+import { useChatActions } from "@/features/chat/hooks/use-chat-actions";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
-import { CURRENT_USER_ID } from "@/features/team/mock";
-import { useAppStore } from "@/store/app-store";
+import { useCurrentUserId } from "@/features/users/hooks/use-me";
+import { useMembers } from "@/store/app-store";
 
 export function NewConversationDialog({
   open,
@@ -51,13 +53,16 @@ export function NewConversationDialog({
 }
 
 function NewConversationForm({ onDone }: { onDone: (id?: string) => void }) {
-  const { members, createConversation } = useAppStore();
+  const { createConversation } = useChatActions();
+  const [creating, setCreating] = useState(false);
+  const members = useMembers();
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const others = members.filter((m) => m.id !== CURRENT_USER_ID);
+  const meId = useCurrentUserId();
+  const others = members.filter((m) => m.id !== meId);
   const q = query.trim().toLowerCase();
   const visible = others.filter(
     (m) =>
@@ -80,12 +85,18 @@ function NewConversationForm({ onDone }: { onDone: (id?: string) => void }) {
     if (isGroup && !name.trim()) {
       return setError("Donnez un nom au groupe.");
     }
-    const id = createConversation({
+    setCreating(true);
+    createConversation({
       kind: isGroup ? "group" : "direct",
       memberIds: selected,
       name: isGroup ? name.trim() : undefined,
-    });
-    onDone(id);
+    })
+      .then((conversation) => onDone(conversation.id))
+      .catch((failure) => {
+        const apiError = ApiError.from(failure);
+        setError(apiError.errors[0]?.message ?? apiError.message);
+      })
+      .finally(() => setCreating(false));
   }
 
   return (
@@ -163,7 +174,12 @@ function NewConversationForm({ onDone }: { onDone: (id?: string) => void }) {
         <Button type="button" variant="outline" onClick={() => onDone()}>
           Annuler
         </Button>
-        <Button type="submit" disabled={selected.length === 0}>
+        <Button
+          type="submit"
+          loading={creating}
+          className="sm:min-w-36"
+          disabled={selected.length === 0}
+        >
           {isGroup ? `Créer le groupe (${selected.length + 1})` : "Démarrer"}
         </Button>
       </DialogFooter>

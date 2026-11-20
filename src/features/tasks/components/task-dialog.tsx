@@ -29,6 +29,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import {
   TASK_PRIORITY_LABELS,
   type Task,
@@ -36,7 +37,7 @@ import {
   type TaskStatus,
 } from "@/features/tasks/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
-import { newId, useAppStore } from "@/store/app-store";
+import { newId, selectCategories, selectTaskColumns, useAppStore, useMembers } from "@/store/app-store";
 
 type TaskDialogProps = {
   open: boolean;
@@ -83,7 +84,10 @@ function TaskForm({
   defaultDueDate?: Date;
   onDone: () => void;
 }) {
-  const { categories, members, taskColumns, saveTask } = useAppStore();
+  const { saveTask } = useTaskActions();
+  const categories = useAppStore(selectCategories);
+  const members = useMembers();
+  const taskColumns = useAppStore(selectTaskColumns);
   const initialStatus =
     task?.status ?? defaultStatus ?? taskColumns[0]?.id ?? "todo";
   const [title, setTitle] = useState(task?.title ?? "");

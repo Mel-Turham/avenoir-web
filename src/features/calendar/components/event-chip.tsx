@@ -3,14 +3,15 @@
 import type { CSSProperties } from "react";
 import { formatEventRange } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { MiniAvatarStack } from "@/features/team/components/member-avatar";
 import { COLORS } from "@/lib/colors";
 import { formatTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useGetCategory, useMembers } from "@/store/app-store";
 
 function useEventColor(event: CalendarEvent) {
-  const { getCategory } = useAppStore();
+  const getCategory = useGetCategory();
   const category = getCategory(event.categoryId);
   const key = category?.color ?? "gray";
   const tint = { "--event": `var(--system-${key})` } as CSSProperties;
@@ -26,7 +27,8 @@ export function EventBlock({
   height: number;
   onClick: () => void;
 }) {
-  const { settings, members } = useAppStore();
+  const settings = useSettings();
+  const members = useMembers();
   const { color, tint } = useEventColor(event);
   const attendees = members.filter((m) => event.attendeeIds.includes(m.id));
   const range = formatEventRange(event, settings.timeFormat);
@@ -106,7 +108,7 @@ export function EventPill({
   event: CalendarEvent;
   onClick: () => void;
 }) {
-  const { settings } = useAppStore();
+  const settings = useSettings();
   const { color } = useEventColor(event);
 
   return (

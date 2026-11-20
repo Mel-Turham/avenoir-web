@@ -4,9 +4,9 @@ import {
   Add01Icon,
   Album02Icon,
   Cancel01Icon,
-  Link01Icon,
   Delete02Icon,
   FileAttachmentIcon,
+  Link01Icon,
   Mic01Icon,
   SentIcon,
 } from "@hugeicons/core-free-icons";
@@ -31,6 +31,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ComposerEmojiPicker } from "@/features/chat/components/composer-emoji-picker";
 import { FileBadge } from "@/features/chat/components/message-attachments";
+import { useChatActions } from "@/features/chat/hooks/use-chat-actions";
+import { useRecordingSignal } from "@/features/chat/hooks/use-recording-signal";
+import { useTypingSignal } from "@/features/chat/hooks/use-typing-signal";
 import {
   extractUrls,
   formatDuration,
@@ -41,7 +44,6 @@ import { useLinkPreview } from "@/features/chat/lib/use-link-preview";
 import { useVoiceRecorder } from "@/features/chat/lib/use-voice-recorder";
 import type { Attachment } from "@/features/chat/types";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
 
 type Pending = Omit<Attachment, "id"> & { key: string };
 
@@ -55,13 +57,15 @@ export function MessageComposer({
   conversationId: string;
   placeholder: string;
 }) {
-  const { sendMessage } = useAppStore();
+  const { sendMessage, setTyping, setRecording } = useChatActions();
+  const typing = useTypingSignal(conversationId, setTyping);
   const [body, setBody] = useState("");
   const [pending, setPending] = useState<Pending[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recorder = useVoiceRecorder();
+  useRecordingSignal(conversationId, recorder.recording, setRecording);
   const [dismissedUrl, setDismissedUrl] = useState<string | null>(null);
   const firstUrl = extractUrls(body)[0] ?? null;
   const previewUrl = firstUrl && firstUrl !== dismissedUrl ? firstUrl : null;
@@ -75,6 +79,7 @@ export function MessageComposer({
 
   function send() {
     if (!canSend) return;
+    typing.stop();
     const text = body.trim();
     const strip = ({ key: _key, ...attachment }: Pending) => attachment;
     const images = pending.filter((p) => p.kind === "image").map(strip);
@@ -167,6 +172,7 @@ export function MessageComposer({
         description: "Votre navigateur ne permet pas d’enregistrer de l’audio.",
       });
     }
+    typing.stop();
     try {
       await recorder.start();
     } catch {
@@ -361,7 +367,10 @@ export function MessageComposer({
             <Textarea
               ref={textareaRef}
               value={body}
-              onChange={(e) => setBody(e.target.value)}
+              onChange={(e) => {
+                setBody(e.target.value);
+                typing.notify(e.target.value);
+              }}
               onKeyDown={onKeyDown}
               onPaste={onPaste}
               rows={1}

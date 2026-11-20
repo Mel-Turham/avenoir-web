@@ -5,7 +5,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useState } from "react";
-import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -15,6 +14,7 @@ import {
   FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { authApi } from "@/features/auth/api/auth.api";
 import { GoogleMark } from "@/features/auth/components/google-mark";
 import { PasswordStrengthMeter } from "@/features/auth/components/password-strength-meter";
 import {
@@ -40,18 +40,19 @@ export function AuthLink({
 }
 
 export function GoogleSignIn() {
+  const [redirecting, setRedirecting] = useState(false);
+
   return (
     <>
       <Button
         type="button"
         variant="outline"
         className="h-10 w-full gap-2.5"
-        onClick={() =>
-          sileo.info({
-            title: "Bientôt disponible",
-            description: "La connexion avec Google arrive prochainement.",
-          })
-        }
+        loading={redirecting}
+        onClick={() => {
+          setRedirecting(true);
+          window.location.assign(authApi.googleSignInUrl());
+        }}
       >
         <GoogleMark />
         Continuer avec Google

@@ -27,10 +27,10 @@ import {
   unreadCount,
 } from "@/features/chat/lib/chat";
 import type { ChatFilter, Conversation } from "@/features/chat/types";
-import { CURRENT_USER_ID } from "@/features/team/mock";
+import { useCurrentUserId } from "@/features/users/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectConversations, selectMessages, useAppStore, useGetMember } from "@/store/app-store";
 
 const PREVIEW_ICONS: Partial<Record<PreviewKind, typeof Mic01Icon>> = {
   audio: Mic01Icon,
@@ -54,7 +54,10 @@ export function ConversationList({
   onSelect: (id: string) => void;
   onNew: () => void;
 }) {
-  const { conversations, messages, getMember } = useAppStore();
+  const conversations = useAppStore(selectConversations);
+  const messages = useAppStore(selectMessages);
+  const getMember = useGetMember();
+  const meId = useCurrentUserId();
   const [filter, setFilter] = useState<ChatFilter>("all");
   const [query, setQuery] = useState("");
 
@@ -63,7 +66,7 @@ export function ConversationList({
     .filter(
       (c) =>
         (filter === "all" || c.kind === filter) &&
-        (!q || conversationTitle(c, getMember).toLowerCase().includes(q)),
+        (!q || conversationTitle(c, getMember, meId).toLowerCase().includes(q)),
     )
     .map((c) => ({ conversation: c, last: lastMessage(messages, c.id) }))
     .sort((a, b) =>
@@ -111,11 +114,6 @@ export function ConversationList({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 [scrollbar-width:thin]">
-        {visible.length === 0 && (
-          <p className="px-3 py-10 text-center text-sm text-muted-foreground">
-            Aucune conversation.
-          </p>
-        )}
         {pinned.length > 0 && (
           <Section title="Épinglées" icon>
             {pinned.map(({ conversation }) => (
@@ -174,14 +172,26 @@ function ConversationItem({
   active: boolean;
   onSelect: (id: string) => void;
 }) {
-  const { messages, getMember } = useAppStore();
+  const messages = useAppStore(selectMessages);
+  const getMember = useGetMember();
+  const meId = useCurrentUserId();
   const now = useNow();
   const last = lastMessage(messages, conversation.id);
-  const unread = unreadCount(messages, conversation.id);
-  const typing = conversation.typingIds
-    .map((id) => getMember(id)?.name.split(" ")[0])
-    .filter(Boolean);
-  const mine = last?.authorId === CURRENT_USER_ID;
+  const unread = unreadCount(conversation);
+  const namesOf = (ids: string[]) =>
+    ids
+      .filter((id) => id !== meId)
+      .map((id) => getMember(id)?.name.split(" ")[0])
+      .filter(Boolean);
+  const recording = namesOf(conversation.recordingIds ?? []);
+  const typing = namesOf(conversation.typingIds);
+  const activity =
+    recording.length > 0
+      ? `${recording.join(", ")} ${recording.length > 1 ? "enregistrent" : "enregistre"} un audio…`
+      : typing.length > 0
+        ? `${typing.join(", ")} ${typing.length > 1 ? "écrivent" : "écrit"}…`
+        : null;
+  const mine = last?.authorId === meId;
   const preview = last ? messagePreview(last) : null;
   const author =
     conversation.kind === "group" && last && !mine
@@ -208,7 +218,7 @@ function ConversationItem({
                 unread > 0 ? "font-semibold" : "font-medium",
               )}
             >
-              {conversationTitle(conversation, getMember)}
+              {conversationTitle(conversation, getMember, meId)}
             </span>
             {conversation.pinned && (
               <HugeiconsIcon
@@ -228,9 +238,9 @@ function ConversationItem({
             )}
           </span>
           <span className="flex min-w-0 items-center gap-2">
-            {typing.length > 0 ? (
+            {activity ? (
               <span className="min-w-0 flex-1 truncate text-xs font-medium text-system-green-text">
-                {typing.join(", ")} écrit…
+                {activity}
               </span>
             ) : (
               <span

@@ -12,6 +12,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { KpiCard } from "@/components/kpi-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { TabTransition } from "@/components/tab-transition";
@@ -36,7 +37,7 @@ import {
   type MemberStatus,
 } from "@/features/team/types";
 import { canManageMembers } from "@/features/workspaces/lib/roles";
-import { useAppStore } from "@/store/app-store";
+import { selectInvitations, selectMyRole, useAppStore } from "@/store/app-store";
 
 type Layout = "cards" | "table";
 type StatusFilter = MemberStatus | "all";
@@ -60,7 +61,8 @@ export function TeamView() {
   const [department, setDepartment] = useState<Department | "all">("all");
   const [query, setQuery] = useState("");
   const [inviting, setInviting] = useState(false);
-  const { myRole, invitations } = useAppStore();
+  const myRole = useAppStore(selectMyRole);
+  const invitations = useAppStore(selectInvitations);
   const canManage = canManageMembers(myRole);
 
   const countBy = (s: StatusFilter) =>
@@ -219,9 +221,13 @@ export function TeamView() {
                 ))}
               </div>
             ) : (
-              <p className="rounded-2xl border border-dashed py-16 text-center text-sm text-muted-foreground">
-                Aucun membre ne correspond à votre recherche.
-              </p>
+              <EmptyState
+                illustration="noResults"
+                size="sm"
+                bordered
+                title="Aucun résultat"
+                description="Aucun membre ne correspond à votre recherche."
+              />
             )
           ) : (
             <MemberTable
