@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
@@ -8,6 +9,8 @@ const SIZES = {
   lg: "size-10",
   xl: "size-16",
 } as const;
+
+const PIXELS = { xs: 20, sm: 24, md: 32, lg: 40, xl: 64 } as const;
 
 export type AvatarSize = keyof typeof SIZES;
 
@@ -39,14 +42,33 @@ export function avatarGradient(seed: string): CSSProperties {
 export function UserAvatar({
   seed,
   name,
+  src,
   size = "md",
   className,
 }: {
   seed: string;
   name: string;
+  src?: string | null;
   size?: AvatarSize;
   className?: string;
 }) {
+  if (src) {
+    return (
+      <Image
+        src={src}
+        alt={name}
+        title={name}
+        width={PIXELS[size]}
+        height={PIXELS[size]}
+        className={cn(
+          "inline-block shrink-0 rounded-full object-cover shadow-[0_0_0_0.5px_rgb(0_0_0/0.08)]",
+          SIZES[size],
+          className,
+        )}
+      />
+    );
+  }
+
   return (
     <span
       role="img"
@@ -69,7 +91,7 @@ export function UserAvatarStack({
   ringClassName = "ring-background",
   className,
 }: {
-  people: { id: string; name: string }[];
+  people: { id: string; name: string; src?: string | null }[];
   max?: number;
   size?: AvatarSize;
   ringClassName?: string;
@@ -85,6 +107,7 @@ export function UserAvatarStack({
           key={person.id}
           seed={person.id}
           name={person.name}
+          src={person.src}
           size={size}
           className={cn("ring-2", ringClassName, index > 0 && "-ml-1.5")}
         />

@@ -4,6 +4,8 @@ import { MotionProvider } from "@/components/motion-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sileo";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryProvider } from "@/core/providers/query-provider";
+import { AuthSessionProvider } from "@/features/auth/components/auth-session-provider";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -36,14 +38,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="min-h-full">
-        <ThemeProvider>
-          <MotionProvider>
-            <TooltipProvider>
-              {children}
-              <Toaster />
-            </TooltipProvider>
-          </MotionProvider>
-        </ThemeProvider>
+        <QueryProvider>
+          <AuthSessionProvider>
+            <ThemeProvider>
+              <MotionProvider>
+                <TooltipProvider>
+                  {children}
+                  <Toaster />
+                </TooltipProvider>
+              </MotionProvider>
+            </ThemeProvider>
+          </AuthSessionProvider>
+        </QueryProvider>
       </body>
     </html>
   );

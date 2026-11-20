@@ -18,7 +18,7 @@ import {
   UnfoldMoreIcon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -48,28 +48,63 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { APP_ROUTES, withQuery } from "@/core/config/app-routes";
+import { useSignOut } from "@/features/auth/hooks/use-auth-mutations";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { totalUnread } from "@/features/chat/lib/chat";
 import { isTaskCompleted } from "@/features/tasks/lib/task-meta";
-import { MemberAvatar } from "@/features/team/components/member-avatar";
-import { CURRENT_USER_ID } from "@/features/team/mock";
+import { useReceivedInvitations } from "@/features/team/hooks/use-invitations";
+import { CurrentUserAvatar } from "@/features/users/components/current-user-avatar";
+import { useCurrentUser } from "@/features/users/hooks/use-me";
+import { displayName } from "@/features/users/lib/display-name";
 import { WorkspaceSwitcher } from "@/features/workspaces/components/workspace-switcher";
-import { useAppStore } from "@/store/app-store";
+import { selectCategories, selectConversations, selectTasks, useAppActions, useAppStore } from "@/store/app-store";
 
-const NAV_MAIN = [
-  { href: "/dashboard", label: "Tableau de bord", icon: DashboardSquare01Icon },
-  { href: "/calendar", label: "Calendrier", icon: Calendar03Icon },
-  { href: "/tasks", label: "Tâches", icon: CheckListIcon },
-  { href: "/chat", label: "Messages", icon: BubbleChatIcon },
+type NavBadge = "openTasks" | "unreadMessages";
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: IconSvgElement;
+  badge?: NavBadge;
+};
+
+const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Espace de travail",
+    items: [
+      {
+        href: APP_ROUTES.dashboard,
+        label: "Tableau de bord",
+        icon: DashboardSquare01Icon,
+      },
+      {
+        href: APP_ROUTES.tasks,
+        label: "Tâches",
+        icon: CheckListIcon,
+        badge: "openTasks",
+      },
+      { href: APP_ROUTES.calendar, label: "Calendrier", icon: Calendar03Icon },
+      {
+        href: APP_ROUTES.chat,
+        label: "Messages",
+        icon: BubbleChatIcon,
+        badge: "unreadMessages",
+      },
+    ],
+  },
+  {
+    label: "Organisation",
+    items: [
+      { href: APP_ROUTES.categories, label: "Catégories", icon: Tag01Icon },
+      { href: APP_ROUTES.team, label: "Équipe", icon: UserGroupIcon },
+    ],
+  },
 ];
 
-const NAV_ORGANIZE = [
-  { href: "/categories", label: "Catégories", icon: Tag01Icon },
-  { href: "/team", label: "Équipe", icon: UserGroupIcon },
-];
+const formatCount = (count: number) => (count > 99 ? "99+" : String(count));
 
 const THEMES = [
   { id: "light", label: "Clair", icon: Sun03Icon },
@@ -83,17 +118,24 @@ export function AppSidebar({
   onOpenNotifications: () => void;
 }) {
   const pathname = usePathname();
-  const {
-    tasks,
-    categories,
-    messages,
-    notifications,
-    openNewEvent,
-    getMember,
-  } = useAppStore();
-  const unreadNotifications = notifications.filter(
-    (n) => !n.readAt && !n.archivedAt,
-  ).length;
+  const signOut = useSignOut();
+  const { openNewEvent } = useAppActions();
+  const tasks = useAppStore(selectTasks);
+  const categories = useAppStore(selectCategories);
+  const conversations = useAppStore(selectConversations);
+  const notifications = useAppStore((s) => s.notifications);
+  const notifiedInvitations = new Set(
+    notifications.flatMap((n) =>
+      n.payload.kind === "invitation" ? [n.payload.invitationId] : [],
+    ),
+  );
+  const receivedInvitations =
+    useReceivedInvitations().data?.filter(
+      (i) => !notifiedInvitations.has(i.id),
+    ).length ?? 0;
+  const unreadNotifications =
+    notifications.filter((n) => !n.readAt && !n.archivedAt).length +
+    receivedInvitations;
   const { theme, setTheme } = useTheme();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -106,12 +148,14 @@ export function AppSidebar({
     const target = event.target as Element;
     if (target.closest("a[href]")) setOpenMobile(false);
   };
-  const me = getMember(CURRENT_USER_ID);
-  const openTasks = tasks.filter((t) => !isTaskCompleted(t)).length;
-  const unreadMessages = totalUnread(messages);
+  const me = useCurrentUser();
+  const badges: Record<NavBadge, number> = {
+    openTasks: tasks.filter((t) => !isTaskCompleted(t)).length,
+    unreadMessages: totalUnread(conversations),
+  };
 
   const isActive = (href: string) =>
-    href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+    pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <Sidebar collapsible="icon" variant="inset">
@@ -121,116 +165,125 @@ export function AppSidebar({
           <SidebarMenuItem>
             <WorkspaceSwitcher />
           </SidebarMenuItem>
-
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              variant="outline"
-              tooltip="Nouvel événement"
-              onClick={() => {
-                if (isMobile) setOpenMobile(false);
-                openNewEvent();
-              }}
-              className="mt-2"
-            >
-              <HugeiconsIcon icon={Add01Icon} />
-              <span>Nouvel événement</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarSeparator className="mx-auto mt-3" />
         </SidebarMenu>
+        <div className="mt-1 flex items-center gap-2 group-data-[collapsible=icon]:flex-col">
+          <SidebarMenuButton
+            variant="outline"
+            tooltip="Nouvel événement"
+            onClick={() => {
+              if (isMobile) setOpenMobile(false);
+              openNewEvent();
+            }}
+            className="h-9 flex-1 justify-center font-medium group-data-[collapsible=icon]:flex-none"
+          >
+            <HugeiconsIcon icon={Add01Icon} />
+            <span>Nouvel événement</span>
+          </SidebarMenuButton>
+          <SidebarMenuButton
+            variant="outline"
+            tooltip={
+              unreadNotifications > 0
+                ? `Notifications (${unreadNotifications} non lues)`
+                : "Notifications"
+            }
+            aria-label={
+              unreadNotifications > 0
+                ? `Notifications, ${unreadNotifications} non lues`
+                : "Notifications"
+            }
+            onClick={() => {
+              if (isMobile) setOpenMobile(false);
+              onOpenNotifications();
+            }}
+            className="relative size-9 shrink-0 justify-center overflow-visible p-0! group-data-[collapsible=icon]:size-8!"
+          >
+            <HugeiconsIcon icon={Notification03Icon} />
+            {unreadNotifications > 0 && (
+              <span className="pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-system-red px-1 text-[10px] leading-none font-semibold text-white tabular-nums ring-2 ring-sidebar">
+                {formatCount(unreadNotifications)}
+              </span>
+            )}
+          </SidebarMenuButton>
+        </div>
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Général</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  tooltip="Notifications"
-                  onClick={() => {
-                    if (isMobile) setOpenMobile(false);
-                    onOpenNotifications();
-                  }}
-                >
-                  <HugeiconsIcon icon={Notification03Icon} />
-                  <span>Notifications</span>
-                </SidebarMenuButton>
-                {unreadNotifications > 0 && (
-                  <SidebarMenuBadge className="bg-system-red text-white!">
-                    {unreadNotifications > 99 ? "+99" : unreadNotifications}
-                  </SidebarMenuBadge>
-                )}
-              </SidebarMenuItem>
-              {NAV_MAIN.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    isActive={isActive(item.href)}
-                    tooltip={item.label}
-                    render={<Link href={item.href} />}
-                  >
-                    <HugeiconsIcon icon={item.icon} />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                  {item.href === "/tasks" && openTasks > 0 && (
-                    <SidebarMenuBadge className="bg-primary text-white!">
-                      {openTasks > 99 ? "+99" : openTasks}
-                    </SidebarMenuBadge>
-                  )}
-                  {item.href === "/chat" && unreadMessages > 0 && (
-                    <SidebarMenuBadge className="bg-system-red text-white!">
-                      {unreadMessages > 99 ? "+99" : unreadMessages}
-                    </SidebarMenuBadge>
-                  )}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-          <SidebarSeparator className="mx-auto mt-3" />
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Organisation</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {NAV_ORGANIZE.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    isActive={isActive(item.href)}
-                    tooltip={item.label}
-                    render={<Link href={item.href} />}
-                  >
-                    <HugeiconsIcon icon={item.icon} />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-          <SidebarSeparator className="mx-auto mt-3" />
-        </SidebarGroup>
+        {NAV_GROUPS.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => {
+                  const count = item.badge ? badges[item.badge] : 0;
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        isActive={isActive(item.href)}
+                        tooltip={item.label}
+                        render={<Link href={item.href} />}
+                      >
+                        <HugeiconsIcon icon={item.icon} />
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                      {count > 0 && (
+                        <SidebarMenuBadge
+                          className={
+                            item.badge === "unreadMessages"
+                              ? "bg-system-red text-white!"
+                              : "bg-sidebar-accent text-muted-foreground"
+                          }
+                        >
+                          {formatCount(count)}
+                        </SidebarMenuBadge>
+                      )}
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
 
-        <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>Mes catégories</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {categories.map((category) => (
-                <SidebarMenuItem key={category.id}>
-                  <SidebarMenuButton
-                    size="sm"
-                    render={<Link href={`/calendar?category=${category.id}`} />}
-                  >
-                    <CategoryDot color={category.color} />
-                    <span>{category.name}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {categories.length > 0 && (
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel>Mes catégories</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {categories.map((category) => (
+                  <SidebarMenuItem key={category.id}>
+                    <SidebarMenuButton
+                      size="sm"
+                      render={
+                        <Link
+                          href={withQuery(APP_ROUTES.calendar, {
+                            category: category.id,
+                          })}
+                        />
+                      }
+                    >
+                      <CategoryDot color={category.color} />
+                      <span>{category.name}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive={isActive(APP_ROUTES.settings)}
+              tooltip="Paramètres"
+              render={<Link href={APP_ROUTES.settings} />}
+            >
+              <HugeiconsIcon icon={Settings02Icon} />
+              <span>Paramètres</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           {me && (
             <SidebarMenuItem className="bg-card rounded-2xl hover:bg-transparent">
               <DropdownMenu>
@@ -242,9 +295,9 @@ export function AppSidebar({
                     />
                   }
                 >
-                  <MemberAvatar member={me} />
+                  <CurrentUserAvatar user={me} />
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{me.name}</span>
+                    <span className="truncate font-medium">{displayName(me)}</span>
                     <span className="truncate text-xs text-muted-foreground">
                       {me.email}
                     </span>
@@ -254,10 +307,10 @@ export function AppSidebar({
                 <DropdownMenuContent side="top" align="start" className="w-64">
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="flex items-center gap-2.5 px-1.5 py-1.5">
-                      <MemberAvatar member={me} />
+                      <CurrentUserAvatar user={me} />
                       <span className="grid min-w-0 leading-tight">
                         <span className="truncate text-sm font-medium text-foreground">
-                          {me.name}
+                          {displayName(me)}
                         </span>
                         <span className="truncate text-xs font-normal text-muted-foreground">
                           {me.email}
@@ -266,7 +319,7 @@ export function AppSidebar({
                     </DropdownMenuLabel>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem render={<Link href="/settings" />}>
+                  <DropdownMenuItem render={<Link href={APP_ROUTES.settings} />}>
                     <HugeiconsIcon icon={Settings02Icon} />
                     Paramètres
                   </DropdownMenuItem>
@@ -293,7 +346,8 @@ export function AppSidebar({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     variant="destructive"
-                    render={<Link href="/login" />}
+                    disabled={signOut.isPending}
+                    onClick={() => signOut.mutate()}
                   >
                     <HugeiconsIcon icon={Logout01Icon} />
                     Se déconnecter
