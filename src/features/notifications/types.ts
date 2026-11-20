@@ -42,6 +42,11 @@ export type NotificationPayload =
       kind: "task_completed";
       taskId: string;
       taskTitle: string;
+    }
+  | {
+      kind: "group_added";
+      conversationId: string;
+      conversationName: string;
     };
 
 export type NotificationKind = NotificationPayload["kind"];

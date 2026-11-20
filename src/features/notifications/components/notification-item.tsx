@@ -7,14 +7,16 @@ import {
   CheckListIcon,
   CheckmarkCircle02Icon,
   Clock01Icon,
-  MailOpen01Icon,
   Mail01Icon,
+  MailOpen01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ApiError } from "@/core/api/api-error";
 import { NotificationAvatar } from "@/features/notifications/components/notification-avatar";
+import { useNotificationActions } from "@/features/notifications/hooks/use-notification-actions";
 import {
   notificationSentence,
   relativeDue,
@@ -28,7 +30,7 @@ import { ROLE_LABELS } from "@/features/workspaces/lib/roles";
 import { COLORS } from "@/lib/colors";
 import { capitalize, fmt } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppStore, useGetMember } from "@/store/app-store";
 
 export function NotificationItem({
   notification,
@@ -37,13 +39,10 @@ export function NotificationItem({
   notification: AppNotification;
   onOpened?: () => void;
 }) {
-  const {
-    workspaces,
-    getMember,
-    setNotificationRead,
-    archiveNotification,
-    respondToInvitation,
-  } = useAppStore();
+  const { setNotificationRead, archiveNotification, respondToInvitation } =
+    useNotificationActions();
+  const workspaces = useAppStore((s) => s.workspaces);
+  const getMember = useGetMember();
   const open = useOpenNotification();
   const actor = notification.actorId ? getMember(notification.actorId) : undefined;
   const workspace = workspaces.find((w) => w.id === notification.workspaceId);
@@ -54,16 +53,27 @@ export function NotificationItem({
 
   function respond(accept: boolean) {
     if (payload.kind !== "invitation") return;
-    respondToInvitation(notification.id, accept);
+    const { workspaceName } = payload;
+    respondToInvitation(notification.id, accept)
+      .then(() => notifyResponse(accept, workspaceName))
+      .catch((error) =>
+        sileo.error({
+          title: accept ? "Invitation non acceptée" : "Invitation non refusée",
+          description: ApiError.from(error).message,
+        }),
+      );
+  }
+
+  function notifyResponse(accept: boolean, workspaceName: string) {
     if (accept) {
       sileo.success({
         title: "Invitation acceptée",
-        description: `Vous avez rejoint ${payload.workspaceName}.`,
+        description: `Vous avez rejoint ${workspaceName}.`,
       });
     } else {
       sileo.info({
         title: "Invitation refusée",
-        description: payload.workspaceName,
+        description: workspaceName,
       });
     }
   }

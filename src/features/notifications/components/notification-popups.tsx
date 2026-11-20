@@ -1,9 +1,8 @@
 "use client";
 
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sileo } from "sileo";
-import { createIncomingNotifications } from "@/features/notifications/mock";
 import {
   KIND_META,
   notificationSentence,
@@ -16,9 +15,8 @@ import { useOpenNotification } from "@/features/notifications/lib/use-open-notif
 import type { AppNotification } from "@/features/notifications/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import type { Member } from "@/features/team/types";
-import { useAppStore } from "@/store/app-store";
+import { useAppStore, useGetMember } from "@/store/app-store";
 
-let demoScheduled = false;
 
 function PopupBody({
   notification,
@@ -52,19 +50,16 @@ const ACTION_LABEL: Record<AppNotification["payload"]["kind"], string> = {
   message: "Répondre",
   task_assigned: "Ouvrir",
   task_completed: "Voir",
+  group_added: "Ouvrir",
 };
 
 export function NotificationPopups({ onOpenPanel }: { onOpenPanel: () => void }) {
-  const {
-    notifications,
-    workspaces,
-    activeWorkspace,
-    tasks,
-    getMember,
-    pushNotification,
-  } = useAppStore();
+  const notifications = useAppStore((s) => s.notifications);
+  const workspaces = useAppStore((s) => s.workspaces);
+  const getMember = useGetMember();
   const open = useOpenNotification();
-  const seenRef = useRef<Set<string> | null>(null);
+  const seenRef = useRef<Set<string>>(new Set());
+  const [mountedAt] = useState(() => Date.now());
   const openRef = useRef(open);
   const panelRef = useRef(onOpenPanel);
 
@@ -88,14 +83,11 @@ export function NotificationPopups({ onOpenPanel }: { onOpenPanel: () => void })
   }, []);
 
   useEffect(() => {
-    if (!seenRef.current) {
-      seenRef.current = new Set(notifications.map((n) => n.id));
-      return;
-    }
     for (const notification of notifications) {
       if (seenRef.current.has(notification.id)) continue;
       seenRef.current.add(notification.id);
       if (notification.readAt || notification.archivedAt) continue;
+      if (Date.parse(notification.createdAt) < mountedAt) continue;
       const actor = notification.actorId ? getMember(notification.actorId) : undefined;
       const workspaceName = workspaces.find(
         (w) => w.id === notification.workspaceId,
@@ -132,32 +124,8 @@ export function NotificationPopups({ onOpenPanel }: { onOpenPanel: () => void })
         },
       });
     }
-  }, [notifications, getMember, workspaces]);
+  }, [notifications, getMember, workspaces, mountedAt]);
 
-  const workspaceId = activeWorkspace.id;
-  const tasksRef = useRef(tasks);
-  const pushRef = useRef(pushNotification);
-  useEffect(() => {
-    tasksRef.current = tasks;
-    pushRef.current = pushNotification;
-  });
-
-  useEffect(() => {
-    if (demoScheduled) return;
-    demoScheduled = true;
-    const timers = createIncomingNotifications(
-      new Date(),
-      workspaceId,
-      tasksRef.current,
-    ).map(
-      ({ delay, notification }) =>
-        window.setTimeout(() => pushRef.current(notification), delay),
-    );
-    return () => {
-      for (const timer of timers) window.clearTimeout(timer);
-      demoScheduled = false;
-    };
-  }, [workspaceId]);
 
   return null;
 }
