@@ -4,14 +4,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
+import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError, FieldGroup } from "@/components/ui/field";
+import { ApiError, applyFieldErrors } from "@/core/api/api-error";
+import { APP_ROUTES, withQuery } from "@/core/config/app-routes";
 import {
   EmailField,
   GoogleSignIn,
   PasswordField,
 } from "@/features/auth/components/auth-parts";
+import { useSignUp } from "@/features/auth/hooks/use-auth-mutations";
 import {
   type SignupFormValues,
   signupSchema,
@@ -26,6 +30,7 @@ export function SignupForm() {
     control,
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -33,13 +38,35 @@ export function SignupForm() {
     defaultValues: { email: "", password: "", termsAccepted: false },
   });
   const password = useWatch({ control, name: "password" });
+  const signUp = useSignUp();
+
+  const onSubmit = handleSubmit(({ email, password }) =>
+    signUp.mutate(
+      { email, password },
+      {
+        onSuccess: (user) =>
+          router.push(
+            withQuery(APP_ROUTES.auth.verifyEmail, { email: user.email }),
+          ),
+        onError: (error) => {
+          const apiError = ApiError.from(error);
+          if (apiError.status === 409) {
+            setError("email", { type: "server", message: apiError.message });
+            return;
+          }
+          if (applyFieldErrors(apiError, setError, ["email", "password"]))
+            return;
+          sileo.error({
+            title: "Inscription impossible",
+            description: apiError.message,
+          });
+        },
+      },
+    ),
+  );
 
   return (
-    <form
-      onSubmit={handleSubmit(({ email }) =>
-        router.push(`/verify-email?email=${encodeURIComponent(email)}`),
-      )}
-    >
+    <form onSubmit={onSubmit} noValidate>
       <FieldGroup className="gap-4">
         <GoogleSignIn />
         <EmailField
@@ -97,7 +124,11 @@ export function SignupForm() {
             </FieldError>
           )}
         </div>
-        <Button type="submit" className="h-10 w-full">
+        <Button
+          type="submit"
+          className="h-10 w-full"
+          loading={signUp.isPending}
+        >
           Créer mon compte
         </Button>
       </FieldGroup>

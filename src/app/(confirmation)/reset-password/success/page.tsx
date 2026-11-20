@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { APP_ROUTES } from "@/core/config/app-routes";
 import { AuthStatusScreen } from "@/features/auth/components/auth-status-screen";
 
 export const metadata: Metadata = { title: "Mot de passe modifié" };
@@ -13,10 +14,9 @@ export default function PasswordResetSuccessPage() {
       description="Votre mot de passe a été mis à jour. Vous pouvez maintenant vous connecter."
     >
       <Button
-        size="lg"
-        render={<Link href="/login" />}
+        render={<Link href={APP_ROUTES.auth.login} />}
         nativeButton={false}
-        className="w-full"
+        className="h-10 w-full"
       >
         Se connecter
       </Button>
