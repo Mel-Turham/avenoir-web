@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useAppStore } from "@/store/app-store";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 
 const VARIABLES = [
   "--primary",
@@ -11,7 +11,7 @@ const VARIABLES = [
 ];
 
 export function AccentColorSync() {
-  const { settings } = useAppStore();
+  const settings = useSettings();
 
   useEffect(() => {
     const root = document.documentElement.style;

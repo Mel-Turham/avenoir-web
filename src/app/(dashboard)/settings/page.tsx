@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import { SettingsView } from "@/features/settings/components/settings-view";
-
-export const metadata: Metadata = { title: "Paramètres" };
-
-export const instant = false;
+import { redirect } from "next/navigation";
+import {
+  DEFAULT_SETTINGS_SECTION,
+  settingsRoute,
+} from "@/core/config/app-routes";
 
 export default function Page() {
-  return <SettingsView />;
+  redirect(settingsRoute(DEFAULT_SETTINGS_SECTION));
 }
