@@ -3,8 +3,9 @@
 import { type FormEvent, type KeyboardEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import type { TaskStatus } from "@/features/tasks/types";
-import { newId, useAppStore } from "@/store/app-store";
+import { newId, selectCategories, useAppStore } from "@/store/app-store";
 
 export function NewTaskComposer({
   status,
@@ -13,7 +14,8 @@ export function NewTaskComposer({
   status: TaskStatus;
   onClose: () => void;
 }) {
-  const { saveTask, categories } = useAppStore();
+  const { saveTask } = useTaskActions();
+  const categories = useAppStore(selectCategories);
   const [title, setTitle] = useState("");
 
   const submit = (event: FormEvent) => {

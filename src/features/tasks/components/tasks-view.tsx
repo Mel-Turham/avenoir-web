@@ -10,6 +10,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactNode, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { TabTransition } from "@/components/tab-transition";
 import { Badge } from "@/components/ui/badge";
@@ -30,12 +31,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { TaskBoard } from "@/features/tasks/components/task-board";
 import { TaskColumnDialog } from "@/features/tasks/components/task-column-dialog";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { TaskList } from "@/features/tasks/components/task-list";
+import { useTaskColumnsQuery } from "@/features/tasks/hooks/use-tasks-query";
 import {
   DUE_FILTER_LABELS,
   type DueFilter,
@@ -46,7 +49,7 @@ import {
 import type { Task, TaskPriority, TaskStatus } from "@/features/tasks/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectCategories, selectTaskColumns, selectTasks, useAppStore, useMembers } from "@/store/app-store";
 
 const ALL = "all";
 
@@ -54,7 +57,13 @@ type TasksLayout = "board" | "list";
 type DialogState = { open: boolean; task?: Task; status?: TaskStatus };
 
 export function TasksView() {
-  const { tasks, categories, members, taskColumns } = useAppStore();
+  const tasks = useAppStore(selectTasks);
+  const categories = useAppStore(selectCategories);
+  const members = useMembers();
+  const taskColumns = useAppStore(selectTaskColumns);
+  const workspaceId = useAppStore((s) => s.activeWorkspaceId);
+  const columnsQuery = useTaskColumnsQuery(workspaceId);
+  const noBoard = taskColumns.length === 0;
   const [layout, setLayout] = useState<TasksLayout>("board");
   const [query, setQuery] = useState("");
   const [due, setDue] = useState<DueFilter>("all");
@@ -184,7 +193,11 @@ export function TasksView() {
               <HugeiconsIcon icon={Add01Icon} />
               <span className="hidden sm:inline">Nouveau board</span>
             </Button>
-            <Button onClick={() => openNew()}>
+            <Button
+              onClick={() => openNew()}
+              disabled={noBoard}
+              title={noBoard ? "Créez d’abord un board" : undefined}
+            >
               <HugeiconsIcon icon={Add01Icon} />
               <span className="hidden sm:inline">Nouvelle tâche</span>
             </Button>
@@ -258,7 +271,30 @@ export function TasksView() {
           layout === "board" && "min-h-80",
         )}
       >
-        {layout === "board" ? (
+        {noBoard ? (
+          <div className="flex flex-1 flex-col p-4 md:p-6">
+            {columnsQuery.isPending ? (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Skeleton className="h-64 rounded-2xl" />
+                <Skeleton className="h-64 rounded-2xl" />
+                <Skeleton className="hidden h-64 rounded-2xl sm:block" />
+              </div>
+            ) : (
+              <EmptyState
+                illustration="emptyList"
+                bordered
+                className="flex-1"
+                title="Aucun board"
+                description="Les boards sont les colonnes de votre tableau, par exemple « À faire », « En cours » et « Terminé ». Créez-en un pour ajouter vos premières tâches."
+                action={
+                  <Button onClick={() => setColumnDialogOpen(true)}>
+                    Créer un board
+                  </Button>
+                }
+              />
+            )}
+          </div>
+        ) : layout === "board" ? (
           <TaskBoard
             byStatus={byStatus}
             emptyLabel={emptyLabel}

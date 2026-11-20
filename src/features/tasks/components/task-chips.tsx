@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { PriorityIcon } from "@/features/tasks/components/priority-icon";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import {
   dueLabel,
   PRIORITY_BADGE,
@@ -31,7 +32,7 @@ import {
 } from "@/features/tasks/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useGetCategory, useGetMember, useMembers } from "@/store/app-store";
 
 const CHIP =
   "flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-background px-2.5 text-[13px] text-muted-foreground shadow-[0_0_0_1px_var(--border)] outline-none transition-[color,background-color,box-shadow] duration-150 ease-apple";
@@ -106,7 +107,7 @@ export function PriorityChip({
   compact,
   variant = "chip",
 }: ChipProps & { variant?: "chip" | "badge" }) {
-  const { updateTask } = useAppStore();
+  const { updateTask } = useTaskActions();
   const label = TASK_PRIORITY_LABELS[task.priority];
   const badge = variant === "badge";
 
@@ -161,7 +162,9 @@ export function AssigneeChip({
   compact,
   variant = "chip",
 }: ChipProps & { variant?: "chip" | "avatar" }) {
-  const { members, getMember, updateTask } = useAppStore();
+  const { updateTask } = useTaskActions();
+  const members = useMembers();
+  const getMember = useGetMember();
   const avatarOnly = variant === "avatar";
   const assignee = task.assigneeId ? getMember(task.assigneeId) : undefined;
 
@@ -237,7 +240,7 @@ export function DueChip({
   onEdit,
   variant = "chip",
 }: ChipProps & { variant?: "chip" | "plain" }) {
-  const { updateTask } = useAppStore();
+  const { updateTask } = useTaskActions();
   const due = dueLabel(task);
   const plain = variant === "plain";
 
@@ -303,7 +306,7 @@ export function DueChip({
 }
 
 function CategoryChip({ task, compact }: { task: Task; compact?: boolean }) {
-  const { getCategory } = useAppStore();
+  const getCategory = useGetCategory();
   const category = getCategory(task.categoryId);
   if (!category) return null;
 

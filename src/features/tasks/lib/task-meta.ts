@@ -7,18 +7,15 @@ import {
   startOfDay,
   startOfWeek,
 } from "date-fns";
-import type { ColorKey } from "@/lib/colors";
-import { COLORS } from "@/lib/colors";
 import type {
   Task,
   TaskColumn,
   TaskPriority,
   TaskStatus,
 } from "@/features/tasks/types";
-import { DEFAULT_TASK_COLUMNS } from "@/features/tasks/types";
+import type { ColorKey } from "@/lib/colors";
+import { COLORS } from "@/lib/colors";
 import { fmt } from "@/lib/date";
-
-export const STATUS_ORDER: TaskStatus[] = DEFAULT_TASK_COLUMNS.map((c) => c.id);
 
 const DEFAULT_PILL: Record<string, string> = {
   todo: "bg-background text-foreground shadow-[0_0_0_1px_var(--border)]",
@@ -36,11 +33,11 @@ export const STATUS_PILL: Record<TaskStatus, string> = { ...DEFAULT_PILL };
 export const STATUS_BAR: Record<TaskStatus, string> = { ...DEFAULT_BAR };
 
 export function getStatusOrder(columns?: TaskColumn[]) {
-  return (columns?.length ? columns : DEFAULT_TASK_COLUMNS).map((c) => c.id);
+  return (columns ?? []).map((c) => c.id);
 }
 
 export function getColumn(columns: TaskColumn[] | undefined, id: string) {
-  return (columns ?? DEFAULT_TASK_COLUMNS).find((c) => c.id === id);
+  return (columns ?? []).find((c) => c.id === id);
 }
 
 export function getStatusLabel(columns: TaskColumn[] | undefined, id: string) {

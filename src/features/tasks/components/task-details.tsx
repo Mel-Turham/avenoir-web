@@ -25,32 +25,31 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { PriorityIcon } from "@/features/tasks/components/priority-icon";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import { formatTaskTime } from "@/features/tasks/lib/task-calendar";
 import {
   dueLabel,
+  getStatusPill,
   isTaskCompleted,
   PRIORITY_META,
-  getStatusPill,
 } from "@/features/tasks/lib/task-meta";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { capitalize, fmt } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, selectTasks, useAppActions, useAppStore, useGetCategory, useGetMember } from "@/store/app-store";
 
 export function TaskDetails({ id }: { id: string }) {
-  const {
-    settings,
-    tasks,
-    taskColumns,
-    getCategory,
-    getMember,
-    saveTask,
-    deleteTask,
-    openDetail,
-  } = useAppStore();
+  const { openDetail } = useAppActions();
+  const { saveTask, deleteTask } = useTaskActions();
+  const settings = useSettings();
+  const tasks = useAppStore(selectTasks);
+  const taskColumns = useAppStore(selectTaskColumns);
+  const getCategory = useGetCategory();
+  const getMember = useGetMember();
   const [editing, setEditing] = useState(false);
   const task = tasks.find((t) => t.id === id);
   if (!task) return null;
