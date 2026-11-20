@@ -18,9 +18,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ApiError } from "@/core/api/api-error";
+import { APP_ROUTES, withQuery } from "@/core/config/app-routes";
+import {
+  useCreateCategory,
+  useDeleteCategory,
+} from "@/features/categories/hooks/use-category-mutations";
+import { CATEGORY_NAME_MAX } from "@/features/categories/lib/category-limits";
 import type { Category } from "@/features/categories/types";
 import { cn } from "@/lib/utils";
-import { newId, useAppStore } from "@/store/app-store";
+import { selectCategories, useAppStore } from "@/store/app-store";
 
 export function CategoryActionsMenu({
   category,
@@ -31,31 +38,53 @@ export function CategoryActionsMenu({
   onEdit: (category: Category) => void;
   className?: string;
 }) {
-  const { categories, saveCategory, deleteCategory } = useAppStore();
+  const categories = useAppStore(selectCategories);
+  const createCategory = useCreateCategory();
+  const deleteCategory = useDeleteCategory();
+
+  const fail = (title: string) => (error: unknown) =>
+    sileo.error({ title, description: ApiError.from(error).message });
+
+  function copyName() {
+    const taken = new Set(categories.map((c) => c.name.toLowerCase()));
+    for (let n = 1; ; n++) {
+      const suffix = n === 1 ? " (copie)" : ` (copie ${n})`;
+      const name = `${category.name.slice(0, CATEGORY_NAME_MAX - suffix.length)}${suffix}`;
+      if (!taken.has(name.toLowerCase())) return name;
+    }
+  }
 
   function duplicate() {
-    const copy = {
-      ...category,
-      id: newId("cat"),
-      name: `${category.name} (copie)`,
-    };
-    saveCategory(copy);
-    sileo.success({ title: "Catégorie dupliquée", description: copy.name });
+    createCategory.mutate(
+      {
+        name: copyName(),
+        color: category.color,
+        description: category.description ?? null,
+      },
+      {
+        onSuccess: (copy) =>
+          sileo.success({
+            title: "Catégorie dupliquée",
+            description: copy.name,
+          }),
+        onError: fail("Duplication impossible"),
+      },
+    );
   }
 
   function remove() {
-    if (categories.length <= 1) {
-      sileo.error({
-        title: "Impossible de supprimer la dernière catégorie",
-        description: "Créez d'abord une autre catégorie pour celle-ci.",
-      });
-      return;
-    }
-    deleteCategory(category.id);
-    sileo.show({
-      title: "Catégorie supprimée",
-      description:
-        "Ses événements et tâches ont été déplacés dans une autre catégorie.",
+    deleteCategory.mutate(category.id, {
+      onSuccess: ({ fallbackCategoryId, movedTasks, movedEvents }) => {
+        const fallback = categories.find((c) => c.id === fallbackCategoryId);
+        const moved = movedTasks + movedEvents;
+        sileo.show({
+          title: "Catégorie supprimée",
+          description: moved
+            ? `${moved} élément${moved > 1 ? "s" : ""} déplacé${moved > 1 ? "s" : ""} dans « ${fallback?.name ?? "une autre catégorie"} ».`
+            : category.name,
+        });
+      },
+      onError: fail("Suppression impossible"),
     });
   }
 
@@ -78,18 +107,29 @@ export function CategoryActionsMenu({
           <HugeiconsIcon icon={PencilEdit01Icon} />
           Modifier
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={duplicate}>
+        <DropdownMenuItem
+          onClick={duplicate}
+          disabled={createCategory.isPending}
+        >
           <HugeiconsIcon icon={Copy01Icon} />
           Dupliquer
         </DropdownMenuItem>
         <DropdownMenuItem
-          render={<Link href={`/calendar?category=${category.id}`} />}
+          render={
+            <Link
+              href={withQuery(APP_ROUTES.calendar, { category: category.id })}
+            />
+          }
         >
           <HugeiconsIcon icon={Calendar03Icon} />
           Voir dans le calendrier
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={remove}>
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={remove}
+          disabled={deleteCategory.isPending}
+        >
           <HugeiconsIcon icon={Delete02Icon} />
           Supprimer
         </DropdownMenuItem>

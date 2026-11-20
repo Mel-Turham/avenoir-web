@@ -9,7 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { isSameDay } from "date-fns";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { UserAvatarStack } from "@/components/user-avatar";
+import { EmptyState } from "@/components/empty-state";
 import { CategoryActionsMenu } from "@/features/categories/components/category-actions-menu";
 import {
   CategoryTile,
@@ -17,9 +17,11 @@ import {
 } from "@/features/categories/components/category-tile";
 import type { CategoryStats } from "@/features/categories/lib/category-stats";
 import type { Category } from "@/features/categories/types";
+import { useSettings } from "@/features/settings/hooks/use-settings";
+import { MiniAvatarStack } from "@/features/team/components/member-avatar";
 import { capitalize, fmt, formatDuration, formatTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useMembers } from "@/store/app-store";
 
 export type CategorySortKey = "name" | "upcoming" | "week" | "tasks";
 export type CategorySort = { key: CategorySortKey; dir: "asc" | "desc" };
@@ -41,7 +43,8 @@ export function CategoryTable({
   onSort: (key: CategorySortKey) => void;
   onEdit: (category: Category) => void;
 }) {
-  const { members, settings } = useAppStore();
+  const members = useMembers();
+  const settings = useSettings();
   const totals = categories.reduce(
     (acc, category) => {
       const stats = statsOf(category);
@@ -214,8 +217,8 @@ export function CategoryTable({
 
                   <td className="px-4 py-3.5">
                     {people.length > 0 ? (
-                      <UserAvatarStack
-                        people={people}
+                      <MiniAvatarStack
+                        members={people}
                         max={4}
                         size="sm"
                         ringClassName="ring-card"
@@ -256,11 +259,13 @@ export function CategoryTable({
             })}
             {categories.length === 0 && (
               <tr>
-                <td
-                  colSpan={8}
-                  className="py-16 text-center text-sm text-muted-foreground"
-                >
-                  Aucune catégorie ne correspond à votre recherche.
+                <td colSpan={8}>
+                  <EmptyState
+                    illustration="noResults"
+                    size="sm"
+                    title="Aucun résultat"
+                    description="Aucune catégorie ne correspond à votre recherche."
+                  />
                 </td>
               </tr>
             )}
