@@ -41,9 +41,10 @@ import { TimeGrid } from "@/features/calendar/components/time-grid";
 import { UpcomingPanel } from "@/features/calendar/components/upcoming-panel";
 import type { CalendarView as View } from "@/features/calendar/types";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { capitalize, fmt, isOffDay } from "@/lib/date";
-import { useAppStore } from "@/store/app-store";
+import { selectCategories, selectEvents, selectTasks, useAppActions, useAppStore } from "@/store/app-store";
 
 const VIEW_LABELS: Record<View, string> = {
   day: "Jour",
@@ -75,7 +76,11 @@ function CalendarScreen({
   only: string | null;
   initialView?: View;
 }) {
-  const { events, tasks, categories, settings, openNewEvent } = useAppStore();
+  const { openNewEvent } = useAppActions();
+  const events = useAppStore(selectEvents);
+  const tasks = useAppStore(selectTasks);
+  const categories = useAppStore(selectCategories);
+  const settings = useSettings();
 
   const [date, setDate] = useState(() => new Date());
   const [view, setView] = useState<View>(

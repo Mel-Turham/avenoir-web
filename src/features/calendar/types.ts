@@ -11,6 +11,10 @@ export type CalendarEvent = {
   categoryId: string;
   attendeeIds: string[];
   status: EventStatus;
+  canEdit?: boolean;
+  createdById?: string | null;
+  source?: "avenoir" | "google";
+  externalUrl?: string;
 };
 
 export type CalendarView = "day" | "week" | "month";

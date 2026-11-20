@@ -44,12 +44,14 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useEventActions } from "@/features/calendar/hooks/use-event-actions";
 import type { CalendarEvent, EventStatus } from "@/features/calendar/types";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
-import { CURRENT_USER_ID } from "@/features/team/mock";
+import { useCurrentUserId } from "@/features/users/hooks/use-me";
 import { TIME_SLOTS, toTimeValue, withTime } from "@/lib/date";
-import { type EventDraft, newId, useAppStore } from "@/store/app-store";
+import { type EventDraft, newId, selectCategories, useAppActions, useAppStore, useMembers } from "@/store/app-store";
 
 const STATUS_ITEMS: Record<EventStatus, string> = {
   confirmed: "Confirmé",
@@ -60,7 +62,8 @@ const STATUS_ITEMS: Record<EventStatus, string> = {
 const TIME_ITEMS = Object.fromEntries(TIME_SLOTS.map((t) => [t, t]));
 
 export function EventDialog() {
-  const { eventDialog, closeEventDialog } = useAppStore();
+  const { closeEventDialog } = useAppActions();
+  const eventDialog = useAppStore((s) => s.eventDialog);
   const event = eventDialog.open ? eventDialog.event : undefined;
 
   return (
@@ -83,6 +86,7 @@ export function EventDialog() {
 
 function initialValues(
   defaultMinutes: number,
+  meId: string,
   event?: CalendarEvent,
   draft?: EventDraft,
 ) {
@@ -99,7 +103,8 @@ function initialValues(
     endTime: toTimeValue(end),
     allDay: event?.allDay ?? draft?.allDay ?? false,
     categoryId: event?.categoryId ?? draft?.categoryId,
-    attendeeIds: event?.attendeeIds ?? draft?.attendeeIds ?? [CURRENT_USER_ID],
+    attendeeIds:
+      event?.attendeeIds ?? draft?.attendeeIds ?? (meId ? [meId] : []),
     status: event?.status ?? ("confirmed" as EventStatus),
   };
 }
@@ -111,16 +116,14 @@ function EventForm({
   event?: CalendarEvent;
   draft?: EventDraft;
 }) {
-  const {
-    settings,
-    categories,
-    members,
-    saveEvent,
-    deleteEvent,
-    closeEventDialog,
-  } = useAppStore();
+  const { closeEventDialog } = useAppActions();
+  const { saveEvent, deleteEvent } = useEventActions();
+  const settings = useSettings();
+  const meId = useCurrentUserId();
+  const categories = useAppStore(selectCategories);
+  const members = useMembers();
   const [values, setValues] = useState(() =>
-    initialValues(settings.defaultEventMinutes, event, draft),
+    initialValues(settings.defaultEventMinutes, meId, event, draft),
   );
   const [error, setError] = useState<string | null>(null);
 

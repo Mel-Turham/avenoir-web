@@ -2,15 +2,20 @@
 
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useSettings } from "@/features/settings/hooks/use-settings";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import { formatTaskTime } from "@/features/tasks/lib/task-calendar";
 import { isOverdue } from "@/features/tasks/lib/task-meta";
 import type { Task } from "@/features/tasks/types";
 import { COLORS } from "@/lib/colors";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppActions, useGetCategory } from "@/store/app-store";
 
 export function TaskChip({ task }: { task: Task }) {
-  const { settings, getCategory, updateTask, openDetail } = useAppStore();
+  const { openDetail } = useAppActions();
+  const { updateTask } = useTaskActions();
+  const settings = useSettings();
+  const getCategory = useGetCategory();
   const color = COLORS[getCategory(task.categoryId)?.color ?? "gray"];
   const done = task.status === "done";
   const time = formatTaskTime(task, settings.timeFormat);
