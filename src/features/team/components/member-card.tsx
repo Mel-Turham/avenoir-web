@@ -9,16 +9,17 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@/components/ui/button";
 import { avatarGradient } from "@/components/user-avatar";
 import { WeekBars } from "@/components/week-bars";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { LoadRing } from "@/features/team/components/load-ring";
 import { MemberActionsMenu } from "@/features/team/components/member-actions-menu";
-import { RoleBadge } from "@/features/team/components/role-badge";
 import {
   MemberAvatar,
   STATUS_DOT,
   STATUS_LABELS,
 } from "@/features/team/components/member-avatar";
+import { RoleBadge } from "@/features/team/components/role-badge";
 import { type MemberStats, STATUS_PILL } from "@/features/team/lib/team-stats";
-import { DEPARTMENT_LABELS, type Member } from "@/features/team/types";
+import { departmentLabel, type Member } from "@/features/team/types";
 import {
   capitalize,
   fmt,
@@ -27,7 +28,7 @@ import {
   formatTime,
 } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppActions } from "@/store/app-store";
 
 export function MemberCard({
   member,
@@ -40,7 +41,8 @@ export function MemberCard({
   weekDays: Date[];
   now: Date;
 }) {
-  const { settings, openDetail } = useAppStore();
+  const { openDetail } = useAppActions();
+  const settings = useSettings();
   const showProfile = () => openDetail({ type: "member", id: member.id });
   const [from, to] = member.workHours;
   const activity =
@@ -110,7 +112,7 @@ export function MemberCard({
               <span className="truncate">{activity}</span>
             </span>
             <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              {DEPARTMENT_LABELS[member.department]}
+              {departmentLabel(member.department)}
             </span>
           </div>
 

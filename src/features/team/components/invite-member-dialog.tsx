@@ -35,6 +35,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/core/api/api-error";
+import { useTeamActions } from "@/features/team/hooks/use-team-actions";
 import {
   inviteEmailSchema,
   inviteSchema,
@@ -47,7 +49,7 @@ import {
 } from "@/features/workspaces/lib/roles";
 import type { Invitation } from "@/features/workspaces/types";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectActiveWorkspace, selectInvitations, useAppStore, useMembers } from "@/store/app-store";
 
 type Recipient = { email: string; error?: string };
 
@@ -74,8 +76,11 @@ export function InviteMemberDialog({
 }
 
 function InviteForm({ onDone }: { onDone: () => void }) {
-  const { activeWorkspace, members, invitations, sendInvitations } =
-    useAppStore();
+  const { sendInvitations } = useTeamActions();
+  const [sending, setSending] = useState(false);
+  const activeWorkspace = useAppStore(selectActiveWorkspace);
+  const members = useMembers();
+  const invitations = useAppStore(selectInvitations);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [draft, setDraft] = useState("");
   const [role, setRole] = useState<Invitation["role"]>("member");
@@ -148,18 +153,24 @@ function InviteForm({ onDone }: { onDone: () => void }) {
     }
 
     const { emails, message: note } = parsed.data;
-    sendInvitations(
-      emails.map((email) => ({ email, role: parsed.data.role, message: note })),
-    );
-    sileo.success({
-      title:
-        emails.length === 1
-          ? "Invitation envoyée"
-          : `${emails.length} invitations envoyées`,
-      description:
-        emails.length === 1 ? emails[0] : `Pour ${activeWorkspace.name}`,
-    });
-    onDone();
+    setSending(true);
+    sendInvitations({ emails, role: parsed.data.role, message: note })
+      .then((sent) => {
+        sileo.success({
+          title:
+            sent.length === 1
+              ? "Invitation envoyée"
+              : `${sent.length} invitations envoyées`,
+          description:
+            sent.length === 1 ? sent[0]?.email : `Pour ${activeWorkspace.name}`,
+        });
+        onDone();
+      })
+      .catch((error) => {
+        const apiError = ApiError.from(error);
+        setFormError(apiError.errors[0]?.message ?? apiError.message);
+      })
+      .finally(() => setSending(false));
   }
 
   const invalidCount = recipients.filter((r) => r.error).length;
@@ -289,7 +300,12 @@ function InviteForm({ onDone }: { onDone: () => void }) {
         <Button type="button" variant="outline" onClick={onDone}>
           Annuler
         </Button>
-        <Button type="submit" disabled={validCount === 0 && !draft.trim()}>
+        <Button
+          type="submit"
+          loading={sending}
+          className="sm:min-w-44"
+          disabled={validCount === 0 && !draft.trim()}
+        >
           {validCount > 1
             ? `Envoyer ${validCount} invitations`
             : "Envoyer l’invitation"}

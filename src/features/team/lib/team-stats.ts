@@ -1,15 +1,10 @@
-import {
-  addDays,
-  endOfWeek,
-  isSameDay,
-  isWithinInterval,
-  startOfWeek,
-} from "date-fns";
-import { eventMinutes, occursOn } from "@/features/calendar/lib/events";
+import { addDays, startOfWeek } from "date-fns";
 import type { CalendarEvent } from "@/features/calendar/types";
+import { useTeamStatsQuery } from "@/features/dashboard/hooks/use-stats";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import type { Member, MemberStatus } from "@/features/team/types";
 import { useNow } from "@/hooks/use-now";
-import { useAppStore } from "@/store/app-store";
+import { useAppStore, useMembers } from "@/store/app-store";
 
 export const WEEKLY_CAPACITY_MINUTES = 35 * 60;
 
@@ -31,65 +26,37 @@ export type MemberStats = {
   dailyMinutes: number[];
 };
 
+const emptyStats = (member: Member): MemberStats => ({
+  status: member.status,
+  activity: null,
+  weekEvents: 0,
+  weekMinutes: 0,
+  load: 0,
+  openTasks: 0,
+  totalTasks: 0,
+  nextEvent: null,
+  dailyMinutes: [0, 0, 0, 0, 0, 0, 0],
+});
+
+const localWeek = (now: Date, weekStartsOn: 0 | 1) => {
+  const start = startOfWeek(now, { weekStartsOn });
+  return Array.from({ length: 7 }, (_, index) => addDays(start, index));
+};
+
 export function useTeamStats() {
-  const { members, events, tasks, settings } = useAppStore();
+  const members = useMembers();
+  const settings = useSettings();
   const now = useNow();
-  const week = {
-    start: startOfWeek(now, { weekStartsOn: settings.weekStartsOn }),
-    end: endOfWeek(now, { weekStartsOn: settings.weekStartsOn }),
-  };
-
-  const stats = new Map<string, MemberStats>();
-
-  for (const member of members) {
-    const mine = events.filter(
-      (e) => e.attendeeIds.includes(member.id) && e.status !== "cancelled",
-    );
-    const weekEvents = mine.filter((e) => isWithinInterval(e.start, week));
-    const weekMinutes = weekEvents.reduce((sum, e) => sum + eventMinutes(e), 0);
-    const memberTasks = tasks.filter((t) => t.assigneeId === member.id);
-    const dailyMinutes = Array.from({ length: 7 }, (_, index) => {
-      const day = addDays(week.start, index);
-      return weekEvents
-        .filter((e) => isSameDay(e.start, day))
-        .reduce((sum, e) => sum + eventMinutes(e), 0);
-    });
-
-    const onLeave = mine.some(
-      (e) => e.allDay && e.categoryId === "cat-leave" && occursOn(e, now),
-    );
-    const current = mine.find(
-      (e) => !e.allDay && e.start <= now && e.end > now,
-    );
-    const nextEvent =
-      mine
-        .filter((e) => !e.allDay && e.start > now)
-        .sort((a, b) => a.start.getTime() - b.start.getTime())[0] ?? null;
-
-    stats.set(member.id, {
-      status: onLeave ? "away" : current ? "busy" : member.status,
-      activity: onLeave ? "En congé" : current ? current.title : null,
-      weekEvents: weekEvents.length,
-      weekMinutes,
-      load: Math.min(
-        Math.round((weekMinutes / WEEKLY_CAPACITY_MINUTES) * 100),
-        100,
-      ),
-      openTasks: memberTasks.filter((t) => t.status !== "done").length,
-      totalTasks: memberTasks.length,
-      nextEvent,
-      dailyMinutes,
-    });
-  }
-
-  const weekDays = Array.from({ length: 7 }, (_, index) =>
-    addDays(week.start, index),
-  );
+  const workspaceId = useAppStore((s) => s.activeWorkspaceId);
+  const { data } = useTeamStatsQuery(workspaceId);
+  const byMember = new Map(data?.stats.map((s) => [s.memberId, s]));
 
   return {
     members,
-    statsOf: (member: Member) => stats.get(member.id) as MemberStats,
-    weekDays,
+    statsOf: (member: Member) => byMember.get(member.id) ?? emptyStats(member),
+    weekDays: data?.weekDays.length
+      ? data.weekDays
+      : localWeek(now, settings.weekStartsOn),
     now,
   };
 }

@@ -12,18 +12,20 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { isSameDay } from "date-fns";
 import { type ReactNode, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useSettings } from "@/features/settings/hooks/use-settings";
 import { LoadRing } from "@/features/team/components/load-ring";
 import { MemberActionsMenu } from "@/features/team/components/member-actions-menu";
-import { RoleBadge } from "@/features/team/components/role-badge";
 import {
   MemberAvatar,
   STATUS_DOT,
   STATUS_LABELS,
 } from "@/features/team/components/member-avatar";
+import { RoleBadge } from "@/features/team/components/role-badge";
 import { type MemberStats, STATUS_PILL } from "@/features/team/lib/team-stats";
-import { DEPARTMENT_LABELS, type Member } from "@/features/team/types";
+import { departmentLabel, type Member } from "@/features/team/types";
 import {
   capitalize,
   fmt,
@@ -32,7 +34,7 @@ import {
   formatTime,
 } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppActions } from "@/store/app-store";
 
 const PAGE_SIZE = 6;
 
@@ -50,7 +52,8 @@ export function MemberTable({
   weekDays: Date[];
   now: Date;
 }) {
-  const { settings, openDetail } = useAppStore();
+  const { openDetail } = useAppActions();
+  const settings = useSettings();
   const [sort, setSort] = useState<Sort>({ key: "name", dir: "asc" });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(0);
@@ -222,7 +225,7 @@ export function MemberTable({
                           <RoleBadge memberId={member.id} />
                         </div>
                         <p className="truncate text-xs text-muted-foreground">
-                          {member.role} · {DEPARTMENT_LABELS[member.department]}
+                          {member.role} · {departmentLabel(member.department)}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
                           {member.location}
@@ -390,11 +393,13 @@ export function MemberTable({
             })}
             {rows.length === 0 && (
               <tr>
-                <td
-                  colSpan={9}
-                  className="py-16 text-center text-sm text-muted-foreground"
-                >
-                  Aucun membre ne correspond à votre recherche.
+                <td colSpan={9}>
+                  <EmptyState
+                    illustration="noResults"
+                    size="sm"
+                    title="Aucun résultat"
+                    description="Aucun membre ne correspond à votre recherche."
+                  />
                 </td>
               </tr>
             )}
