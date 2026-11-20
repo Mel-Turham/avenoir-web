@@ -1,8 +1,9 @@
 "use client";
 
-import { BubbleChatIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -13,16 +14,13 @@ import { NewConversationDialog } from "@/features/chat/components/new-conversati
 import { totalUnread } from "@/features/chat/lib/chat";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectActiveWorkspace, selectConversations, useAppActions, useAppStore } from "@/store/app-store";
 
 export function ChatView() {
-  const {
-    conversations,
-    messages,
-    activeWorkspace,
-    chatFocusId,
-    focusConversation,
-  } = useAppStore();
+  const { focusConversation } = useAppActions();
+  const conversations = useAppStore(selectConversations);
+  const activeWorkspace = useAppStore(selectActiveWorkspace);
+  const chatFocusId = useAppStore((s) => s.chatFocusId);
   const isWide = useMediaQuery("(min-width: 1280px)");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [paneOpen, setPaneOpen] = useState(true);
@@ -30,7 +28,8 @@ export function ChatView() {
   const [creating, setCreating] = useState(false);
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
-  const unread = totalUnread(messages);
+  const hasConversations = conversations.length > 0;
+  const unread = totalUnread(conversations);
   const detailsOpen = isWide ? paneOpen : sheetOpen;
   const showDetailsPane = Boolean(active && paneOpen && isWide);
 
@@ -73,23 +72,25 @@ export function ChatView() {
       />
 
       <div className="flex min-h-0 flex-1 gap-3 p-2 md:p-4">
-        <aside
-          className={cn(
-            "min-h-0 w-full flex-col overflow-hidden surface-card md:flex md:w-80 md:shrink-0",
-            active ? "hidden" : "flex",
-          )}
-        >
-          <ConversationList
-            activeId={activeId}
-            onSelect={selectConversation}
-            onNew={() => setCreating(true)}
-          />
-        </aside>
+        {hasConversations && (
+          <aside
+            className={cn(
+              "min-h-0 w-full flex-col overflow-hidden surface-card md:flex md:w-80 md:shrink-0",
+              active ? "hidden" : "flex",
+            )}
+          >
+            <ConversationList
+              activeId={activeId}
+              onSelect={selectConversation}
+              onNew={() => setCreating(true)}
+            />
+          </aside>
+        )}
 
         <main
           className={cn(
             "min-h-0 min-w-0 flex-1 flex-col overflow-hidden surface-card",
-            active ? "flex" : "hidden md:flex",
+            active || !hasConversations ? "flex" : "hidden md:flex",
           )}
         >
           {active ? (
@@ -101,29 +102,25 @@ export function ChatView() {
               onToggleDetails={toggleDetails}
             />
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-5 bg-muted/30 p-8 text-center">
-              <span className="relative flex size-24 items-center justify-center">
-                <span className="absolute inset-0 rounded-full bg-primary/10" />
-                <span className="absolute inset-3 rounded-full bg-primary/15" />
-                <span className="relative flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg">
-                  <HugeiconsIcon icon={BubbleChatIcon} className="size-6" />
-                </span>
-              </span>
-              <div className="flex max-w-sm flex-col gap-1.5">
-                <p className="text-lg font-semibold tracking-tight">
-                  Messages de {activeWorkspace.name}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Sélectionnez une conversation dans la liste pour lire et
-                  répondre aux messages, ou démarrez une nouvelle discussion
-                  avec un membre de l’espace.
-                </p>
-              </div>
-              <Button variant="outline" onClick={() => setCreating(true)}>
-                <HugeiconsIcon icon={PencilEdit02Icon} />
-                Nouvelle discussion
-              </Button>
-            </div>
+            <EmptyState
+              illustration="nothing"
+              className="flex-1 bg-muted/30"
+              title={
+                hasConversations
+                  ? `Messages de ${activeWorkspace.name}`
+                  : "Aucune discussion"
+              }
+              description={
+                hasConversations
+                  ? "Sélectionnez une conversation dans la liste pour lire et répondre aux messages, ou démarrez une nouvelle discussion avec un membre de l’espace."
+                  : `Démarrez votre première discussion avec un membre de ${activeWorkspace.name}.`
+              }
+              action={
+                <Button onClick={() => setCreating(true)}>
+                  Nouvelle discussion
+                </Button>
+              }
+            />
           )}
         </main>
 

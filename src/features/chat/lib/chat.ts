@@ -1,6 +1,5 @@
 import { differenceInCalendarDays, isSameDay } from "date-fns";
-import type { Attachment, Conversation, Message } from "@/features/chat/types";
-import { CURRENT_USER_ID } from "@/features/team/mock";
+import type { Conversation, Message } from "@/features/chat/types";
 import type { Member } from "@/features/team/types";
 import { capitalize, fmt } from "@/lib/date";
 
@@ -9,33 +8,31 @@ const GROUP_WINDOW = 5 * 60 * 1000;
 export function otherMember(
   conversation: Conversation,
   getMember: (id: string) => Member | undefined,
+  meId: string,
 ) {
-  const id = conversation.memberIds.find((m) => m !== CURRENT_USER_ID);
+  const id = conversation.memberIds.find((m) => m !== meId);
   return id ? getMember(id) : undefined;
 }
 
 export function conversationTitle(
   conversation: Conversation,
   getMember: (id: string) => Member | undefined,
+  meId: string,
 ) {
   if (conversation.kind === "group") return conversation.name ?? "Groupe";
-  return otherMember(conversation, getMember)?.name ?? "Conversation";
+  return otherMember(conversation, getMember, meId)?.name ?? "Conversation";
 }
 
 export function messagesOf(messages: Message[], conversationId: string) {
   return messages.filter((m) => m.conversationId === conversationId);
 }
 
-export function unreadCount(messages: Message[], conversationId: string) {
-  return messages.filter(
-    (m) =>
-      m.conversationId === conversationId &&
-      !m.readBy.includes(CURRENT_USER_ID),
-  ).length;
+export function unreadCount(conversation: Conversation) {
+  return conversation.unreadCount ?? 0;
 }
 
-export function totalUnread(messages: Message[]) {
-  return messages.filter((m) => !m.readBy.includes(CURRENT_USER_ID)).length;
+export function totalUnread(conversations: Conversation[]) {
+  return conversations.reduce((sum, c) => sum + unreadCount(c), 0);
 }
 
 export function lastMessage(messages: Message[], conversationId: string) {
@@ -72,12 +69,70 @@ export function messagePreview(message: Message): {
 }
 
 const TLDS = [
-  "com", "net", "org", "io", "me", "dev", "app", "ai", "co", "so", "xyz",
-  "info", "biz", "tech", "site", "online", "store", "shop", "blog", "page",
-  "cloud", "design", "studio", "agency", "africa", "gg", "ly", "fm", "tv",
-  "fr", "be", "ch", "ca", "uk", "de", "es", "it", "nl", "eu", "us", "lu",
-  "pt", "br", "jp", "cn", "in", "ru", "re", "ci", "sn", "cm", "ma", "tn",
-  "dz", "cd", "cg", "ga", "bj", "tg", "ml", "bf", "ne", "gn", "mg",
+  "com",
+  "net",
+  "org",
+  "io",
+  "me",
+  "dev",
+  "app",
+  "ai",
+  "co",
+  "so",
+  "xyz",
+  "info",
+  "biz",
+  "tech",
+  "site",
+  "online",
+  "store",
+  "shop",
+  "blog",
+  "page",
+  "cloud",
+  "design",
+  "studio",
+  "agency",
+  "africa",
+  "gg",
+  "ly",
+  "fm",
+  "tv",
+  "fr",
+  "be",
+  "ch",
+  "ca",
+  "uk",
+  "de",
+  "es",
+  "it",
+  "nl",
+  "eu",
+  "us",
+  "lu",
+  "pt",
+  "br",
+  "jp",
+  "cn",
+  "in",
+  "ru",
+  "re",
+  "ci",
+  "sn",
+  "cm",
+  "ma",
+  "tn",
+  "dz",
+  "cd",
+  "cg",
+  "ga",
+  "bj",
+  "tg",
+  "ml",
+  "bf",
+  "ne",
+  "gn",
+  "mg",
 ].join("|");
 
 const URL_PATTERN = new RegExp(
@@ -137,7 +192,9 @@ const FILE_TYPES: Record<string, Omit<FileType, "ext">> = {
 };
 
 export function fileType(name: string): FileType {
-  const ext = name.includes(".") ? (name.split(".").pop() ?? "").toLowerCase() : "";
+  const ext = name.includes(".")
+    ? (name.split(".").pop() ?? "").toLowerCase()
+    : "";
   const known = FILE_TYPES[ext];
   return {
     ext,
@@ -176,9 +233,7 @@ export type DaySection = {
 };
 
 export function groupMessages(messages: Message[]): DaySection[] {
-  const sorted = [...messages].sort((a, b) =>
-    a.sentAt.localeCompare(b.sentAt),
-  );
+  const sorted = [...messages].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
   const days: DaySection[] = [];
   for (const message of sorted) {
     const date = new Date(message.sentAt);
