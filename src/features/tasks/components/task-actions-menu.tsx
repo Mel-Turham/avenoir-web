@@ -19,9 +19,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, useAppStore } from "@/store/app-store";
 
 export function TaskActionsMenu({
   task,
@@ -32,7 +33,8 @@ export function TaskActionsMenu({
   onEdit: () => void;
   className?: string;
 }) {
-  const { saveTask, deleteTask, taskColumns } = useAppStore();
+  const { saveTask, deleteTask } = useTaskActions();
+  const taskColumns = useAppStore(selectTaskColumns);
 
   return (
     <DropdownMenu>

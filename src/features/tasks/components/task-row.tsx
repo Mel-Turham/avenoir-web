@@ -11,7 +11,7 @@ import {
 import { CARD_SPRING } from "@/features/tasks/lib/task-motion";
 import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useAppActions } from "@/store/app-store";
 
 type TaskRowProps = {
   task: Task;
@@ -30,7 +30,7 @@ export function TaskRow({
   animateEnter = true,
   settling = false,
 }: TaskRowProps) {
-  const { openDetail } = useAppStore();
+  const { openDetail } = useAppActions();
   const { ref } = useDraggable<TaskDragData>({
     id: task.id,
     type: TASK_DND_TYPE,

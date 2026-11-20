@@ -24,9 +24,10 @@ import {
   TASK_COLUMN_ICON_OPTIONS,
   TaskColumnIconPreview,
 } from "@/features/tasks/components/status-icon";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import type { TaskColumnIconKey } from "@/features/tasks/types";
 import type { ColorKey } from "@/lib/colors";
-import { newId, useAppStore } from "@/store/app-store";
+import { newId, selectTaskColumns, useAppStore } from "@/store/app-store";
 
 type TaskColumnDialogProps = {
   open: boolean;
@@ -53,7 +54,8 @@ export function TaskColumnDialog({ open, onOpenChange }: TaskColumnDialogProps) 
 }
 
 function TaskColumnForm({ onDone }: { onDone: () => void }) {
-  const { taskColumns, saveTaskColumn } = useAppStore();
+  const { saveTaskColumn } = useTaskActions();
+  const taskColumns = useAppStore(selectTaskColumns);
   const [label, setLabel] = useState("");
   const [color, setColor] = useState<ColorKey>("blue");
   const [icon, setIcon] = useState<TaskColumnIconKey>("bookmark");

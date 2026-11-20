@@ -3,9 +3,9 @@
 import { AutoScroller } from "@dnd-kit/dom";
 import {
   DragDropProvider,
-  DragOverlay,
   type DragEndEvent,
   type DragMoveEvent,
+  DragOverlay,
   type DragStartEvent,
 } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
@@ -16,15 +16,16 @@ import {
   slotIndexFor,
 } from "@/features/tasks/components/board-column";
 import { LiftedCard } from "@/features/tasks/components/lifted-card";
-import { TaskCardView } from "@/features/tasks/components/task-card-view";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
+import { TaskCardView } from "@/features/tasks/components/task-card-view";
+import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import { columnAtPoint } from "@/features/tasks/lib/task-dnd";
 import { getStatusPill } from "@/features/tasks/lib/task-meta";
 import { type Point, useTaskDrag } from "@/features/tasks/lib/use-task-drag";
 import type { Task, TaskStatus } from "@/features/tasks/types";
 import { DRAG_OVERLAY_CLASS, DRAG_SENSORS } from "@/lib/dnd";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, selectTasks, useAppStore } from "@/store/app-store";
 
 type EdgeDirection = -1 | 0 | 1;
 
@@ -42,7 +43,9 @@ type TaskBoardProps = {
 };
 
 export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
-  const { tasks, taskColumns, moveTaskColumn } = useAppStore();
+  const { moveTaskColumn } = useTaskActions();
+  const tasks = useAppStore(selectTasks);
+  const taskColumns = useAppStore(selectTaskColumns);
   const [edgeDir, setEdgeDir] = useState<EdgeDirection>(0);
   const [snapping, setSnapping] = useState(true);
   const scrollerRef = useRef<HTMLDivElement>(null);

@@ -23,7 +23,7 @@ import { useTaskDrag } from "@/features/tasks/lib/use-task-drag";
 import type { Task, TaskColumn, TaskStatus } from "@/features/tasks/types";
 import { DRAG_OVERLAY_CLASS, DRAG_SENSORS } from "@/lib/dnd";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectTaskColumns, selectTasks, useAppStore } from "@/store/app-store";
 
 type TaskListProps = {
   byStatus: (status: TaskStatus) => Task[];
@@ -32,7 +32,8 @@ type TaskListProps = {
 };
 
 export function TaskList({ byStatus, emptyLabel, onEdit }: TaskListProps) {
-  const { tasks, taskColumns } = useAppStore();
+  const tasks = useAppStore(selectTasks);
+  const taskColumns = useAppStore(selectTaskColumns);
   const drag = useTaskDrag();
 
   return (
@@ -94,7 +95,7 @@ function TaskListSection({
   emptyLabel,
   onEdit,
 }: TaskListSectionProps) {
-  const { taskColumns } = useAppStore();
+  const taskColumns = useAppStore(selectTaskColumns);
   const col = column ?? taskColumns.find((c) => c.id === status);
   const label = col?.label ?? status;
   const [open, setOpen] = useState(true);
