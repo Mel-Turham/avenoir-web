@@ -1,6 +1,6 @@
 import type { AppNotification, NotificationPayload } from "@/features/notifications/types";
-import { CURRENT_USER_ID } from "@/features/team/mock";
 import type { Task } from "@/features/tasks/types";
+import { CURRENT_USER_ID } from "@/features/team/mock";
 import type { WorkspaceData } from "@/features/workspaces/types";
 
 const MINUTE = 60 * 1000;

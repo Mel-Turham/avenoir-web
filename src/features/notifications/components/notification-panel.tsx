@@ -3,10 +3,10 @@
 import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
-  Notification03Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -17,11 +17,14 @@ import {
 } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NotificationItem } from "@/features/notifications/components/notification-item";
+import { useNotificationActions } from "@/features/notifications/hooks/use-notification-actions";
 import { dayGroup } from "@/features/notifications/lib/notification-content";
 import type {
   AppNotification,
   NotificationFilter,
 } from "@/features/notifications/types";
+import { ReceivedInvitations } from "@/features/team/components/received-invitations";
+import { useReceivedInvitations } from "@/features/team/hooks/use-invitations";
 import { useAppStore } from "@/store/app-store";
 
 const FILTERS: { id: NotificationFilter; label: string }[] = [
@@ -52,8 +55,19 @@ export function NotificationPanel({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { notifications, markAllNotificationsRead } = useAppStore();
+  const { markAllNotificationsRead } = useNotificationActions();
+  const notifications = useAppStore((s) => s.notifications);
   const [filter, setFilter] = useState<NotificationFilter>("all");
+  const notifiedInvitations = new Set(
+    notifications.flatMap((n) =>
+      n.payload.kind === "invitation" ? [n.payload.invitationId] : [],
+    ),
+  );
+  const receivedCount =
+    useReceivedInvitations().data?.filter(
+      (i) => !notifiedInvitations.has(i.id),
+    ).length ?? 0;
+  const showReceived = filter !== "archived" && receivedCount > 0;
 
   const active = notifications.filter((n) => !n.archivedAt);
   const counts: Record<NotificationFilter, number> = {
@@ -138,16 +152,17 @@ export function NotificationPanel({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto border-t pb-4 [scrollbar-width:thin]">
+          {showReceived && <ReceivedInvitations exclude={notifiedInvitations} />}
           {groups.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                <HugeiconsIcon icon={Notification03Icon} className="size-5" />
-              </span>
-              <p className="text-sm font-medium">{EMPTY[filter].title}</p>
-              <p className="max-w-xs text-sm text-muted-foreground">
-                {EMPTY[filter].text}
-              </p>
-            </div>
+            showReceived ? null : (
+            <EmptyState
+              illustration="noNotifications"
+              size="sm"
+              className="py-12"
+              title={EMPTY[filter].title}
+              description={EMPTY[filter].text}
+            />
+            )
           ) : (
             groups.map((group) => (
               <section key={group.label} className="pt-3">
