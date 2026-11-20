@@ -1,6 +1,6 @@
 import { createMockEvents } from "@/features/calendar/mock";
-import { createMockChat } from "@/features/chat/mock";
 import { mockCategories } from "@/features/categories/mock";
+import { createMockChat } from "@/features/chat/mock";
 import { createMockTasks } from "@/features/tasks/mock";
 import { DEFAULT_TASK_COLUMNS } from "@/features/tasks/types";
 import { CURRENT_USER_ID, mockMembers } from "@/features/team/mock";
@@ -8,28 +8,9 @@ import { invitationExpiry } from "@/features/workspaces/lib/roles";
 import type {
   Invitation,
   Membership,
-  Workspace,
   WorkspaceData,
   WorkspaceRole,
 } from "@/features/workspaces/types";
-
-export const DEFAULT_WORKSPACE_ID = "ws-team";
-
-export const mockWorkspaces: Workspace[] = [
-  {
-    id: "ws-personal",
-    name: "Espace personnel",
-    color: "blue",
-    kind: "personal",
-  },
-  {
-    id: DEFAULT_WORKSPACE_ID,
-    name: "Équipe Avenoir",
-    color: "purple",
-    kind: "team",
-  },
-  { id: "ws-studio", name: "Studio Créatif", color: "pink", kind: "team" },
-];
 
 const daysAgo = (now: Date, days: number) =>
   new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
@@ -94,7 +75,7 @@ export function createMockWorkspaceData(
       [],
       now,
     ),
-    [DEFAULT_WORKSPACE_ID]: scopedTo(
+    "ws-team": scopedTo(
       "team",
       mockMembers.map((m, index) =>
         membership(
@@ -123,14 +104,14 @@ export function createMockWorkspaceData(
   };
 }
 
-export function createEmptyWorkspaceData(now = new Date()): WorkspaceData {
+export function createEmptyWorkspaceData(): WorkspaceData {
   return {
-    memberships: [membership(CURRENT_USER_ID, "owner", now)],
+    memberships: [],
     invitations: [],
     conversations: [],
     messages: [],
-    categories: mockCategories,
-    taskColumns: DEFAULT_TASK_COLUMNS,
+    categories: [],
+    taskColumns: [],
     tasks: [],
     events: [],
   };

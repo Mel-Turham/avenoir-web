@@ -19,89 +19,74 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import type { Workspace } from "@/features/workspaces/types";
+import { ApiError } from "@/core/api/api-error";
+import { useCreateWorkspace } from "@/features/workspaces/hooks/use-workspace-mutations";
+import {
+  isWorkspaceNameTaken,
+  WORKSPACE_NAME_MAX,
+} from "@/features/workspaces/lib/workspace-name";
 import type { ColorKey } from "@/lib/colors";
-import { newId, useAppStore } from "@/store/app-store";
-
-type WorkspaceDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  workspace?: Workspace;
-};
+import { useAppStore } from "@/store/app-store";
 
 export function WorkspaceDialog({
   open,
   onOpenChange,
-  workspace,
-}: WorkspaceDialogProps) {
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        {open && (
-          <WorkspaceForm
-            key={workspace?.id ?? "new"}
-            workspace={workspace}
-            onDone={() => onOpenChange(false)}
-          />
-        )}
+        {open && <CreateWorkspaceForm onDone={() => onOpenChange(false)} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function WorkspaceForm({
-  workspace,
-  onDone,
-}: {
-  workspace?: Workspace;
-  onDone: () => void;
-}) {
-  const { workspaces, saveWorkspace, deleteWorkspace } = useAppStore();
-  const [name, setName] = useState(workspace?.name ?? "");
-  const [color, setColor] = useState<ColorKey>(workspace?.color ?? "blue");
+function CreateWorkspaceForm({ onDone }: { onDone: () => void }) {
+  const workspaces = useAppStore((s) => s.workspaces);
+  const createWorkspace = useCreateWorkspace();
+  const [name, setName] = useState("");
+  const [color, setColor] = useState<ColorKey>("blue");
   const [error, setError] = useState<string | null>(null);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const cleanName = name.trim();
     if (!cleanName) return setError("Le nom est obligatoire.");
-    const duplicate = workspaces.some(
-      (w) =>
-        w.id !== workspace?.id &&
-        w.name.toLowerCase() === cleanName.toLowerCase(),
+    if (isWorkspaceNameTaken(workspaces, cleanName)) {
+      return setError("Un espace porte déjà ce nom.");
+    }
+    createWorkspace.mutate(
+      { name: cleanName, color },
+      {
+        onSuccess: (workspace) => {
+          sileo.success({ title: "Espace créé", description: workspace.name });
+          onDone();
+        },
+        onError: (failure) => {
+          const apiError = ApiError.from(failure);
+          if (apiError.status === 409 || apiError.status === 422) {
+            setError(apiError.errors[0]?.message ?? apiError.message);
+            return;
+          }
+          sileo.error({
+            title: "Création impossible",
+            description: apiError.message,
+          });
+        },
+      },
     );
-    if (duplicate) return setError("Un espace porte déjà ce nom.");
-
-    saveWorkspace({
-      id: workspace?.id ?? newId("ws"),
-      name: cleanName,
-      color,
-      kind: workspace?.kind ?? "team",
-    });
-    sileo.success({
-      title: workspace ? "Espace modifié" : "Espace créé",
-      description: cleanName,
-    });
-    onDone();
-  }
-
-  function handleDelete() {
-    if (!workspace) return;
-    if (!confirmingDelete) return setConfirmingDelete(true);
-    deleteWorkspace(workspace.id);
-    sileo.success({ title: "Espace supprimé", description: workspace.name });
-    onDone();
   }
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-5">
       <DialogHeader>
-        <DialogTitle>
-          {workspace ? "Paramètres de l’espace" : "Nouvel espace de travail"}
-        </DialogTitle>
+        <DialogTitle>Nouvel espace de travail</DialogTitle>
         <DialogDescription>
           Chaque espace a ses propres événements, tâches, catégories et membres.
+          Vous pourrez ajouter une image dans les paramètres de l’espace.
         </DialogDescription>
       </DialogHeader>
 
@@ -110,7 +95,7 @@ function WorkspaceForm({
           <FieldLabel htmlFor="workspace-name">Nom</FieldLabel>
           <Input
             id="workspace-name"
-            autoFocus
+            maxLength={WORKSPACE_NAME_MAX}
             placeholder="Ex. : Agence Nova"
             value={name}
             onChange={(e) => {
@@ -133,21 +118,15 @@ function WorkspaceForm({
       </FieldGroup>
 
       <DialogFooter>
-        {workspace?.kind === "team" && (
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={handleDelete}
-            className="basis-full sm:mr-auto sm:basis-auto"
-          >
-            {confirmingDelete ? "Confirmer la suppression" : "Supprimer"}
-          </Button>
-        )}
         <Button type="button" variant="outline" onClick={onDone}>
           Annuler
         </Button>
-        <Button type="submit">
-          {workspace ? "Enregistrer" : "Créer l’espace"}
+        <Button
+          type="submit"
+          loading={createWorkspace.isPending}
+          className="sm:min-w-32"
+        >
+          Créer l’espace
         </Button>
       </DialogFooter>
     </form>
