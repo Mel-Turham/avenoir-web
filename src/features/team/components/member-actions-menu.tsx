@@ -26,8 +26,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CURRENT_USER_ID } from "@/features/team/mock";
+import { useTeamActions } from "@/features/team/hooks/use-team-actions";
 import type { Member } from "@/features/team/types";
+import { useCurrentUserId } from "@/features/users/hooks/use-me";
 import {
   canManageMembers,
   INVITABLE_ROLES,
@@ -35,7 +36,7 @@ import {
 } from "@/features/workspaces/lib/roles";
 import type { WorkspaceRole } from "@/features/workspaces/types";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectActiveWorkspace, selectMyRole, useAppStore, useRoleOf } from "@/store/app-store";
 
 export function MemberActionsMenu({
   member,
@@ -44,13 +45,16 @@ export function MemberActionsMenu({
   member: Member;
   className?: string;
 }) {
-  const { activeWorkspace, myRole, roleOf, updateMemberRole, removeMember } =
-    useAppStore();
+  const { updateMemberRole, removeMember } = useTeamActions();
+  const meId = useCurrentUserId();
+  const activeWorkspace = useAppStore(selectActiveWorkspace);
+  const myRole = useAppStore(selectMyRole);
+  const roleOf = useRoleOf();
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const role = roleOf(member.id);
   const manageable =
     canManageMembers(myRole) &&
-    member.id !== CURRENT_USER_ID &&
+    member.id !== meId &&
     role !== null &&
     role !== "owner";
 

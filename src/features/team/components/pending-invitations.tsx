@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Copy01Icon,
   Delete02Icon,
   Mail01Icon,
   MoreHorizontalIcon,
@@ -19,14 +18,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useNow } from "@/hooks/use-now";
+import { ApiError } from "@/core/api/api-error";
+import { useTeamActions } from "@/features/team/hooks/use-team-actions";
 import { ROLE_LABELS, ROLE_PILL } from "@/features/workspaces/lib/roles";
 import type { Invitation } from "@/features/workspaces/types";
+import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { selectInvitations, useAppStore, useGetMember } from "@/store/app-store";
 
 export function PendingInvitations({ canManage }: { canManage: boolean }) {
-  const { invitations, getMember } = useAppStore();
+  const invitations = useAppStore(selectInvitations);
+  const getMember = useGetMember();
   const now = useNow();
 
   if (invitations.length === 0) return null;
@@ -48,7 +50,9 @@ export function PendingInvitations({ canManage }: { canManage: boolean }) {
         <ul className="divide-y">
           {invitations.map((invitation) => {
             const expired = new Date(invitation.expiresAt) <= now;
-            const inviter = getMember(invitation.invitedById);
+            const inviter = invitation.invitedById
+              ? getMember(invitation.invitedById)
+              : undefined;
             return (
               <li
                 key={invitation.id}
@@ -89,19 +93,31 @@ export function PendingInvitations({ canManage }: { canManage: boolean }) {
 }
 
 function InvitationActions({ invitation }: { invitation: Invitation }) {
-  const { resendInvitation, revokeInvitation } = useAppStore();
+  const { resendInvitation, revokeInvitation } = useTeamActions();
 
-  async function copyLink() {
-    const link = `${window.location.origin}/invite/${invitation.id}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      sileo.success({ title: "Lien copié", description: invitation.email });
-    } catch {
-      sileo.error({
-        title: "Impossible de copier le lien",
-        description: "Autorisez l'accès au presse-papiers puis réessayez.",
-      });
-    }
+  const fail = (title: string) => (error: unknown) =>
+    sileo.error({ title, description: ApiError.from(error).message });
+
+  function resend() {
+    resendInvitation(invitation.id)
+      .then(() =>
+        sileo.success({
+          title: "Invitation renvoyée",
+          description: invitation.email,
+        }),
+      )
+      .catch(fail("Invitation non renvoyée"));
+  }
+
+  function revoke() {
+    revokeInvitation(invitation.id)
+      .then(() =>
+        sileo.success({
+          title: "Invitation annulée",
+          description: invitation.email,
+        }),
+      )
+      .catch(fail("Invitation non annulée"));
   }
 
   return (
@@ -119,32 +135,14 @@ function InvitationActions({ invitation }: { invitation: Invitation }) {
         <HugeiconsIcon icon={MoreHorizontalIcon} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuItem
-          onClick={() => {
-            resendInvitation(invitation.id);
-            sileo.success({
-              title: "Invitation renvoyée",
-              description: invitation.email,
-            });
-          }}
-        >
+        <DropdownMenuItem onClick={resend}>
           <HugeiconsIcon icon={RefreshIcon} />
           Renvoyer
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={copyLink}>
-          <HugeiconsIcon icon={Copy01Icon} />
-          Copier le lien
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          onClick={() => {
-            revokeInvitation(invitation.id);
-            sileo.success({
-              title: "Invitation annulée",
-              description: invitation.email,
-            });
-          }}
+          onClick={revoke}
         >
           <HugeiconsIcon icon={Delete02Icon} />
           Annuler l’invitation

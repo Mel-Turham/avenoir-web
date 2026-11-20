@@ -2,7 +2,7 @@
 
 import { ROLE_LABELS, ROLE_PILL } from "@/features/workspaces/lib/roles";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useRoleOf } from "@/store/app-store";
 
 export function RoleBadge({
   memberId,
@@ -11,7 +11,7 @@ export function RoleBadge({
   memberId: string;
   className?: string;
 }) {
-  const { roleOf } = useAppStore();
+  const roleOf = useRoleOf();
   const role = roleOf(memberId);
   if (!role || role === "member") return null;
   return (
