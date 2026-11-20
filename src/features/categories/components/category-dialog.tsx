@@ -20,9 +20,18 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/core/api/api-error";
+import {
+  useCreateCategory,
+  useUpdateCategory,
+} from "@/features/categories/hooks/use-category-mutations";
+import {
+  CATEGORY_DESCRIPTION_MAX,
+  CATEGORY_NAME_MAX,
+} from "@/features/categories/lib/category-limits";
 import type { Category } from "@/features/categories/types";
 import type { ColorKey } from "@/lib/colors";
-import { newId, useAppStore } from "@/store/app-store";
+import { selectCategories, useAppStore } from "@/store/app-store";
 
 type CategoryDialogProps = {
   open: boolean;
@@ -57,7 +66,10 @@ function CategoryForm({
   category?: Category;
   onDone: () => void;
 }) {
-  const { categories, saveCategory } = useAppStore();
+  const categories = useAppStore(selectCategories);
+  const createCategory = useCreateCategory();
+  const updateCategory = useUpdateCategory();
+  const saving = createCategory.isPending || updateCategory.isPending;
   const [name, setName] = useState(category?.name ?? "");
   const [description, setDescription] = useState(category?.description ?? "");
   const [color, setColor] = useState<ColorKey>(category?.color ?? "blue");
@@ -74,17 +86,45 @@ function CategoryForm({
     );
     if (duplicate) return setError("Une catégorie porte déjà ce nom.");
 
-    saveCategory({
-      id: category?.id ?? newId("cat"),
-      name: cleanName,
-      description: description.trim() || undefined,
-      color,
-    });
-    sileo.success({
-      title: category ? "Catégorie modifiée" : "Catégorie créée",
-      description: cleanName,
-    });
-    onDone();
+    const cleanDescription = description.trim() || null;
+    const callbacks = {
+      onSuccess: (saved: Category) => {
+        sileo.success({
+          title: category ? "Catégorie modifiée" : "Catégorie créée",
+          description: saved.name,
+        });
+        onDone();
+      },
+      onError: (failure: unknown) => {
+        const apiError = ApiError.from(failure);
+        if (apiError.status === 409 || apiError.status === 422) {
+          setError(apiError.errors[0]?.message ?? apiError.message);
+          return;
+        }
+        sileo.error({
+          title: category ? "Modification impossible" : "Création impossible",
+          description: apiError.message,
+        });
+      },
+    };
+
+    if (!category) {
+      createCategory.mutate(
+        { name: cleanName, color, description: cleanDescription },
+        callbacks,
+      );
+      return;
+    }
+
+    const patch = {
+      ...(cleanName !== category.name ? { name: cleanName } : {}),
+      ...(color !== category.color ? { color } : {}),
+      ...(cleanDescription !== (category.description ?? null)
+        ? { description: cleanDescription }
+        : {}),
+    };
+    if (!Object.keys(patch).length) return onDone();
+    updateCategory.mutate({ categoryId: category.id, ...patch }, callbacks);
   }
 
   return (
@@ -104,6 +144,7 @@ function CategoryForm({
           <Input
             id="category-name"
             autoFocus
+            maxLength={CATEGORY_NAME_MAX}
             placeholder="Ex. : Formation"
             value={name}
             onChange={(e) => {
@@ -129,6 +170,7 @@ function CategoryForm({
           <Textarea
             id="category-description"
             rows={2}
+            maxLength={CATEGORY_DESCRIPTION_MAX}
             placeholder="À quoi sert cette catégorie ?"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -140,7 +182,7 @@ function CategoryForm({
         <Button type="button" variant="outline" onClick={onDone}>
           Annuler
         </Button>
-        <Button type="submit">
+        <Button type="submit" loading={saving} className="sm:min-w-36">
           {category ? "Enregistrer" : "Créer la catégorie"}
         </Button>
       </DialogFooter>

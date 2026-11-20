@@ -5,7 +5,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { isSameDay } from "date-fns";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { UserAvatarStack } from "@/components/user-avatar";
 import { CategoryActionsMenu } from "@/features/categories/components/category-actions-menu";
 import {
   CategoryTile,
@@ -13,9 +12,11 @@ import {
 } from "@/features/categories/components/category-tile";
 import type { CategoryStats } from "@/features/categories/lib/category-stats";
 import type { Category } from "@/features/categories/types";
+import { useSettings } from "@/features/settings/hooks/use-settings";
+import { MiniAvatarStack } from "@/features/team/components/member-avatar";
 import { capitalize, fmt, formatDuration, formatTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/store/app-store";
+import { useMembers } from "@/store/app-store";
 
 export function CategoryCard({
   category,
@@ -30,7 +31,8 @@ export function CategoryCard({
   now: Date;
   onEdit: (category: Category) => void;
 }) {
-  const { members, settings } = useAppStore();
+  const members = useMembers();
+  const settings = useSettings();
   const color = categoryColorVar(category);
   const people = members.filter((m) => stats.peopleIds.includes(m.id));
   const peak = Math.max(...stats.dailyMinutes, 1);
@@ -141,8 +143,8 @@ export function CategoryCard({
 
       <footer className="flex items-center gap-3 px-2.5 pt-2.5 pb-1.5">
         {people.length > 0 ? (
-          <UserAvatarStack
-            people={people}
+          <MiniAvatarStack
+            members={people}
             max={4}
             size="sm"
             ringClassName="ring-muted"
