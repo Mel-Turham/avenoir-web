@@ -21,7 +21,7 @@ export function AuthSimpleScreen({
           aria-label="Avenoir, accueil"
           className="mb-5 flex w-fit rounded-xl"
         >
-          <Logo size={44} priority />
+          <Logo size={40} />
         </Link>
         <div className="mb-6">
           <h1 className="text-2xl font-semibold">{title}</h1>

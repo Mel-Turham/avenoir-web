@@ -44,7 +44,7 @@ export function SiteFooter() {
               aria-label="Avenoir, accueil"
               className="inline-flex rounded-xl"
             >
-              <Brand size={52} nameClassName="text-3xl" />
+              <Brand size={36} nameClassName="text-2xl" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">
               Moins de bruit. Plus d’avance.

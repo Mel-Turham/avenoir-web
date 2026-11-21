@@ -50,8 +50,7 @@ export function WorkspaceSwitcher() {
           }
         >
           <Logo
-            size={38}
-            priority
+            size={32}
             className="group-data-[collapsible=icon]:size-8!"
           />
           <span className="grid min-w-0 flex-1 text-left leading-tight">

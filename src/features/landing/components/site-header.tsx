@@ -16,7 +16,7 @@ export function SiteHeader() {
     <header className="bg-background sticky top-0 z-40 border-b">
       <div className="mx-auto flex h-16 w-full max-w-344 items-center gap-3 px-4 sm:gap-8 sm:px-6">
         <Link href="/" aria-label="Avenoir, accueil" className="rounded-lg">
-          <Brand size={58} nameClassName="text-xl" priority />
+          <Brand size={30} nameClassName="text-xl" />
         </Link>
         <nav
           aria-label="Navigation principale"

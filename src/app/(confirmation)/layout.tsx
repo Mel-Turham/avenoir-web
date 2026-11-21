@@ -8,7 +8,7 @@ export default function ConfirmationLayout({ children }: LayoutProps<"/">) {
       <div className="flex min-h-svh flex-col bg-background">
         <header className="flex justify-center px-4 pt-8">
           <Link href="/" aria-label="Avenoir, accueil" className="rounded-xl">
-            <Brand size={32} nameClassName="text-lg" priority />
+            <Brand size={28} nameClassName="text-lg" />
           </Link>
         </header>
         <main className="flex flex-1 items-center justify-center px-4 pt-8 pb-24">

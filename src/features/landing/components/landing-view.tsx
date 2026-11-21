@@ -294,7 +294,8 @@ export function LandingView() {
                 <div className="surface-card relative flex min-h-80 w-full flex-col justify-between overflow-hidden p-6 sm:min-h-[26rem] sm:p-8">
                   <Logo
                     size={420}
-                    className="pointer-events-none absolute -right-16 -bottom-24 opacity-[0.06] grayscale"
+                    variant="mark"
+                    className="pointer-events-none absolute -right-16 -bottom-24 text-foreground opacity-[0.06]"
                   />
                   <p className="relative max-w-2xl text-3xl leading-[1.15] font-semibold tracking-[-0.025em] sm:text-4xl">
                     Une bonne journée commence quand on sait quoi faire ensuite.
@@ -339,7 +340,7 @@ export function LandingView() {
                 />
                 <div className="relative grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                   <div className="p-8 sm:p-12 lg:py-20 lg:pr-0">
-                    <Logo size={52} />
+                    <Logo size={48} />
                     <h2 className="mt-8 text-4xl leading-[1.05] font-semibold tracking-[-0.04em] sm:text-5xl xl:text-6xl">
                       Votre semaine.
                       <span className="block text-muted-foreground">
