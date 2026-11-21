@@ -8,6 +8,8 @@ export const APP_ROUTES = {
   team: "/team",
   settings: "/settings",
   invitationAccept: "/invitations/accept",
+  privacy: "/privacy",
+  terms: "/terms",
   auth: {
     login: "/login",
     signup: "/signup",

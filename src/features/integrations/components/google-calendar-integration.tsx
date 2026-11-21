@@ -2,6 +2,7 @@
 
 import { formatDistanceToNowStrict } from "date-fns";
 import { fr } from "date-fns/locale";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sileo } from "sileo";
@@ -20,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { GoogleCalendar } from "@/components/ui/svgs/googleCalendar";
 import { Switch } from "@/components/ui/switch";
 import { ApiError } from "@/core/api/api-error";
-import { settingsRoute } from "@/core/config/app-routes";
+import { APP_ROUTES, settingsRoute } from "@/core/config/app-routes";
 import {
   useConnectGoogle,
   useDisconnectGoogle,
@@ -162,6 +163,19 @@ export function GoogleCalendarIntegration() {
           )}
         </div>
       </div>
+
+      {google?.available && !google.connected && (
+        <p className="border-t px-4 py-3 text-xs leading-5 text-muted-foreground sm:px-5">
+          Avenoir lit les agendas que vous choisissez et écrit uniquement dans
+          un agenda « Avenoir » qu’il crée.{" "}
+          <Link
+            href={`${APP_ROUTES.privacy}#donnees-google`}
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            Comment nous utilisons vos données Google
+          </Link>
+        </p>
+      )}
 
       {google?.connected && (
         <ConnectedDetails

@@ -1,7 +1,7 @@
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { Brand, Logo } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { ThemedImage } from "@/components/themed-image";
 import { Button } from "@/components/ui/button";
 import { ChangelogTimeline } from "@/features/landing/components/changelog-timeline";
@@ -17,10 +17,8 @@ import {
 import { HeroSection } from "@/features/landing/components/hero-section";
 import { IntegrationsSection } from "@/features/landing/components/integrations-section";
 import { Reveal } from "@/features/landing/components/reveal";
-import {
-  SITE_NAV,
-  SiteHeader,
-} from "@/features/landing/components/site-header";
+import { SiteFooter } from "@/features/landing/components/site-footer";
+import { SiteHeader } from "@/features/landing/components/site-header";
 
 const FIGURES = [
   {
@@ -228,31 +226,6 @@ const SECTIONS: FeatureSectionProps[] = [
   },
 ];
 
-const FOOTER = [
-  {
-    title: "Produit",
-    links: SITE_NAV,
-  },
-  {
-    title: "Application",
-    links: [
-      { href: "/dashboard", label: "Tableau de bord" },
-      { href: "/calendar", label: "Calendrier" },
-      { href: "/tasks", label: "Tâches" },
-      { href: "/team", label: "Équipe" },
-      { href: "/settings", label: "Paramètres" },
-    ],
-  },
-  {
-    title: "Compte",
-    links: [
-      { href: "/login", label: "Se connecter" },
-      { href: "/signup", label: "Créer un compte" },
-      { href: "/forgot-password", label: "Mot de passe oublié" },
-    ],
-  },
-];
-
 export function LandingView() {
   return (
     <>
@@ -419,60 +392,7 @@ export function LandingView() {
         </section>
       </main>
 
-      <footer className="border-t bg-sidebar">
-        <div className="mx-auto max-w-[86rem] px-4 sm:px-6">
-          <div className="grid gap-10 py-10 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
-            <div>
-              <Link
-                href="/"
-                aria-label="Avenoir, accueil"
-                className="inline-flex rounded-xl"
-              >
-                <Brand size={52} nameClassName="text-3xl" />
-              </Link>
-              <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">
-                Moins de bruit. Plus d’avance.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-3">
-              {FOOTER.map((column) => (
-                <div key={column.title}>
-                  <p className="text-sm font-semibold">{column.title}</p>
-                  <ul className="mt-3 grid gap-2 text-sm text-muted-foreground">
-                    {column.links.map((link) => (
-                      <li key={link.href}>
-                        <Link
-                          href={link.href}
-                          className="transition-colors hover:text-foreground"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t py-5 text-sm text-muted-foreground">
-            <p>© 2026 Avenoir</p>
-            <div className="flex gap-5">
-              <Link
-                href="/privacy"
-                className="transition-colors hover:text-foreground"
-              >
-                Confidentialité
-              </Link>
-              <Link
-                href="/terms"
-                className="transition-colors hover:text-foreground"
-              >
-                Conditions
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
