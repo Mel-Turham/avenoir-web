@@ -135,7 +135,7 @@ function Stage() {
       </svg>
 
       <div className="hidden size-24 shrink-0 items-center justify-center rounded-3xl border bg-background shadow-float lg:flex">
-        <Logo size={56} />
+        <Logo size={52} variant="mark" />
       </div>
 
       <svg
