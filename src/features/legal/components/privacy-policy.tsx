@@ -72,7 +72,7 @@ const SECTIONS: LegalSection[] = [
             ],
             [
               "Données techniques",
-              "Pour chaque session : adresse IP, navigateur (user agent) et dates de connexion. Si vous activez les notifications navigateur : l’adresse d’abonnement fournie par votre navigateur. Journaux serveur des requêtes, dont sont retirés mots de passe, jetons et codes.",
+              "Pour chaque session : adresse IP, emplacement approximatif déduit de cette adresse (ville, région, pays), navigateur (user agent) et dates de connexion. L’emplacement est calculé sur nos serveurs avec la base DB-IP Lite : votre adresse IP n’est transmise à aucun service tiers pour cela. Si vous activez les notifications navigateur : l’adresse d’abonnement fournie par votre navigateur. Journaux serveur des requêtes, dont sont retirés mots de passe, jetons et codes.",
             ],
           ]}
         />
@@ -227,8 +227,10 @@ const SECTIONS: LegalSection[] = [
             établir un profil, ni pour évaluer une solvabilité ;
           </li>
           <li>
-            elles ne servent pas à entraîner des modèles d’intelligence
-            artificielle, qu’ils soient généralistes ou non ;
+            elles ne servent pas à développer, améliorer ou entraîner des
+            modèles d’intelligence artificielle ou d’apprentissage automatique,
+            qu’ils soient généralistes ou non, et Avenoir ne génère aucune
+            image ni aucun autre contenu par intelligence artificielle ;
           </li>
           <li>
             elles ne sont transmises à aucun tiers, en dehors des hébergeurs
@@ -551,12 +553,21 @@ export function PrivacyPolicy() {
       current={APP_ROUTES.privacy}
       title="Politique de confidentialité"
       intro={
-        <p>
-          Cette politique explique quelles données Avenoir collecte, pourquoi,
-          avec qui elles sont partagées et comment vous gardez la main dessus.
-          Elle décrit le fonctionnement réel de l’application, sans formule
-          générique.
-        </p>
+        <>
+          <p>
+            Cette politique explique quelles données Avenoir collecte,
+            pourquoi, avec qui elles sont partagées et comment vous gardez la
+            main dessus. Elle décrit le fonctionnement réel de l’application,
+            sans formule générique.
+          </p>
+          <p lang="en">
+            An English version of this policy is available:{" "}
+            <LegalLink href={APP_ROUTES.privacyEn}>
+              Privacy Policy (English)
+            </LegalLink>
+            .
+          </p>
+        </>
       }
       summary={
         <LegalList>
@@ -565,6 +576,10 @@ export function PrivacyPolicy() {
           <li>
             L’accès à Google Calendar est facultatif, limité au strict
             nécessaire et révocable en un clic.
+          </li>
+          <li>
+            Les données Google ne servent jamais à l’IA ni à générer des images
+            ou d’autres contenus.
           </li>
           <li>Vous pouvez supprimer votre compte vous-même, à tout moment.</li>
         </LegalList>

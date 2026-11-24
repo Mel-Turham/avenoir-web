@@ -13,9 +13,14 @@ export function useTypingSignal(
   const lastInput = useRef(0);
   const active = useRef<string | null>(null);
 
-  const emit = useEffectEvent((id: string, typing: boolean) =>
-    setTyping(id, typing),
-  );
+  const latestSetTyping = useRef(setTyping);
+
+  useEffect(() => {
+    latestSetTyping.current = setTyping;
+  });
+
+  const emit = (id: string, typing: boolean) =>
+    latestSetTyping.current(id, typing);
 
   const stop = () => {
     if (timer.current) clearInterval(timer.current);

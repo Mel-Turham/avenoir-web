@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
+import { HeaderAuthActions } from "@/features/landing/components/landing-auth-actions";
 
 export const SITE_NAV = [
   { href: "/#calendrier", label: "Calendrier" },
@@ -8,6 +8,7 @@ export const SITE_NAV = [
   { href: "/#equipe", label: "Équipe" },
   { href: "/#espaces", label: "Espaces" },
   { href: "/#integrations", label: "Intégrations" },
+  { href: "/#a-propos", label: "À propos" },
   { href: "/#nouveautes", label: "Nouveautés" },
 ];
 
@@ -36,20 +37,7 @@ export function SiteHeader() {
           aria-hidden="true"
           className="hidden h-5 w-px bg-border lg:block"
         />
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
-          <Button
-            variant="ghost"
-            render={<Link href="/login" />}
-            nativeButton={false}
-            className="px-2 sm:px-3.5"
-          >
-            Se connecter
-          </Button>
-          <Button render={<Link href="/signup" />} nativeButton={false}>
-            <span className="sm:hidden">S’inscrire</span>
-            <span className="hidden sm:inline">Créer un compte</span>
-          </Button>
-        </div>
+        <HeaderAuthActions />
       </div>
     </header>
   );

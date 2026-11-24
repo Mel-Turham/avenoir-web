@@ -7,6 +7,7 @@ import {
   Row,
   SettingsCard,
 } from "@/features/settings/components/settings-parts";
+import { ActiveSessions } from "@/features/users/components/active-sessions";
 import { ChangePasswordDialog } from "@/features/users/components/change-password-dialog";
 import { DeleteAccountDialog } from "@/features/users/components/delete-account-dialog";
 import { useCurrentUser } from "@/features/users/hooks/use-me";
@@ -43,6 +44,8 @@ export function SecuritySettings() {
           </Badge>
         </Row>
       </SettingsCard>
+
+      <ActiveSessions />
 
       <SettingsCard
         title="Zone de danger"

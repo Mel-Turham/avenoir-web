@@ -6,26 +6,23 @@ type LogoProps = {
   className?: string;
 };
 
-function Sunrise({ className }: { className: string }) {
+function Monogram() {
   return (
     <>
-      <path d="M40 63a20 20 0 0 1 40 0z" className={className} />
-      <path
-        d="M60 36v-9M79.1 43.9l6.4-6.4M40.9 43.9l-6.4-6.4"
+      <circle
+        cx="52"
+        cy="66"
+        r="21"
         className="fill-none stroke-current"
-        strokeWidth="7"
+        strokeWidth="12"
+      />
+      <path
+        d="M73 45v42"
+        className="stroke-current"
+        strokeWidth="12"
         strokeLinecap="round"
       />
-      <rect x="20" y="70" width="80" height="9" rx="4.5" className={className} />
-      <rect
-        x="40"
-        y="85"
-        width="40"
-        height="7"
-        rx="3.5"
-        className={className}
-        fillOpacity="0.45"
-      />
+      <circle cx="90" cy="34" r="7.5" className="fill-current" />
     </>
   );
 }
@@ -34,14 +31,14 @@ export function Logo({ size = 32, variant = "tile", className }: LogoProps) {
   if (variant === "mark") {
     return (
       <svg
-        viewBox="16 15.5 88 88"
+        viewBox="23 24 77 71"
         width={size}
         height={size}
         role="img"
         aria-label="Avenoir"
         className={cn("shrink-0 select-none text-primary", className)}
       >
-        <Sunrise className="fill-current" />
+        <Monogram />
       </svg>
     );
   }
@@ -55,8 +52,8 @@ export function Logo({ size = 32, variant = "tile", className }: LogoProps) {
       aria-label="Avenoir"
       className={cn("shrink-0 select-none text-primary-foreground", className)}
     >
-      <rect width="120" height="120" rx="27" className="fill-primary" />
-      <Sunrise className="fill-current" />
+      <rect width="120" height="120" rx="28" className="fill-primary" />
+      <Monogram />
     </svg>
   );
 }

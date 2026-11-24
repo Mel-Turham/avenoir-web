@@ -30,6 +30,7 @@ const FOOTER = [
 
 const LEGAL_LINKS = [
   { href: APP_ROUTES.privacy, label: "Confidentialité" },
+  { href: APP_ROUTES.privacyEn, label: "Privacy Policy" },
   { href: APP_ROUTES.terms, label: "Conditions" },
 ];
 

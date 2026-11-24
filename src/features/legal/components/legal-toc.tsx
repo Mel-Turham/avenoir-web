@@ -8,8 +8,10 @@ const ACTIVATION_OFFSET = 140;
 
 export function LegalToc({
   sections,
+  label = "Sommaire",
 }: {
   sections: { id: string; title: string }[];
+  label?: string;
 }) {
   const [activeId, setActiveId] = useState(sections[0]?.id ?? "");
 
@@ -55,11 +57,11 @@ export function LegalToc({
   const activeIndex = sections.findIndex((s) => s.id === activeId);
 
   return (
-    <nav aria-label="Sommaire" className="hidden lg:block">
+    <nav aria-label={label} className="hidden lg:block">
       <div className="sticky top-24">
         <div className="flex items-baseline justify-between gap-4">
           <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            Sommaire
+            {label}
           </p>
           <p className="font-mono text-xs text-muted-foreground tabular-nums">
             {String(Math.max(activeIndex, 0) + 1).padStart(2, "0")} /{" "}

@@ -55,12 +55,14 @@ export function RealtimeProvider({
     socket.on("connect", onConnect);
     socket.on("connect_error", onConnectError);
     socket.on("session:expired", recover);
+    socket.on("session:revoked", recover);
     socket.connect();
 
     return () => {
       socket.off("connect", onConnect);
       socket.off("connect_error", onConnectError);
       socket.off("session:expired", recover);
+      socket.off("session:revoked", recover);
       socket.disconnect();
     };
   }, [socket]);

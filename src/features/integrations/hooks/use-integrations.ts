@@ -74,10 +74,18 @@ export function useUpdateCalendars() {
 }
 
 export function useSyncGoogle() {
-  const invalidate = useInvalidateStatus();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: integrationsApi.syncGoogle,
-    onSuccess: invalidate,
+    onSuccess: () =>
+      queryClient.setQueryData<IntegrationsStatus>(
+        queryKeys.integrations.status(),
+        (status) =>
+          status && {
+            ...status,
+            google: { ...status.google, syncing: true, lastError: null },
+          },
+      ),
   });
 }
 

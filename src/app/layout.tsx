@@ -22,6 +22,9 @@ export const metadata: Metadata = {
     template: "%s · Avenoir",
   },
   description: "Planifiez votre semaine et celle de votre équipe.",
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

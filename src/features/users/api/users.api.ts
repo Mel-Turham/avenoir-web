@@ -8,6 +8,7 @@ import type {
 } from "@/core/api/endpoints/users.endpoints";
 
 const AVATAR_FIELD = "avatar";
+const SESSIONS_LIMIT = 100;
 
 export const usersApi = {
   getMe: async (signal?: AbortSignal) => {
@@ -31,4 +32,15 @@ export const usersApi = {
     (await apiRequest(endpoints.users.changePassword, { body })).accessToken,
   deleteAccount: (body: DeleteAccountInput) =>
     apiRequest(endpoints.users.deleteMe, { body }),
+  listSessions: async (signal?: AbortSignal) =>
+    (
+      await apiRequest(endpoints.users.listSessions, {
+        query: { limit: SESSIONS_LIMIT },
+        signal,
+      })
+    ).sessions,
+  revokeSession: (sessionId: string) =>
+    apiRequest(endpoints.users.revokeSession, { params: { sessionId } }),
+  revokeOtherSessions: async () =>
+    (await apiRequest(endpoints.users.revokeOtherSessions)).revoked,
 };
