@@ -16,6 +16,8 @@ export const API_ROUTES = {
     avatar: "/users/me/avatar",
     settings: "/users/me/settings",
     password: "/users/me/password",
+    sessions: "/users/me/sessions",
+    session: "/users/me/sessions/:sessionId",
   },
   timezones: {
     list: "/timezones",

@@ -29,6 +29,8 @@ export type ApiPresence = {
 
 export type ServerToClientEvents = {
   "session:expired": () => void;
+  "session:revoked": () => void;
+  "calendar:synced": (payload: { workspaceId: string; syncedAt: string }) => void;
   "chat:ready": (payload: { conversationIds: string[] }) => void;
   "conversation:new": (payload: ApiConversation) => void;
   "conversation:updated": (

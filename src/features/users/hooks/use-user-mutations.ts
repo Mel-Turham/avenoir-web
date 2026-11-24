@@ -71,6 +71,7 @@ export function useRemoveAvatar() {
 
 export function useChangePassword() {
   const syncUser = useSyncUser();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: usersApi.changePassword,
     onSuccess: async (accessToken) => {
@@ -78,6 +79,7 @@ export function useChangePassword() {
       if (!user) return;
       await setSession({ user: { ...user, hasPassword: true }, accessToken });
       syncUser({ ...user, hasPassword: true });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.sessions() });
     },
   });
 }

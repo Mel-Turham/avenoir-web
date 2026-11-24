@@ -13,10 +13,30 @@ export type LegalSection = {
   body: ReactNode;
 };
 
+export type LegalLang = "fr" | "en";
+
 const DOCUMENTS = [
   { href: APP_ROUTES.privacy, label: "Politique de confidentialité" },
+  { href: APP_ROUTES.privacyEn, label: "Privacy Policy (English)" },
   { href: APP_ROUTES.terms, label: "Conditions d’utilisation" },
 ];
+
+const LABELS = {
+  fr: {
+    documents: "Documents légaux",
+    updated: "Dernière mise à jour :",
+    summary: "En bref",
+    toc: "Sommaire",
+    section: "Section",
+  },
+  en: {
+    documents: "Legal documents",
+    updated: "Last updated:",
+    summary: "At a glance",
+    toc: "Contents",
+    section: "Section",
+  },
+} as const;
 
 export function LegalDocument({
   current,
@@ -24,20 +44,28 @@ export function LegalDocument({
   intro,
   summary,
   sections,
+  lang = "fr",
+  updatedAt = LEGAL.updatedAt,
 }: {
+  lang?: LegalLang;
+  updatedAt?: string;
   current: string;
   title: string;
   intro: ReactNode;
   summary?: ReactNode;
   sections: LegalSection[];
 }) {
+  const t = LABELS[lang];
   return (
     <>
       <SiteHeader />
       <main className="flex-1">
-        <div className="mx-auto max-w-[86rem] px-4 py-14 sm:px-6 lg:py-20">
+        <div
+          lang={lang}
+          className="mx-auto max-w-[86rem] px-4 py-14 sm:px-6 lg:py-20"
+        >
           <nav
-            aria-label="Documents légaux"
+            aria-label={t.documents}
             className="flex flex-wrap gap-2 text-sm"
           >
             {DOCUMENTS.map((doc) => (
@@ -62,8 +90,8 @@ export function LegalDocument({
               {title}
             </h1>
             <p className="mt-4 font-mono text-xs text-muted-foreground">
-              Dernière mise à jour :{" "}
-              <time dateTime={LEGAL.updatedAtIso}>{LEGAL.updatedAt}</time>
+              {t.updated}{" "}
+              <time dateTime={LEGAL.updatedAtIso}>{updatedAt}</time>
             </p>
             <div className="mt-6 grid gap-4 text-base leading-7 text-muted-foreground">
               {intro}
@@ -73,7 +101,7 @@ export function LegalDocument({
           {summary && (
             <aside className="surface-shell mt-10 max-w-3xl">
               <div className="surface-card p-6 sm:p-8">
-                <p className="text-sm font-semibold">En bref</p>
+                <p className="text-sm font-semibold">{t.summary}</p>
                 <div className="mt-3 text-sm leading-6 text-muted-foreground">
                   {summary}
                 </div>
@@ -83,6 +111,7 @@ export function LegalDocument({
 
           <div className="mt-14 grid gap-12 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-20">
             <LegalToc
+              label={t.toc}
               sections={sections.map(({ id, title }) => ({ id, title }))}
             />
 
@@ -95,7 +124,7 @@ export function LegalDocument({
                   className="scroll-mt-24 border-t py-12 first:border-t-0 first:pt-0 lg:py-14"
                 >
                   <p className="font-mono text-xs tracking-[0.12em] text-primary uppercase tabular-nums">
-                    Section {String(index + 1).padStart(2, "0")}
+                    {t.section} {String(index + 1).padStart(2, "0")}
                   </p>
                   <h2
                     id={`${section.id}-title`}

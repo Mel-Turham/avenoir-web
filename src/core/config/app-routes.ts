@@ -9,6 +9,7 @@ export const APP_ROUTES = {
   settings: "/settings",
   invitationAccept: "/invitations/accept",
   privacy: "/privacy",
+  privacyEn: "/privacy/en",
   terms: "/terms",
   auth: {
     login: "/login",

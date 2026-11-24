@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ThemedImage } from "@/components/themed-image";
 import { Button } from "@/components/ui/button";
+import { AboutSection } from "@/features/landing/components/about-section";
 import { ChangelogTimeline } from "@/features/landing/components/changelog-timeline";
 import {
   FeatureSection,
@@ -16,6 +17,7 @@ import {
 } from "@/features/landing/components/fig-illustrations";
 import { HeroSection } from "@/features/landing/components/hero-section";
 import { IntegrationsSection } from "@/features/landing/components/integrations-section";
+import { CtaAuthActions } from "@/features/landing/components/landing-auth-actions";
 import { Reveal } from "@/features/landing/components/reveal";
 import { SiteFooter } from "@/features/landing/components/site-footer";
 import { SiteHeader } from "@/features/landing/components/site-header";
@@ -273,6 +275,8 @@ export function LandingView() {
 
         <IntegrationsSection />
 
+        <AboutSection />
+
         <section
           id="nouveautes"
           className="scroll-mt-16 border-t py-20 lg:py-28"
@@ -351,26 +355,7 @@ export function LandingView() {
                       Créez votre compte et retrouvez vos événements, vos tâches
                       et votre équipe au même endroit.
                     </p>
-                    <div className="mt-8 flex flex-wrap gap-3">
-                      <Button
-                        render={<Link href="/signup" />}
-                        nativeButton={false}
-                        className="group"
-                      >
-                        Créer un compte
-                        <HugeiconsIcon
-                          icon={ArrowRight02Icon}
-                          className="transition-transform duration-200 ease-apple group-hover:translate-x-0.5"
-                        />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        render={<Link href="/login" />}
-                        nativeButton={false}
-                      >
-                        Se connecter
-                      </Button>
-                    </div>
+                    <CtaAuthActions />
                   </div>
                   <div
                     aria-hidden="true"

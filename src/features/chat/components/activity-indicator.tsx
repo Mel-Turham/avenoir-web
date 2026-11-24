@@ -38,45 +38,47 @@ function activityLabel(activity: Activity, members: Member[]) {
 function useLingering(members: Member[], lastMessageKey: string) {
   const [shown, setShown] = useState<Member[]>(members);
   const [instantExit, setInstantExit] = useState(false);
+  const shownRef = useRef(members);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const key = members.map((m) => m.id).join(",");
   const latest = useEffectEvent(() => members);
 
+  const commit = useEffectEvent((next: Member[]) => {
+    shownRef.current = next;
+    setShown(next);
+  });
+
+  const forget = (id: string) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+  };
+
   useEffect(() => {
     const live = new Set(key ? key.split(",") : []);
-    const current = latest();
-    for (const id of live) {
-      clearTimeout(timers.current.get(id));
-      timers.current.delete(id);
-    }
+    for (const id of live) forget(id);
     if (live.size > 0) setInstantExit(false);
-    setShown((previous) => {
-      const lingering = previous.filter((m) => !live.has(m.id));
-      for (const member of lingering) {
-        if (timers.current.has(member.id)) continue;
-        timers.current.set(
-          member.id,
-          setTimeout(() => {
-            timers.current.delete(member.id);
-            setShown((list) => list.filter((m) => m.id !== member.id));
-          }, LINGER_MS),
-        );
-      }
-      return [...current, ...lingering];
-    });
+    const lingering = shownRef.current.filter((m) => !live.has(m.id));
+    for (const member of lingering) {
+      if (timers.current.has(member.id)) continue;
+      timers.current.set(
+        member.id,
+        setTimeout(() => {
+          timers.current.delete(member.id);
+          commit(shownRef.current.filter((m) => m.id !== member.id));
+        }, LINGER_MS),
+      );
+    }
+    commit([...latest(), ...lingering]);
   }, [key]);
 
   useEffect(() => {
     const authorId = lastMessageKey.split(":")[1];
     if (!authorId) return;
     setInstantExit(true);
-    setShown((list) => {
-      clearTimeout(timers.current.get(authorId));
-      timers.current.delete(authorId);
-      return list.some((m) => m.id === authorId)
-        ? list.filter((m) => m.id !== authorId)
-        : list;
-    });
+    forget(authorId);
+    if (shownRef.current.some((m) => m.id === authorId)) {
+      commit(shownRef.current.filter((m) => m.id !== authorId));
+    }
   }, [lastMessageKey]);
 
   useEffect(() => {

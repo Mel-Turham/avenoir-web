@@ -1,6 +1,12 @@
 import { API_ROUTES } from "@/core/api/api-routes";
 import { endpoint } from "@/core/api/endpoint";
-import type { ApiSuccess } from "@/shared/types/api";
+import { buildPath } from "@/core/api/path";
+import type {
+  ApiSuccess,
+  Paginated,
+  PaginationQuery,
+} from "@/shared/types/api";
+import type { ApiSession } from "@/shared/types/session";
 import type { User, UserSettings } from "@/shared/types/user";
 
 export type UpdateProfileInput = Partial<
@@ -27,6 +33,11 @@ export type MeResponse = ApiSuccess<{ user: User; settings: UserSettings }>;
 export type UserResponse = ApiSuccess<{ user: User }>;
 export type SettingsResponse = ApiSuccess<{ settings: UserSettings }>;
 export type AccessTokenResponse = ApiSuccess<{ accessToken: string }>;
+export type SessionsResponse = ApiSuccess<
+  Paginated<{ sessions: ApiSession[] }>
+>;
+export type SessionParams = { sessionId: string };
+export type RevokeOtherSessionsResponse = ApiSuccess<{ revoked: number }>;
 
 export const usersEndpoints = {
   getMe: endpoint<MeResponse>()("get", API_ROUTES.users.me),
@@ -48,5 +59,17 @@ export const usersEndpoints = {
   changePassword: endpoint<AccessTokenResponse, ChangePasswordInput>()(
     "patch",
     API_ROUTES.users.password,
+  ),
+  listSessions: endpoint<SessionsResponse, never, never, PaginationQuery>()(
+    "get",
+    API_ROUTES.users.sessions,
+  ),
+  revokeOtherSessions: endpoint<RevokeOtherSessionsResponse>()(
+    "delete",
+    API_ROUTES.users.sessions,
+  ),
+  revokeSession: endpoint<void, never, SessionParams>()(
+    "delete",
+    (params: SessionParams) => buildPath(API_ROUTES.users.session, params),
   ),
 };
