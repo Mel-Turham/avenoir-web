@@ -50,8 +50,8 @@ export function WorkspaceSwitcher() {
           }
         >
           <Logo
-            size={32}
-            className="group-data-[collapsible=icon]:size-8!"
+            size={60}
+            className="group-data-[collapsible=icon]:size-8! size-8! shrink-0"
           />
           <span className="grid min-w-0 flex-1 text-left leading-tight">
             <span className="truncate text-base font-semibold">Avenoir</span>
