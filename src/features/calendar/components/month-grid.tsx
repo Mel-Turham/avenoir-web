@@ -12,6 +12,8 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
+import { Skeleton } from "@/components/ui/skeleton";
+import { monthPills } from "@/features/calendar/components/calendar-skeleton";
 import {
   DraggableEvent,
   DraggableTask,
@@ -39,6 +41,7 @@ type MonthGridProps = {
   events: CalendarEvent[];
   tasks: Task[];
   onSelectDay: (day: Date) => void;
+  loading?: boolean;
 };
 
 export function MonthGrid({
@@ -46,6 +49,7 @@ export function MonthGrid({
   events,
   tasks,
   onSelectDay,
+  loading = false,
 }: MonthGridProps) {
   const settings = useSettings();
   const now = useNow();
@@ -88,7 +92,10 @@ export function MonthGrid({
                 <MonthCell
                   key={day.toISOString()}
                   day={day}
-                  items={dayItems(events, tasks, day)}
+                  items={loading ? [] : dayItems(events, tasks, day)}
+                  skeletonPills={
+                    loading && isSameMonth(day, date) ? monthPills(index) : 0
+                  }
                   inMonth={isSameMonth(day, date)}
                   today={isSameDay(day, now)}
                   lastRow={index >= days.length - 7}
@@ -110,9 +117,11 @@ function MonthCell({
   today,
   lastRow,
   onSelectDay,
+  skeletonPills,
 }: {
   day: Date;
   items: GridItem[];
+  skeletonPills: number;
   inMonth: boolean;
   today: boolean;
   lastRow: boolean;
@@ -161,6 +170,18 @@ function MonthCell({
       >
         {fmt(day, "d")}
       </button>
+
+      {skeletonPills > 0 && (
+        <div className="flex flex-col gap-1">
+          {Array.from({ length: skeletonPills }, (_, i) => (
+            <Skeleton
+              // biome-ignore lint/suspicious/noArrayIndexKey: liste statique
+              key={i}
+              className={cn("h-5 rounded-md", i % 2 ? "w-3/5" : "w-full")}
+            />
+          ))}
+        </div>
+      )}
 
       <div className={cn("flex flex-col gap-1", !inMonth && "opacity-55")}>
         {items.slice(0, MAX_VISIBLE).map((item) =>

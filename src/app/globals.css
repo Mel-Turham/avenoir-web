@@ -202,6 +202,8 @@
   --sidebar-primary: var(--system-blue);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgb(0 0 0 / 0.06);
+  --skeleton: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --skeleton-shine: rgb(255 255 255 / 0.75);
   --sidebar-accent-foreground: #1d1d1f;
   --sidebar-border: rgb(60 60 67 / 0.12);
   --sidebar-ring: rgb(0 122 255 / 0.55);
@@ -281,6 +283,8 @@
   --sidebar-primary: var(--system-blue);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgb(255 255 255 / 0.08);
+  --skeleton: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --skeleton-shine: rgb(255 255 255 / 0.07);
   --sidebar-accent-foreground: #f5f5f7;
   --sidebar-border: rgb(255 255 255 / 0.08);
   --sidebar-ring: rgb(10 132 255 / 0.6);
@@ -363,6 +367,24 @@
   background-color: color-mix(in oklab, var(--muted) 45%, transparent);
   padding: 0.375rem;
   box-shadow: var(--shadow-shell);
+}
+
+@utility skeleton-shimmer {
+  background-color: var(--skeleton);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    var(--skeleton-shine) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+  }
 }
 
 @utility surface-card {

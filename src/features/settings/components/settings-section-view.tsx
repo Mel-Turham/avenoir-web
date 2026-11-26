@@ -10,6 +10,8 @@ import { ProfileSettings } from "@/features/settings/components/sections/profile
 import { RegionSettings } from "@/features/settings/components/sections/region-settings";
 import { SecuritySettings } from "@/features/settings/components/sections/security-settings";
 import { WorkspaceSettings } from "@/features/settings/components/sections/workspace-settings";
+import { SettingsSectionSkeleton } from "@/features/settings/components/settings-skeleton";
+import { useMe } from "@/features/users/hooks/use-me";
 import { SETTINGS_SECTION_META } from "@/features/settings/lib/settings-sections";
 
 const SECTION_VIEWS: Record<SettingsSection, ComponentType> = {
@@ -26,6 +28,8 @@ const SECTION_VIEWS: Record<SettingsSection, ComponentType> = {
 export function SettingsSectionView({ section }: { section: SettingsSection }) {
   const meta = SETTINGS_SECTION_META[section];
   const View = SECTION_VIEWS[section];
+  const { isPending } = useMe();
+  const loading = isPending && section !== "workspace";
 
   return (
     <div className="flex animate-tab-in flex-col gap-8">
@@ -33,7 +37,7 @@ export function SettingsSectionView({ section }: { section: SettingsSection }) {
         <h2 className="text-xl font-semibold tracking-tight">{meta.label}</h2>
         <p className="text-sm text-muted-foreground">{meta.description}</p>
       </div>
-      <View />
+      {loading ? <SettingsSectionSkeleton /> : <View />}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { isToday, isTomorrow, startOfDay } from "date-fns";
 import { motion, useReducedMotion } from "motion/react";
 import { Calendar } from "@/components/ui/calendar";
+import { UpcomingListSkeleton } from "@/features/calendar/components/calendar-skeleton";
 import { formatEventRange } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
 import { useSettings } from "@/features/settings/hooks/use-settings";
@@ -25,12 +26,14 @@ type UpcomingPanelProps = {
   date: Date;
   events: CalendarEvent[];
   onSelectDate: (day: Date) => void;
+  loading?: boolean;
 };
 
 export function UpcomingPanel({
   date,
   events,
   onSelectDate,
+  loading = false,
 }: UpcomingPanelProps) {
   const { openDetail } = useAppActions();
   const settings = useSettings();
@@ -78,12 +81,14 @@ export function UpcomingPanel({
 
         <div className="flex flex-col gap-4 p-3">
           <h2 className="text-sm font-semibold">À venir</h2>
-          {groups.size === 0 && (
+          {loading && <UpcomingListSkeleton />}
+          {!loading && groups.size === 0 && (
             <p className="text-sm text-muted-foreground">
               Rien de prévu pour le moment.
             </p>
           )}
-          {[...groups.values()].map(({ day, events: dayEvents }) => (
+          {!loading &&
+            [...groups.values()].map(({ day, events: dayEvents }) => (
             <section key={day.toISOString()} className="flex flex-col gap-1">
               <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {dayLabel(day)}

@@ -31,15 +31,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { useCan } from "@/features/workspaces/hooks/use-permissions";
+import {
+  TaskBoardSkeleton,
+  TaskListSkeleton,
+} from "@/features/tasks/components/tasks-skeleton";
 import { TaskBoard } from "@/features/tasks/components/task-board";
 import { TaskColumnDialog } from "@/features/tasks/components/task-column-dialog";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { TaskList } from "@/features/tasks/components/task-list";
-import { useTaskColumnsQuery } from "@/features/tasks/hooks/use-tasks-query";
+import {
+  useTaskColumnsQuery,
+  useTasksQuery,
+} from "@/features/tasks/hooks/use-tasks-query";
 import {
   DUE_FILTER_LABELS,
   type DueFilter,
@@ -64,7 +70,12 @@ export function TasksView() {
   const taskColumns = useAppStore(selectTaskColumns);
   const workspaceId = useAppStore((s) => s.activeWorkspaceId);
   const columnsQuery = useTaskColumnsQuery(workspaceId);
+  const tasksQuery = useTasksQuery(workspaceId);
   const noBoard = taskColumns.length === 0;
+  const loading =
+    columnsQuery.isPending ||
+    tasksQuery.isPending ||
+    (noBoard && (columnsQuery.data?.length ?? 0) > 0);
   const [layout, setLayout] = useState<TasksLayout>("board");
   const [query, setQuery] = useState("");
   const [due, setDue] = useState<DueFilter>("all");
@@ -278,16 +289,15 @@ export function TasksView() {
           layout === "board" && "min-h-80",
         )}
       >
-        {noBoard ? (
+        {loading ? (
+          layout === "board" ? (
+            <TaskBoardSkeleton />
+          ) : (
+            <TaskListSkeleton />
+          )
+        ) : noBoard ? (
           <div className="flex flex-1 flex-col p-4 md:p-6">
-            {columnsQuery.isPending ? (
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Skeleton className="h-64 rounded-2xl" />
-                <Skeleton className="h-64 rounded-2xl" />
-                <Skeleton className="hidden h-64 rounded-2xl sm:block" />
-              </div>
-            ) : (
-              <EmptyState
+            <EmptyState
                 illustration="emptyList"
                 bordered
                 className="flex-1"
@@ -305,7 +315,6 @@ export function TasksView() {
                   )
                 }
               />
-            )}
           </div>
         ) : layout === "board" ? (
           <TaskBoard

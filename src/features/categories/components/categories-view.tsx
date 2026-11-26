@@ -26,13 +26,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CategoryCard,
   NewCategoryCard,
 } from "@/features/categories/components/category-card";
 import { useCan } from "@/features/workspaces/hooks/use-permissions";
+import { CategoriesBodySkeleton } from "@/features/categories/components/categories-skeleton";
 import { CategoryDialog } from "@/features/categories/components/category-dialog";
 import { CategoryOverview } from "@/features/categories/components/category-overview";
 import {
@@ -42,6 +42,7 @@ import {
 } from "@/features/categories/components/category-table";
 import { useCategoriesQuery } from "@/features/categories/hooks/use-categories";
 import { useCategoryStats } from "@/features/categories/lib/category-stats";
+import { useCategoryStatsQuery } from "@/features/dashboard/hooks/use-stats";
 import type { Category } from "@/features/categories/types";
 import { formatDuration } from "@/lib/date";
 import { useAppStore } from "@/store/app-store";
@@ -59,7 +60,12 @@ export function CategoriesView() {
   const { categories, statsOf, totalMinutes, weekDays, now } =
     useCategoryStats();
   const workspaceId = useAppStore((s) => s.activeWorkspaceId);
-  const { isPending } = useCategoriesQuery(workspaceId);
+  const categoriesQuery = useCategoriesQuery(workspaceId);
+  const statsQuery = useCategoryStatsQuery(workspaceId);
+  const loading =
+    categoriesQuery.isPending ||
+    statsQuery.isPending ||
+    (categories.length === 0 && (categoriesQuery.data?.length ?? 0) > 0);
   const [layout, setLayout] = useState<Layout>("table");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<CategorySort>({ key: "week", dir: "desc" });
@@ -129,15 +135,11 @@ export function CategoriesView() {
         }
       />
 
-      {categories.length === 0 ? (
+      {loading ? (
+        <CategoriesBodySkeleton layout={layout} />
+      ) : categories.length === 0 ? (
         <main className="flex flex-1 flex-col p-4 md:p-6">
-          {isPending ? (
-            <div className="grid gap-3">
-              <Skeleton className="h-24 w-full rounded-2xl" />
-              <Skeleton className="h-64 w-full rounded-2xl" />
-            </div>
-          ) : (
-            <EmptyState
+          <EmptyState
               illustration="emptyFolder"
               bordered
               className="flex-1"
@@ -153,7 +155,6 @@ export function CategoriesView() {
                 )
               }
             />
-          )}
         </main>
       ) : (
         <main className="flex flex-col gap-6 p-4 md:p-6">

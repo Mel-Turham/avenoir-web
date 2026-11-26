@@ -30,7 +30,10 @@ import { InviteMemberDialog } from "@/features/team/components/invite-member-dia
 import { MemberCard } from "@/features/team/components/member-card";
 import { MemberTable } from "@/features/team/components/member-table";
 import { PendingInvitations } from "@/features/team/components/pending-invitations";
+import { TeamBodySkeleton } from "@/features/team/components/team-skeleton";
+import { useMembersQuery } from "@/features/team/hooks/use-members";
 import { useTeamStats } from "@/features/team/lib/team-stats";
+import { useTeamStatsQuery } from "@/features/dashboard/hooks/use-stats";
 import {
   DEPARTMENT_LABELS,
   type Department,
@@ -66,6 +69,13 @@ export function TeamView() {
   const [query, setQuery] = useState("");
   const [inviting, setInviting] = useState(false);
   const invitations = useAppStore(selectInvitations);
+  const workspaceId = useAppStore((s) => s.activeWorkspaceId);
+  const membersQuery = useMembersQuery(workspaceId);
+  const teamStatsQuery = useTeamStatsQuery(workspaceId);
+  const loading =
+    membersQuery.isPending ||
+    teamStatsQuery.isPending ||
+    (members.length === 0 && (membersQuery.data?.members.length ?? 0) > 0);
   const canInvite = useCan()("invitations:manage");
   const isPersonal = useIsPersonal();
 
@@ -105,6 +115,9 @@ export function TeamView() {
         }
       />
 
+      {loading ? (
+        <TeamBodySkeleton layout={layout} />
+      ) : (
       <div className="flex flex-col gap-6 p-4 md:p-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <KpiCard
@@ -245,6 +258,7 @@ export function TeamView() {
 
         {canInvite && <PendingInvitations />}
       </div>
+      )}
 
       {canInvite && (
         <InviteMemberDialog open={inviting} onOpenChange={setInviting} />
