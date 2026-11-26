@@ -30,6 +30,7 @@ export const fromApiTask = (task: ApiTask): Task => ({
   dueTime: task.dueTime,
   categoryId: task.categoryId,
   assigneeId: task.assigneeId,
+  createdById: task.createdById,
 });
 
 export const toCreateTaskInput = (task: Task): CreateTaskInput => ({

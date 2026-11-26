@@ -32,6 +32,7 @@ import {
   CategoryCard,
   NewCategoryCard,
 } from "@/features/categories/components/category-card";
+import { useCan } from "@/features/workspaces/hooks/use-permissions";
 import { CategoryDialog } from "@/features/categories/components/category-dialog";
 import { CategoryOverview } from "@/features/categories/components/category-overview";
 import {
@@ -111,6 +112,7 @@ export function CategoriesView() {
 
   const openEdit = (category: Category) => setDialog({ open: true, category });
   const openNew = () => setDialog({ open: true });
+  const canManage = useCan()("categories:manage");
 
   return (
     <div className="flex min-h-full flex-col">
@@ -118,10 +120,12 @@ export function CategoriesView() {
         title="Catégories"
         description="Les repères qui organisent vos événements et vos tâches."
         actions={
-          <Button onClick={openNew}>
-            <HugeiconsIcon icon={Add01Icon} />
-            <span className="hidden sm:inline">Nouvelle catégorie</span>
-          </Button>
+          canManage && (
+            <Button onClick={openNew}>
+              <HugeiconsIcon icon={Add01Icon} />
+              <span className="hidden sm:inline">Nouvelle catégorie</span>
+            </Button>
+          )
         }
       />
 
@@ -138,9 +142,15 @@ export function CategoriesView() {
               bordered
               className="flex-1"
               title="Aucune catégorie"
-              description="Les catégories colorent et regroupent vos événements et vos tâches. Créez-en une pour commencer, par exemple « Réunion » ou « Congé »."
+              description={
+                canManage
+                  ? "Les catégories colorent et regroupent vos événements et vos tâches. Créez-en une pour commencer, par exemple « Réunion » ou « Congé »."
+                  : "Les catégories colorent et regroupent vos événements et vos tâches. Un administrateur de l’espace peut en créer."
+              }
               action={
-                <Button onClick={openNew}>Créer une catégorie</Button>
+                canManage && (
+                  <Button onClick={openNew}>Créer une catégorie</Button>
+                )
               }
             />
           )}
@@ -280,7 +290,7 @@ export function CategoriesView() {
                     onEdit={openEdit}
                   />
                 ))}
-                <NewCategoryCard onCreate={openNew} />
+                {canManage && <NewCategoryCard onCreate={openNew} />}
               </div>
             )}
           </section>

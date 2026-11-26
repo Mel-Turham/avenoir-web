@@ -6,6 +6,7 @@ import type { InvitationStatus } from "@/shared/types/invitation";
 import type { WorkspaceRole } from "@/shared/types/workspace";
 
 export type {
+  Permission,
   Workspace,
   WorkspaceKind,
   WorkspaceRole,

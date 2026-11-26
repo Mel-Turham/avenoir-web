@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
+import { useCanDeleteTask } from "@/features/tasks/hooks/use-can-delete-task";
 import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ export function TaskActionsMenu({
 }) {
   const { saveTask, deleteTask } = useTaskActions();
   const taskColumns = useAppStore(selectTaskColumns);
+  const canDelete = useCanDeleteTask()(task);
 
   return (
     <DropdownMenu>
@@ -72,20 +74,24 @@ export function TaskActionsMenu({
               </DropdownMenuItem>
             ))}
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={() => {
-            deleteTask(task.id);
-            sileo.show({
-              title: "Tâche supprimée",
-              description: task.title,
-            });
-          }}
-        >
-          <HugeiconsIcon icon={Delete02Icon} />
-          Supprimer
-        </DropdownMenuItem>
+        {canDelete && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => {
+                deleteTask(task.id);
+                sileo.show({
+                  title: "Tâche supprimée",
+                  description: task.title,
+                });
+              }}
+            >
+              <HugeiconsIcon icon={Delete02Icon} />
+              Supprimer
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

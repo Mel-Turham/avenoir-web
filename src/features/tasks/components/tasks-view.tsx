@@ -34,6 +34,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CategoryDot } from "@/features/categories/components/category-dot";
+import { useCan } from "@/features/workspaces/hooks/use-permissions";
 import { TaskBoard } from "@/features/tasks/components/task-board";
 import { TaskColumnDialog } from "@/features/tasks/components/task-column-dialog";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
@@ -72,6 +73,7 @@ export function TasksView() {
   const [category, setCategory] = useState(ALL);
   const [dialog, setDialog] = useState<DialogState>({ open: false });
   const [columnDialogOpen, setColumnDialogOpen] = useState(false);
+  const canManageBoards = useCan()("boards:manage");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filtered = tasks.filter(
@@ -189,10 +191,15 @@ export function TasksView() {
         description={`${tasks.length - doneCount} à traiter · ${doneCount} terminée${doneCount > 1 ? "s" : ""}`}
         actions={
           <>
-            <Button variant="outline" onClick={() => setColumnDialogOpen(true)}>
-              <HugeiconsIcon icon={Add01Icon} />
-              <span className="hidden sm:inline">Nouveau board</span>
-            </Button>
+            {canManageBoards && (
+              <Button
+                variant="outline"
+                onClick={() => setColumnDialogOpen(true)}
+              >
+                <HugeiconsIcon icon={Add01Icon} />
+                <span className="hidden sm:inline">Nouveau board</span>
+              </Button>
+            )}
             <Button
               onClick={() => openNew()}
               disabled={noBoard}
@@ -285,11 +292,17 @@ export function TasksView() {
                 bordered
                 className="flex-1"
                 title="Aucun board"
-                description="Les boards sont les colonnes de votre tableau, par exemple « À faire », « En cours » et « Terminé ». Créez-en un pour ajouter vos premières tâches."
+                description={
+                  canManageBoards
+                    ? "Les boards sont les colonnes de votre tableau, par exemple « À faire », « En cours » et « Terminé ». Créez-en un pour ajouter vos premières tâches."
+                    : "Les boards sont les colonnes de votre tableau. Un administrateur de l’espace doit en créer un avant que vous puissiez ajouter des tâches."
+                }
                 action={
-                  <Button onClick={() => setColumnDialogOpen(true)}>
-                    Créer un board
-                  </Button>
+                  canManageBoards && (
+                    <Button onClick={() => setColumnDialogOpen(true)}>
+                      Créer un board
+                    </Button>
+                  )
                 }
               />
             )}

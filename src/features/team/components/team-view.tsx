@@ -36,8 +36,12 @@ import {
   type Department,
   type MemberStatus,
 } from "@/features/team/types";
-import { canManageMembers } from "@/features/workspaces/lib/roles";
-import { selectInvitations, selectMyRole, useAppStore } from "@/store/app-store";
+import {
+  useCan,
+  useIsPersonal,
+} from "@/features/workspaces/hooks/use-permissions";
+import { teamSectionLabel } from "@/features/workspaces/lib/roles";
+import { selectInvitations, useAppStore } from "@/store/app-store";
 
 type Layout = "cards" | "table";
 type StatusFilter = MemberStatus | "all";
@@ -61,9 +65,9 @@ export function TeamView() {
   const [department, setDepartment] = useState<Department | "all">("all");
   const [query, setQuery] = useState("");
   const [inviting, setInviting] = useState(false);
-  const myRole = useAppStore(selectMyRole);
   const invitations = useAppStore(selectInvitations);
-  const canManage = canManageMembers(myRole);
+  const canInvite = useCan()("invitations:manage");
+  const isPersonal = useIsPersonal();
 
   const countBy = (s: StatusFilter) =>
     s === "all"
@@ -89,10 +93,10 @@ export function TeamView() {
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
-        title="Équipe"
+        title={teamSectionLabel(isPersonal)}
         description={`${members.length} ${members.length === 1 ? "membre" : "membres"} · ${countBy("available")} ${countBy("available") === 1 ? "disponible" : "disponibles"} maintenant`}
         actions={
-          canManage && (
+          canInvite && (
             <Button onClick={() => setInviting(true)}>
               <HugeiconsIcon icon={UserAdd01Icon} />
               <span className="hidden sm:inline">Inviter des membres</span>
@@ -239,10 +243,12 @@ export function TeamView() {
           )}
         </TabTransition>
 
-        <PendingInvitations canManage={canManage} />
+        {canInvite && <PendingInvitations />}
       </div>
 
-      <InviteMemberDialog open={inviting} onOpenChange={setInviting} />
+      {canInvite && (
+        <InviteMemberDialog open={inviting} onOpenChange={setInviting} />
+      )}
     </div>
   );
 }

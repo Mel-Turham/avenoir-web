@@ -1,4 +1,9 @@
-import type { Invitation, WorkspaceRole } from "@/features/workspaces/types";
+import type {
+  Invitation,
+  Permission,
+  Workspace,
+  WorkspaceRole,
+} from "@/features/workspaces/types";
 
 export const INVITATION_TTL_DAYS = 7;
 export const MAX_INVITES_PER_BATCH = 20;
@@ -21,10 +26,29 @@ export const ROLE_PILL: Record<WorkspaceRole, string> = {
   member: "bg-secondary text-muted-foreground",
 };
 
+export const TEAM_SECTION_LABEL = {
+  team: "Équipe",
+  personal: "Mon activité",
+} as const;
+
+export const teamSectionLabel = (isPersonal: boolean) =>
+  TEAM_SECTION_LABEL[isPersonal ? "personal" : "team"];
+
 export const INVITABLE_ROLES: Invitation["role"][] = ["member", "admin"];
 
-export function canManageMembers(role: WorkspaceRole | null | undefined) {
-  return role === "owner" || role === "admin";
+export function can(
+  workspace: Pick<Workspace, "permissions"> | null | undefined,
+  permission: Permission,
+) {
+  return workspace?.permissions?.includes(permission) ?? false;
+}
+
+export function canManageRole(
+  workspace: Pick<Workspace, "permissions"> | null | undefined,
+  target: WorkspaceRole | null,
+) {
+  if (!target || target === "owner") return false;
+  return can(workspace, target === "admin" ? "admins:manage" : "members:manage");
 }
 
 export function invitationExpiry(from: Date) {

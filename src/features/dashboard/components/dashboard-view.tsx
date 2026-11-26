@@ -42,6 +42,8 @@ import {
 import { useTeamStats } from "@/features/team/lib/team-stats";
 import type { MemberStatus } from "@/features/team/types";
 import { useCurrentUser, } from "@/features/users/hooks/use-me";
+import { useIsPersonal } from "@/features/workspaces/hooks/use-permissions";
+import { teamSectionLabel } from "@/features/workspaces/lib/roles";
 import { displayName } from "@/features/users/lib/display-name";
 import { capitalize, fmt, formatDuration, formatTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
@@ -64,6 +66,7 @@ export function DashboardView() {
   const { statsOf, weekDays, now } = useTeamStats();
   const categoryStats = useCategoryStats();
   const mine = dashboard?.me ?? null;
+  const isPersonal = useIsPersonal();
   const firstName = currentUser ? displayName(currentUser).split(" ")[0] : "";
 
   const today = dashboard?.today ?? [];
@@ -382,7 +385,9 @@ export function DashboardView() {
           <Panel
             title="Équipe maintenant"
             description={`${team.filter((t) => t.stats.status === "available").length} disponibles sur ${members.length}`}
-            action={<SeeAll href="/team">Équipe</SeeAll>}
+            action={
+              <SeeAll href="/team">{teamSectionLabel(isPersonal)}</SeeAll>
+            }
             bodyClassName="px-3 pb-3"
           >
             <div className="mx-2 mb-3 flex h-2 gap-1">

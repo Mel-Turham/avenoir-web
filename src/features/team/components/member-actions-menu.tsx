@@ -30,13 +30,13 @@ import { useTeamActions } from "@/features/team/hooks/use-team-actions";
 import type { Member } from "@/features/team/types";
 import { useCurrentUserId } from "@/features/users/hooks/use-me";
 import {
-  canManageMembers,
   INVITABLE_ROLES,
   ROLE_LABELS,
 } from "@/features/workspaces/lib/roles";
 import type { WorkspaceRole } from "@/features/workspaces/types";
 import { cn } from "@/lib/utils";
-import { selectActiveWorkspace, selectMyRole, useAppStore, useRoleOf } from "@/store/app-store";
+import { useCanManageRole } from "@/features/workspaces/hooks/use-permissions";
+import { selectActiveWorkspace, useAppStore, useRoleOf } from "@/store/app-store";
 
 export function MemberActionsMenu({
   member,
@@ -48,15 +48,13 @@ export function MemberActionsMenu({
   const { updateMemberRole, removeMember } = useTeamActions();
   const meId = useCurrentUserId();
   const activeWorkspace = useAppStore(selectActiveWorkspace);
-  const myRole = useAppStore(selectMyRole);
+  const canManageRole = useCanManageRole();
   const roleOf = useRoleOf();
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const role = roleOf(member.id);
   const manageable =
-    canManageMembers(myRole) &&
-    member.id !== meId &&
-    role !== null &&
-    role !== "owner";
+    member.id !== meId && canManageRole(role);
+  const assignableRoles = INVITABLE_ROLES.filter(canManageRole);
 
   function changeRole(next: WorkspaceRole) {
     if (next === role) return;
@@ -143,7 +141,7 @@ export function MemberActionsMenu({
                   value={role}
                   onValueChange={(value) => changeRole(value as WorkspaceRole)}
                 >
-                  {INVITABLE_ROLES.map((item) => (
+                  {assignableRoles.map((item) => (
                     <DropdownMenuRadioItem key={item} value={item}>
                       {ROLE_LABELS[item]}
                     </DropdownMenuRadioItem>

@@ -41,6 +41,7 @@ import {
   inviteEmailSchema,
   inviteSchema,
 } from "@/features/team/schemas/invite-schema";
+import { useCanManageRole } from "@/features/workspaces/hooks/use-permissions";
 import {
   INVITABLE_ROLES,
   MAX_INVITES_PER_BATCH,
@@ -83,6 +84,8 @@ function InviteForm({ onDone }: { onDone: () => void }) {
   const invitations = useAppStore(selectInvitations);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [draft, setDraft] = useState("");
+  const canManageRole = useCanManageRole();
+  const invitableRoles = INVITABLE_ROLES.filter(canManageRole);
   const [role, setRole] = useState<Invitation["role"]>("member");
   const [message, setMessage] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -272,7 +275,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {INVITABLE_ROLES.map((item) => (
+              {invitableRoles.map((item) => (
                 <SelectItem key={item} value={item}>
                   {ROLE_LABELS[item]}
                 </SelectItem>

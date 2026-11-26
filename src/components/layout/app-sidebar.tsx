@@ -59,6 +59,8 @@ import { useReceivedInvitations } from "@/features/team/hooks/use-invitations";
 import { CurrentUserAvatar } from "@/features/users/components/current-user-avatar";
 import { useCurrentUser } from "@/features/users/hooks/use-me";
 import { displayName } from "@/features/users/lib/display-name";
+import { useIsPersonal } from "@/features/workspaces/hooks/use-permissions";
+import { TEAM_SECTION_LABEL } from "@/features/workspaces/lib/roles";
 import { WorkspaceSwitcher } from "@/features/workspaces/components/workspace-switcher";
 import {
   selectCategories,
@@ -73,8 +75,10 @@ type NavBadge = "openTasks" | "unreadMessages";
 type NavItem = {
   href: string;
   label: string;
+  personalLabel?: string;
   icon: IconSvgElement;
   badge?: NavBadge;
+  teamOnly?: boolean;
 };
 
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
@@ -98,6 +102,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         label: "Messages",
         icon: BubbleChatIcon,
         badge: "unreadMessages",
+        teamOnly: true,
       },
     ],
   },
@@ -105,7 +110,12 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Organisation",
     items: [
       { href: APP_ROUTES.categories, label: "Catégories", icon: Tag01Icon },
-      { href: APP_ROUTES.team, label: "Équipe", icon: UserGroupIcon },
+      {
+        href: APP_ROUTES.team,
+        label: TEAM_SECTION_LABEL.team,
+        personalLabel: TEAM_SECTION_LABEL.personal,
+        icon: UserGroupIcon,
+      },
     ],
   },
 ];
@@ -143,6 +153,7 @@ export function AppSidebar({
     receivedInvitations;
   const { theme, setTheme } = useTheme();
   const { isMobile, setOpenMobile } = useSidebar();
+  const isPersonal = useIsPersonal();
 
   useEffect(() => {
     if (pathname) setOpenMobile(false);
@@ -221,16 +232,21 @@ export function AppSidebar({
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.items.map((item) => {
+                    if (isPersonal && item.teamOnly) return null;
                     const count = item.badge ? badges[item.badge] : 0;
+                    const label =
+                      isPersonal && item.personalLabel
+                        ? item.personalLabel
+                        : item.label;
                     return (
                       <SidebarMenuItem key={item.href}>
                         <SidebarMenuButton
                           isActive={isActive(item.href)}
-                          tooltip={item.label}
+                          tooltip={label}
                           render={<Link href={item.href} />}
                         >
                           <HugeiconsIcon icon={item.icon} />
-                          <span>{item.label}</span>
+                          <span>{label}</span>
                         </SidebarMenuButton>
                         {count > 0 && (
                           <SidebarMenuBadge

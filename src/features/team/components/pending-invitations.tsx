@@ -20,13 +20,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ApiError } from "@/core/api/api-error";
 import { useTeamActions } from "@/features/team/hooks/use-team-actions";
+import { useCanManageRole } from "@/features/workspaces/hooks/use-permissions";
 import { ROLE_LABELS, ROLE_PILL } from "@/features/workspaces/lib/roles";
 import type { Invitation } from "@/features/workspaces/types";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
 import { selectInvitations, useAppStore, useGetMember } from "@/store/app-store";
 
-export function PendingInvitations({ canManage }: { canManage: boolean }) {
+export function PendingInvitations() {
+  const canManageRole = useCanManageRole();
   const invitations = useAppStore(selectInvitations);
   const getMember = useGetMember();
   const now = useNow();
@@ -82,7 +84,9 @@ export function PendingInvitations({ canManage }: { canManage: boolean }) {
                 >
                   {expired ? "Expirée" : ROLE_LABELS[invitation.role]}
                 </span>
-                {canManage && <InvitationActions invitation={invitation} />}
+                {canManageRole(invitation.role) && (
+                  <InvitationActions invitation={invitation} />
+                )}
               </li>
             );
           })}

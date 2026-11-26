@@ -27,6 +27,7 @@ import {
 import { CATEGORY_NAME_MAX } from "@/features/categories/lib/category-limits";
 import type { Category } from "@/features/categories/types";
 import { cn } from "@/lib/utils";
+import { useCan } from "@/features/workspaces/hooks/use-permissions";
 import { selectCategories, useAppStore } from "@/store/app-store";
 
 export function CategoryActionsMenu({
@@ -41,6 +42,7 @@ export function CategoryActionsMenu({
   const categories = useAppStore(selectCategories);
   const createCategory = useCreateCategory();
   const deleteCategory = useDeleteCategory();
+  const canManage = useCan()("categories:manage");
 
   const fail = (title: string) => (error: unknown) =>
     sileo.error({ title, description: ApiError.from(error).message });
@@ -103,17 +105,21 @@ export function CategoryActionsMenu({
         <HugeiconsIcon icon={MoreHorizontalIcon} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuItem onClick={() => onEdit(category)}>
-          <HugeiconsIcon icon={PencilEdit01Icon} />
-          Modifier
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={duplicate}
-          disabled={createCategory.isPending}
-        >
-          <HugeiconsIcon icon={Copy01Icon} />
-          Dupliquer
-        </DropdownMenuItem>
+        {canManage && (
+          <>
+            <DropdownMenuItem onClick={() => onEdit(category)}>
+              <HugeiconsIcon icon={PencilEdit01Icon} />
+              Modifier
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={duplicate}
+              disabled={createCategory.isPending}
+            >
+              <HugeiconsIcon icon={Copy01Icon} />
+              Dupliquer
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuItem
           render={
             <Link
@@ -124,15 +130,19 @@ export function CategoryActionsMenu({
           <HugeiconsIcon icon={Calendar03Icon} />
           Voir dans le calendrier
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={remove}
-          disabled={deleteCategory.isPending}
-        >
-          <HugeiconsIcon icon={Delete02Icon} />
-          Supprimer
-        </DropdownMenuItem>
+        {canManage && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={remove}
+              disabled={deleteCategory.isPending}
+            >
+              <HugeiconsIcon icon={Delete02Icon} />
+              Supprimer
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

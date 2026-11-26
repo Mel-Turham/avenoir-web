@@ -27,7 +27,8 @@ import {
   useDeleteWorkspace,
   useUpdateWorkspace,
 } from "@/features/workspaces/hooks/use-workspace-mutations";
-import { canManageMembers, ROLE_LABELS } from "@/features/workspaces/lib/roles";
+import { canIn } from "@/features/workspaces/hooks/use-permissions";
+import { ROLE_LABELS } from "@/features/workspaces/lib/roles";
 import { isWorkspaceNameTaken } from "@/features/workspaces/lib/workspace-name";
 import type { Workspace } from "@/features/workspaces/types";
 import { selectActiveWorkspace, useAppStore } from "@/store/app-store";
@@ -42,8 +43,8 @@ function WorkspaceSettingsForm({ workspace }: { workspace: Workspace }) {
   const updateWorkspace = useUpdateWorkspace();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const canEdit = canManageMembers(workspace.myRole);
-  const canDelete = workspace.kind === "team" && workspace.myRole === "owner";
+  const canEdit = canIn(workspace, "workspace:update");
+  const canDelete = canIn(workspace, "workspace:delete");
   const isPersonal = workspace.kind === "personal";
 
   const save = async (patch: UpdateWorkspaceInput) => {
@@ -135,17 +136,19 @@ function WorkspaceSettingsForm({ workspace }: { workspace: Workspace }) {
         <Row title="Votre rôle">
           <Badge variant="secondary">{ROLE_LABELS[workspace.myRole]}</Badge>
         </Row>
-        <Row title="Membres">
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={<Link href={APP_ROUTES.team} />}
-          >
-            {workspace.memberCount}{" "}
-            {workspace.memberCount > 1 ? "membres" : "membre"}
-          </Button>
-        </Row>
+        {!isPersonal && (
+          <Row title="Membres">
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href={APP_ROUTES.team} />}
+            >
+              {workspace.memberCount}{" "}
+              {workspace.memberCount > 1 ? "membres" : "membre"}
+            </Button>
+          </Row>
+        )}
       </SettingsCard>
 
       {canDelete && (
