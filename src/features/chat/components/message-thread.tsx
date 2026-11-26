@@ -20,7 +20,6 @@ import {
   useState,
 } from "react";
 import { sileo } from "sileo";
-import { FadeArc } from "@/components/fade-arc";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ActivityIndicator } from "@/features/chat/components/activity-indicator";
+import { MessagesSkeleton } from "@/features/chat/components/chat-skeleton";
 import { ConversationAvatar } from "@/features/chat/components/conversation-avatar";
 import {
   DocumentCard,
@@ -273,9 +273,7 @@ export function MessageThread({
               </div>
             )}
             {days.length === 0 && history.loading ? (
-              <div className="flex flex-1 items-center justify-center">
-                <FadeArc aria-label="Chargement" className="size-6" />
-              </div>
+              <MessagesSkeleton />
             ) : days.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
                 <ConversationAvatar conversation={conversation} size="xl" />

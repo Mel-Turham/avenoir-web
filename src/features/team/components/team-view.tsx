@@ -30,14 +30,21 @@ import { InviteMemberDialog } from "@/features/team/components/invite-member-dia
 import { MemberCard } from "@/features/team/components/member-card";
 import { MemberTable } from "@/features/team/components/member-table";
 import { PendingInvitations } from "@/features/team/components/pending-invitations";
+import { TeamBodySkeleton } from "@/features/team/components/team-skeleton";
+import { useMembersQuery } from "@/features/team/hooks/use-members";
 import { useTeamStats } from "@/features/team/lib/team-stats";
+import { useTeamStatsQuery } from "@/features/dashboard/hooks/use-stats";
 import {
   DEPARTMENT_LABELS,
   type Department,
   type MemberStatus,
 } from "@/features/team/types";
-import { canManageMembers } from "@/features/workspaces/lib/roles";
-import { selectInvitations, selectMyRole, useAppStore } from "@/store/app-store";
+import {
+  useCan,
+  useIsPersonal,
+} from "@/features/workspaces/hooks/use-permissions";
+import { teamSectionLabel } from "@/features/workspaces/lib/roles";
+import { selectInvitations, useAppStore } from "@/store/app-store";
 
 type Layout = "cards" | "table";
 type StatusFilter = MemberStatus | "all";
@@ -61,9 +68,16 @@ export function TeamView() {
   const [department, setDepartment] = useState<Department | "all">("all");
   const [query, setQuery] = useState("");
   const [inviting, setInviting] = useState(false);
-  const myRole = useAppStore(selectMyRole);
   const invitations = useAppStore(selectInvitations);
-  const canManage = canManageMembers(myRole);
+  const workspaceId = useAppStore((s) => s.activeWorkspaceId);
+  const membersQuery = useMembersQuery(workspaceId);
+  const teamStatsQuery = useTeamStatsQuery(workspaceId);
+  const loading =
+    membersQuery.isPending ||
+    teamStatsQuery.isPending ||
+    (members.length === 0 && (membersQuery.data?.members.length ?? 0) > 0);
+  const canInvite = useCan()("invitations:manage");
+  const isPersonal = useIsPersonal();
 
   const countBy = (s: StatusFilter) =>
     s === "all"
@@ -89,10 +103,10 @@ export function TeamView() {
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
-        title="Équipe"
+        title={teamSectionLabel(isPersonal)}
         description={`${members.length} ${members.length === 1 ? "membre" : "membres"} · ${countBy("available")} ${countBy("available") === 1 ? "disponible" : "disponibles"} maintenant`}
         actions={
-          canManage && (
+          canInvite && (
             <Button onClick={() => setInviting(true)}>
               <HugeiconsIcon icon={UserAdd01Icon} />
               <span className="hidden sm:inline">Inviter des membres</span>
@@ -101,6 +115,9 @@ export function TeamView() {
         }
       />
 
+      {loading ? (
+        <TeamBodySkeleton layout={layout} />
+      ) : (
       <div className="flex flex-col gap-6 p-4 md:p-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <KpiCard
@@ -239,10 +256,13 @@ export function TeamView() {
           )}
         </TabTransition>
 
-        <PendingInvitations canManage={canManage} />
+        {canInvite && <PendingInvitations />}
       </div>
+      )}
 
-      <InviteMemberDialog open={inviting} onOpenChange={setInviting} />
+      {canInvite && (
+        <InviteMemberDialog open={inviting} onOpenChange={setInviting} />
+      )}
     </div>
   );
 }

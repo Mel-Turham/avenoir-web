@@ -47,7 +47,8 @@ import {
   AVATAR_TYPES,
 } from "@/features/users/schemas/account-schemas";
 import { cn } from "@/lib/utils";
-import { selectMyRole, useAppStore, useMembers } from "@/store/app-store";
+import { useCan } from "@/features/workspaces/hooks/use-permissions";
+import { useMembers } from "@/store/app-store";
 
 const NAME_MAX = 80;
 const DESCRIPTION_MAX = 500;
@@ -57,10 +58,10 @@ const fail = (title: string) => (error: unknown) =>
 
 export function useCanManageGroup(conversation: Conversation) {
   const meId = useCurrentUserId();
-  const role = useAppStore(selectMyRole);
+  const can = useCan();
   return (
     conversation.kind === "group" &&
-    (conversation.createdById === meId || role === "owner" || role === "admin")
+    (conversation.createdById === meId || can("groups:manage:any"))
   );
 }
 

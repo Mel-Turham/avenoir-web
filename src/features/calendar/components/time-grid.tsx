@@ -3,6 +3,11 @@
 import { DragDropProvider } from "@dnd-kit/react";
 import { addMinutes, isSameDay, startOfDay } from "date-fns";
 import { useEffect, useRef } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  dayBlocks,
+  EventBlockSkeleton,
+} from "@/features/calendar/components/calendar-skeleton";
 import {
   DraggableEvent,
   DraggableTask,
@@ -42,9 +47,16 @@ type TimeGridProps = {
   events: CalendarEvent[];
   tasks: Task[];
   onSelectDay: (day: Date) => void;
+  loading?: boolean;
 };
 
-export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
+export function TimeGrid({
+  days,
+  events,
+  tasks,
+  onSelectDay,
+  loading = false,
+}: TimeGridProps) {
   const settings = useSettings();
   const now = useNow();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -132,13 +144,17 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
                         >
                           {fmt(day, single ? "EEEE" : "EEE")}
                         </span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {dayEvents.length > 0
-                            ? `${dayEvents.length} évén.`
-                            : dayTasks.length > 0
-                              ? `${dayTasks.length} tâche${dayTasks.length > 1 ? "s" : ""}`
-                              : "Libre"}
-                        </span>
+                        {loading ? (
+                          <Skeleton className="mt-1 h-2.5 w-10 rounded-md" />
+                        ) : (
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {dayEvents.length > 0
+                              ? `${dayEvents.length} évén.`
+                              : dayTasks.length > 0
+                                ? `${dayTasks.length} tâche${dayTasks.length > 1 ? "s" : ""}`
+                                : "Libre"}
+                          </span>
+                        )}
                       </span>
                     </button>
                   );
@@ -179,13 +195,14 @@ export function TimeGrid({ days, events, tasks, onSelectDay }: TimeGridProps) {
                 ))}
               </div>
 
-              {days.map((day) => (
+              {days.map((day, index) => (
                 <DayColumn
                   key={day.toISOString()}
                   day={day}
                   events={events}
                   tasks={tasks}
                   now={now}
+                  skeletonIndex={loading ? day.getDay() + index : null}
                 />
               ))}
             </div>
@@ -272,11 +289,13 @@ function DayColumn({
   events,
   tasks,
   now,
+  skeletonIndex,
 }: {
   day: Date;
   events: CalendarEvent[];
   tasks: Task[];
   now: Date;
+  skeletonIndex: number | null;
 }) {
   const { openNewEvent, openDetail } = useAppActions();
   const settings = useSettings();
@@ -320,7 +339,20 @@ function DayColumn({
         />
       ))}
 
-      {positioned.map(({ item, top, height, column, columns }) => {
+      {skeletonIndex !== null &&
+        dayBlocks(skeletonIndex).map(([start, duration]) => (
+          <EventBlockSkeleton
+            key={start}
+            className="z-[1]"
+            style={{
+              top: (settings.dayStartHour + start) * HOUR_HEIGHT + 2,
+              height: duration * HOUR_HEIGHT - 4,
+            }}
+          />
+        ))}
+
+      {skeletonIndex === null &&
+        positioned.map(({ item, top, height, column, columns }) => {
         const blockHeight = Math.max(
           (height / 60) * HOUR_HEIGHT - 4,
           MIN_BLOCK_HEIGHT,

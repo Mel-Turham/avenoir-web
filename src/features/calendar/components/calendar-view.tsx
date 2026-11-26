@@ -39,10 +39,12 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MonthGrid } from "@/features/calendar/components/month-grid";
 import { TimeGrid } from "@/features/calendar/components/time-grid";
 import { UpcomingPanel } from "@/features/calendar/components/upcoming-panel";
+import { useEventsQuery } from "@/features/calendar/hooks/use-events-query";
 import type { CalendarView as View } from "@/features/calendar/types";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { useSettings } from "@/features/settings/hooks/use-settings";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
+import { useTasksQuery } from "@/features/tasks/hooks/use-tasks-query";
 import { capitalize, fmt, isOffDay } from "@/lib/date";
 import { selectCategories, selectEvents, selectTasks, useAppActions, useAppStore } from "@/store/app-store";
 
@@ -81,6 +83,13 @@ function CalendarScreen({
   const tasks = useAppStore(selectTasks);
   const categories = useAppStore(selectCategories);
   const settings = useSettings();
+  const workspaceId = useAppStore((s) => s.activeWorkspaceId);
+  const eventsQuery = useEventsQuery(workspaceId);
+  const tasksQuery = useTasksQuery(workspaceId);
+  const loading =
+    eventsQuery.isPending ||
+    tasksQuery.isPending ||
+    (events.length === 0 && (eventsQuery.data?.length ?? 0) > 0);
 
   const [date, setDate] = useState(() => new Date());
   const [view, setView] = useState<View>(
@@ -263,6 +272,7 @@ function CalendarScreen({
             events={visibleEvents}
             tasks={visibleTasks}
             onSelectDay={openDay}
+            loading={loading}
           />
         ) : (
           <TimeGrid
@@ -270,6 +280,7 @@ function CalendarScreen({
             events={visibleEvents}
             tasks={visibleTasks}
             onSelectDay={openDay}
+            loading={loading}
           />
         )}
         <AnimatePresence initial={false}>
@@ -278,6 +289,7 @@ function CalendarScreen({
               date={date}
               events={visibleEvents}
               onSelectDate={setDate}
+              loading={loading}
             />
           )}
         </AnimatePresence>

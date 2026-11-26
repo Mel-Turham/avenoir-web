@@ -29,6 +29,7 @@ import { useSettings } from "@/features/settings/hooks/use-settings";
 import { PriorityIcon } from "@/features/tasks/components/priority-icon";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
+import { useCanDeleteTask } from "@/features/tasks/hooks/use-can-delete-task";
 import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import { formatTaskTime } from "@/features/tasks/lib/task-calendar";
 import {
@@ -50,6 +51,7 @@ export function TaskDetails({ id }: { id: string }) {
   const taskColumns = useAppStore(selectTaskColumns);
   const getCategory = useGetCategory();
   const getMember = useGetMember();
+  const canDeleteTask = useCanDeleteTask();
   const [editing, setEditing] = useState(false);
   const task = tasks.find((t) => t.id === id);
   if (!task) return null;
@@ -180,20 +182,22 @@ export function TaskDetails({ id }: { id: string }) {
       </DetailBody>
 
       <DetailFooter>
-        <Button
-          variant="ghost"
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          onClick={() => {
-            deleteTask(task.id);
-            sileo.show({
-              title: "Tâche supprimée",
-              description: task.title,
-            });
-          }}
-        >
-          <HugeiconsIcon icon={Delete02Icon} />
-          Supprimer
-        </Button>
+        {canDeleteTask(task) && (
+          <Button
+            variant="ghost"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => {
+              deleteTask(task.id);
+              sileo.show({
+                title: "Tâche supprimée",
+                description: task.title,
+              });
+            }}
+          >
+            <HugeiconsIcon icon={Delete02Icon} />
+            Supprimer
+          </Button>
+        )}
         <Button className="ml-auto" onClick={() => setEditing(true)}>
           <HugeiconsIcon icon={PencilEdit01Icon} />
           Modifier

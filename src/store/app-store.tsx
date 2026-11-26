@@ -933,6 +933,8 @@ export const selectMessages = (state: State) =>
   selectActiveData(state).messages;
 export const selectMyRole = (state: State) =>
   selectActiveWorkspace(state)?.myRole ?? null;
+export const selectIsPersonal = (state: State) =>
+  selectActiveWorkspace(state)?.kind === "personal";
 
 export function useAppActions() {
   return useAppStore((state) => state.actions);

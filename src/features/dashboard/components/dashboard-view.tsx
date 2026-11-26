@@ -24,14 +24,12 @@ import type { CalendarEvent } from "@/features/calendar/types";
 import { CategoryOverview } from "@/features/categories/components/category-overview";
 import { categoryColorVar } from "@/features/categories/components/category-tile";
 import { useCategoryStats } from "@/features/categories/lib/category-stats";
+import { DashboardBodySkeleton } from "@/features/dashboard/components/dashboard-skeleton";
 import { useDashboardQuery } from "@/features/dashboard/hooks/use-stats";
 import { useSettings } from "@/features/settings/hooks/use-settings";
 import { PriorityChip } from "@/features/tasks/components/task-chips";
 import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
-import {
-  dueLabel,
-  taskKey,
-} from "@/features/tasks/lib/task-meta";
+import { dueLabel, taskKey } from "@/features/tasks/lib/task-meta";
 import { LoadRing } from "@/features/team/components/load-ring";
 import {
   MemberAvatar,
@@ -41,11 +39,19 @@ import {
 } from "@/features/team/components/member-avatar";
 import { useTeamStats } from "@/features/team/lib/team-stats";
 import type { MemberStatus } from "@/features/team/types";
-import { useCurrentUser, } from "@/features/users/hooks/use-me";
+import { useCurrentUser } from "@/features/users/hooks/use-me";
 import { displayName } from "@/features/users/lib/display-name";
+import { useIsPersonal } from "@/features/workspaces/hooks/use-permissions";
+import { teamSectionLabel } from "@/features/workspaces/lib/roles";
 import { capitalize, fmt, formatDuration, formatTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { useAppActions, useAppStore, useGetCategory, useGetMember, useMembers } from "@/store/app-store";
+import {
+  useAppActions,
+  useAppStore,
+  useGetCategory,
+  useGetMember,
+  useMembers,
+} from "@/store/app-store";
 
 const STATUS_ORDER: MemberStatus[] = ["available", "busy", "away"];
 
@@ -55,7 +61,7 @@ export function DashboardView() {
   const { openNewEvent, openDetail } = useAppActions();
   const { updateTask } = useTaskActions();
   const workspaceId = useAppStore((s) => s.activeWorkspaceId);
-  const { data: dashboard } = useDashboardQuery(workspaceId);
+  const { data: dashboard, isPending } = useDashboardQuery(workspaceId);
   const currentUser = useCurrentUser();
   const members = useMembers();
   const settings = useSettings();
@@ -64,6 +70,7 @@ export function DashboardView() {
   const { statsOf, weekDays, now } = useTeamStats();
   const categoryStats = useCategoryStats();
   const mine = dashboard?.me ?? null;
+  const isPersonal = useIsPersonal();
   const firstName = currentUser ? displayName(currentUser).split(" ")[0] : "";
 
   const today = dashboard?.today ?? [];
@@ -98,18 +105,31 @@ export function DashboardView() {
   };
   const greeting = now.getHours() < 18 ? "Bonjour" : "Bonsoir";
 
+  const header = (
+    <PageHeader
+      title={firstName ? `${greeting}, ${firstName}` : greeting}
+      description={capitalize(fmt(now, "EEEE d MMMM yyyy"))}
+      actions={
+        <Button onClick={() => openNewEvent()}>
+          <HugeiconsIcon icon={Add01Icon} />
+          <span className="hidden sm:inline">Nouvel événement</span>
+        </Button>
+      }
+    />
+  );
+
+  if (isPending) {
+    return (
+      <div className="flex min-h-full flex-col">
+        {header}
+        <DashboardBodySkeleton />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-full flex-col">
-      <PageHeader
-        title={firstName ? `${greeting}, ${firstName}` : greeting}
-        description={capitalize(fmt(now, "EEEE d MMMM yyyy"))}
-        actions={
-          <Button onClick={() => openNewEvent()}>
-            <HugeiconsIcon icon={Add01Icon} />
-            <span className="hidden sm:inline">Nouvel événement</span>
-          </Button>
-        }
-      />
+      {header}
 
       <main className="flex flex-col gap-6 p-4 md:p-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -382,7 +402,9 @@ export function DashboardView() {
           <Panel
             title="Équipe maintenant"
             description={`${team.filter((t) => t.stats.status === "available").length} disponibles sur ${members.length}`}
-            action={<SeeAll href="/team">Équipe</SeeAll>}
+            action={
+              <SeeAll href="/team">{teamSectionLabel(isPersonal)}</SeeAll>
+            }
             bodyClassName="px-3 pb-3"
           >
             <div className="mx-2 mb-3 flex h-2 gap-1">

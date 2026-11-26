@@ -8,9 +8,11 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ConversationDetails } from "@/features/chat/components/conversation-details";
+import { ConversationListSkeleton } from "@/features/chat/components/chat-skeleton";
 import { ConversationList } from "@/features/chat/components/conversation-list";
 import { MessageThread } from "@/features/chat/components/message-thread";
 import { NewConversationDialog } from "@/features/chat/components/new-conversation-dialog";
+import { useConversationsQuery } from "@/features/chat/hooks/use-chat-queries";
 import { totalUnread } from "@/features/chat/lib/chat";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
@@ -21,6 +23,11 @@ export function ChatView() {
   const conversations = useAppStore(selectConversations);
   const activeWorkspace = useAppStore(selectActiveWorkspace);
   const chatFocusId = useAppStore((s) => s.chatFocusId);
+  const conversationsQuery = useConversationsQuery(activeWorkspace.id);
+  const loading =
+    conversationsQuery.isPending ||
+    (conversations.length === 0 &&
+      (conversationsQuery.data?.conversations.length ?? 0) > 0);
   const isWide = useMediaQuery("(min-width: 1280px)");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [paneOpen, setPaneOpen] = useState(true);
@@ -72,18 +79,22 @@ export function ChatView() {
       />
 
       <div className="flex min-h-0 flex-1 gap-3 p-2 md:p-4">
-        {hasConversations && (
+        {(hasConversations || loading) && (
           <aside
             className={cn(
               "min-h-0 w-full flex-col overflow-hidden surface-card md:flex md:w-80 md:shrink-0",
               active ? "hidden" : "flex",
             )}
           >
-            <ConversationList
-              activeId={activeId}
-              onSelect={selectConversation}
-              onNew={() => setCreating(true)}
-            />
+            {loading ? (
+              <ConversationListSkeleton />
+            ) : (
+              <ConversationList
+                activeId={activeId}
+                onSelect={selectConversation}
+                onNew={() => setCreating(true)}
+              />
+            )}
           </aside>
         )}
 
@@ -93,7 +104,9 @@ export function ChatView() {
             active || !hasConversations ? "flex" : "hidden md:flex",
           )}
         >
-          {active ? (
+          {loading ? (
+            <div className="flex-1 bg-muted/30" />
+          ) : active ? (
             <MessageThread
               key={active.id}
               conversation={active}

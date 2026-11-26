@@ -14,6 +14,7 @@ export type Task = {
   dueTime?: string;
   categoryId: string;
   assigneeId?: string;
+  createdById?: string | null;
 };
 
 export type TaskColumnIconKey =
