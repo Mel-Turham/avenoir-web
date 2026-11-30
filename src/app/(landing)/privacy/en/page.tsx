@@ -8,7 +8,11 @@ export const metadata = pageMetadata({
     "What data Avenoir collects, how it is used, including Google Calendar data received from Google APIs, and how to delete it.",
   path: APP_ROUTES.privacyEn,
   locale: "en_US",
-  languages: { fr: APP_ROUTES.privacy, en: APP_ROUTES.privacyEn },
+  languages: {
+    fr: APP_ROUTES.privacy,
+    en: APP_ROUTES.privacyEn,
+    "x-default": APP_ROUTES.privacy,
+  },
 });
 
 export default function PrivacyEnPage() {

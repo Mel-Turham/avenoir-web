@@ -4,7 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/features/landing/components/reveal";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Page introuvable" };
+export const metadata: Metadata = {
+  title: "Page introuvable",
+  description: "Cette page n’existe pas ou a été déplacée.",
+  robots: { index: false, follow: true },
+};
 
 const CONTOUR_SCALES = [1, 0.86, 0.72, 0.58, 0.45, 0.32, 0.2];
 
