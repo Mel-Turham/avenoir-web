@@ -1,12 +1,22 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import { APP_ROUTES } from "@/core/config/app-routes";
+import { SITE } from "@/core/config/site";
 import { LandingView } from "@/features/landing/components/landing-view";
+import { landingStructuredData } from "@/features/landing/lib/structured-data";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Tâches, calendrier et équipe dans un seul espace",
-  description:
-    "Avenoir rassemble votre semaine, vos priorités et votre équipe dans une seule application.",
-};
+export const metadata = pageMetadata({
+  title: SITE.title,
+  description: SITE.description,
+  path: APP_ROUTES.home,
+  absoluteTitle: true,
+});
 
 export default function LandingPage() {
-  return <LandingView />;
+  return (
+    <>
+      <JsonLd data={landingStructuredData} />
+      <LandingView />
+    </>
+  );
 }
