@@ -3,14 +3,13 @@
 import { Add01Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ThemedImage } from "@/components/themed-image";
 import { Reveal } from "@/features/landing/components/reveal";
 import { cn } from "@/lib/utils";
@@ -37,11 +36,14 @@ function FeatureRow({
   open: boolean;
   onToggle: () => void;
 }) {
+  const panelId = useId();
+
   return (
     <li>
       <button
         type="button"
         aria-expanded={open}
+        aria-controls={panelId}
         onClick={onToggle}
         className="group flex items-center gap-2 py-1.5 text-left text-base text-muted-foreground transition-colors hover:text-foreground aria-expanded:text-foreground"
       >
@@ -54,19 +56,16 @@ function FeatureRow({
           )}
         />
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.p
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: EASE_APPLE }}
-            className="max-w-sm overflow-hidden text-sm leading-6 text-muted-foreground"
-          >
-            <span className="block pb-2">{item.description}</span>
-          </motion.p>
-        )}
-      </AnimatePresence>
+      <motion.p
+        id={panelId}
+        initial={false}
+        animate={open ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+        transition={{ duration: 0.22, ease: EASE_APPLE }}
+        inert={!open}
+        className="max-w-sm overflow-hidden text-sm leading-6 text-muted-foreground"
+      >
+        <span className="block pb-2">{item.description}</span>
+      </motion.p>
     </li>
   );
 }

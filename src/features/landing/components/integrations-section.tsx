@@ -4,6 +4,7 @@ import { useInView } from "motion/react";
 import { type ReactNode, useRef } from "react";
 import { Logo } from "@/components/brand/logo";
 import { ThemedImage } from "@/components/themed-image";
+import { Badge } from "@/components/ui/badge";
 import { Apple } from "@/components/ui/svgs/apple";
 import { AppleDark } from "@/components/ui/svgs/appleDark";
 import { GoogleCalendar } from "@/components/ui/svgs/googleCalendar";
@@ -21,24 +22,28 @@ const logoClass = "size-7";
 const INTEGRATIONS: {
   label: string;
   detail: string;
+  available: boolean;
   y: number;
   logo: ReactNode;
 }[] = [
   {
     label: "Google Calendar",
     detail: "Vos agendas Google",
+    available: true,
     y: ROW_CENTER,
     logo: <GoogleCalendar className={logoClass} />,
   },
   {
     label: "Microsoft Outlook",
     detail: "Vos agendas Outlook",
+    available: false,
     y: MIDDLE,
     logo: <MicrosoftOutlook className={logoClass} />,
   },
   {
     label: "Apple Calendar",
     detail: "Vos événements iCloud",
+    available: false,
     y: STAGE_HEIGHT - ROW_CENTER,
     logo: (
       <>
@@ -96,7 +101,7 @@ function Stage() {
       />
 
       <ul className="grid w-full gap-3 lg:w-80 lg:shrink-0 lg:gap-4">
-        {INTEGRATIONS.map(({ label, detail, logo }) => (
+        {INTEGRATIONS.map(({ label, detail, available, logo }) => (
           <li
             key={label}
             className="flex h-20 items-center gap-3 rounded-xl border bg-background px-4 transition-colors hover:bg-muted lg:h-28"
@@ -110,9 +115,13 @@ function Stage() {
                 {detail}
               </span>
             </span>
-            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              Bientôt
-            </span>
+            {available ? (
+              <Badge>Disponible</Badge>
+            ) : (
+              <Badge variant="secondary" className="text-muted-foreground">
+                Bientôt
+              </Badge>
+            )}
           </li>
         ))}
       </ul>
@@ -176,8 +185,8 @@ export function IntegrationsSection() {
             Intégrations et calendriers
           </h2>
           <p className="max-w-xl text-xl leading-8 text-foreground/80 sm:text-2xl sm:leading-9">
-            Connectez Google Calendar, Outlook et Apple Calendar pour tout
-            retrouver dans une seule vue de votre semaine.
+            Connectez Google Calendar pour tout retrouver dans une seule vue
+            de votre semaine. Outlook et Apple Calendar arrivent bientôt.
           </p>
         </Reveal>
 
