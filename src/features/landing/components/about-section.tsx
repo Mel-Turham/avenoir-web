@@ -127,9 +127,6 @@ export function AboutSection() {
       <div className="mx-auto max-w-[86rem] px-4 sm:px-6">
         <h2 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
           À propos d’Avenoir
-          <span className="block text-muted-foreground" lang="en">
-            About Avenoir
-          </span>
         </h2>
         <div className="mt-12 grid gap-5 lg:grid-cols-2">
           {BLOCKS.map((block) => (

@@ -1,5 +1,6 @@
 export const SITE = {
   name: "Avenoir",
+  descriptor: "Avenoir, application de planification",
   url: (
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://avenoir.melturham.me"
   ).replace(/\/$/, ""),
