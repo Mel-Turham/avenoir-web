@@ -49,12 +49,18 @@ const FIGURES = [
 const SECTIONS: FeatureSectionProps[] = [
   {
     id: "calendrier",
-    title: ["Calendrier", "et planning"],
+    title: ["Calendrier", "d’équipe"],
     description:
       "Passez du jour au mois en un clic. Cliquez sur un créneau pour créer un événement et faites-le glisser pour le déplacer au quart d’heure près.",
-    main: { name: "calendar-month", width: 2880, height: 2000 },
+    main: {
+      name: "calendar-month",
+      width: 2880,
+      height: 2000,
+      alt: "Vue mois du calendrier Avenoir avec les événements colorés par catégorie",
+    },
     overlay: {
       name: "event-dialog",
+      alt: "Fenêtre de création d’un événement dans Avenoir",
       width: 1024,
       height: 1480,
       className: "w-[58%] sm:w-[400px]",
@@ -94,12 +100,18 @@ const SECTIONS: FeatureSectionProps[] = [
   },
   {
     id: "taches",
-    title: ["Tâches", "et priorités"],
+    title: ["Gestion", "des tâches"],
     description:
       "Suivez votre travail en tableau ou en liste. Priorités, échéances et responsables restent visibles, sans ouvrir chaque tâche.",
-    main: { name: "tasks", width: 2320, height: 1800 },
+    main: {
+      name: "tasks",
+      width: 2320,
+      height: 1800,
+      alt: "Tableau des tâches Avenoir organisé en colonnes avec priorités et échéances",
+    },
     overlay: {
       name: "task-detail",
+      alt: "Détail d’une tâche Avenoir avec responsable, priorité et échéance",
       width: 892,
       height: 1964,
       className: "w-[58%] sm:w-[400px]",
@@ -138,12 +150,18 @@ const SECTIONS: FeatureSectionProps[] = [
   },
   {
     id: "equipe",
-    title: ["Équipe", "et charge"],
+    title: ["Charge", "de l’équipe"],
     description:
       "Voyez qui est disponible maintenant et la charge de chacun sur la semaine, avant de planifier quoi que ce soit.",
-    main: { name: "team-page", width: 3000, height: 1600 },
+    main: {
+      name: "team-page",
+      width: 3000,
+      height: 1600,
+      alt: "Page équipe d’Avenoir avec la disponibilité et la charge de chaque membre",
+    },
     overlay: {
       name: "member-sheet",
+      alt: "Fiche d’un membre de l’équipe avec ses horaires et ses prochains événements",
       width: 892,
       height: 2164,
       className: "w-[58%] sm:w-[400px]",
@@ -183,12 +201,18 @@ const SECTIONS: FeatureSectionProps[] = [
   },
   {
     id: "espaces",
-    title: ["Espaces", "et organisation"],
+    title: ["Espaces", "de travail"],
     description:
       "Gardez un espace personnel et créez-en d’autres pour vos équipes. Des catégories en couleur montrent où part votre temps.",
-    main: { name: "categories", width: 2320, height: 1800 },
+    main: {
+      name: "categories",
+      width: 2320,
+      height: 1800,
+      alt: "Catégories en couleur et répartition du temps de la semaine dans Avenoir",
+    },
     overlay: {
       name: "workspaces",
+      alt: "Sélecteur d’espaces de travail personnel et d’équipe",
       width: 576,
       height: 488,
       className: "top-10! bottom-auto! w-[70%] rounded-xl sm:w-[400px]",
@@ -239,13 +263,13 @@ export function LandingView() {
         <section className="py-20 lg:py-32">
           <div className="mx-auto max-w-[86rem] px-4 sm:px-6">
             <Reveal>
-              <p className="max-w-5xl text-3xl leading-[1.15] font-semibold tracking-[-0.03em] sm:text-5xl">
+              <h2 className="max-w-5xl text-3xl leading-[1.15] font-semibold tracking-[-0.03em] sm:text-5xl">
                 Un seul espace pour votre semaine.{" "}
                 <span className="text-muted-foreground">
                   Avenoir réunit ce qui était éparpillé, pour que vous sachiez à
                   tout moment quoi faire ensuite.
                 </span>
-              </p>
+              </h2>
             </Reveal>
             <div className="mt-16 grid gap-12 md:grid-cols-3 md:gap-0 lg:mt-24">
               {FIGURES.map(({ fig, Illustration, title, description }) => (

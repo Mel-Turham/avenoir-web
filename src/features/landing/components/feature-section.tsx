@@ -22,8 +22,14 @@ export type FeatureSectionProps = {
   id: string;
   title: [string, string];
   description: string;
-  main: { name: string; width: number; height: number };
-  overlay: { name: string; width: number; height: number; className: string };
+  main: { name: string; width: number; height: number; alt: string };
+  overlay: {
+    name: string;
+    width: number;
+    height: number;
+    alt: string;
+    className: string;
+  };
   features: FeatureItem[];
 };
 
@@ -92,14 +98,13 @@ function LayeredVisual({
     <Reveal delay={0.08}>
       <div
         ref={visualRef}
-        aria-hidden="true"
         className="relative mt-14 h-[24rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_72%,transparent)] sm:h-[36rem] lg:h-[42rem]"
       >
         <div className="absolute inset-0 [mask-image:linear-gradient(to_right,black_70%,transparent)]">
           <ThemedImage
             lightSrc={`/landing/${main.name}-light.webp`}
             darkSrc={`/landing/${main.name}-dark.webp`}
-            alt=""
+            alt={main.alt}
             width={main.width}
             height={main.height}
             sizes="1100px"
@@ -116,7 +121,7 @@ function LayeredVisual({
           <ThemedImage
             lightSrc={`/landing/${overlay.name}-light.webp`}
             darkSrc={`/landing/${overlay.name}-dark.webp`}
-            alt=""
+            alt={overlay.alt}
             width={overlay.width}
             height={overlay.height}
             sizes="460px"

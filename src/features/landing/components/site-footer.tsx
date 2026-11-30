@@ -1,22 +1,13 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand/logo";
 import { APP_ROUTES } from "@/core/config/app-routes";
+import { FooterAppLinks } from "@/features/landing/components/footer-app-links";
 import { SITE_NAV } from "@/features/landing/components/site-header";
 
 const FOOTER = [
   {
     title: "Produit",
     links: SITE_NAV,
-  },
-  {
-    title: "Application",
-    links: [
-      { href: APP_ROUTES.dashboard, label: "Tableau de bord" },
-      { href: APP_ROUTES.calendar, label: "Calendrier" },
-      { href: APP_ROUTES.tasks, label: "Tâches" },
-      { href: APP_ROUTES.team, label: "Équipe" },
-      { href: APP_ROUTES.settings, label: "Paramètres" },
-    ],
   },
   {
     title: "Compte",
@@ -69,6 +60,7 @@ export function SiteFooter() {
                 </ul>
               </div>
             ))}
+            <FooterAppLinks />
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t py-5 text-sm text-muted-foreground">
