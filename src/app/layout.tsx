@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import { MotionProvider } from "@/components/motion-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sileo";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE } from "@/core/config/site";
 import { QueryProvider } from "@/core/providers/query-provider";
 import { AuthSessionProvider } from "@/features/auth/components/auth-session-provider";
 import "./globals.css";
@@ -17,14 +18,55 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  applicationName: SITE.name,
   title: {
-    default: "Avenoir",
-    template: "%s · Avenoir",
+    default: SITE.title,
+    template: `%s · ${SITE.name}`,
   },
-  description: "Planifiez votre semaine et celle de votre équipe.",
+  description: SITE.description,
+  keywords: [...SITE.keywords],
+  authors: [SITE.author],
+  creator: SITE.author.name,
+  publisher: SITE.name,
+  category: "productivity",
+  formatDetection: { telephone: false, email: false, address: false },
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: SITE.locale,
+    url: "/",
+    title: SITE.title,
+    description: SITE.description,
+    images: [SITE.ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.title,
+    description: SITE.description,
+    images: [SITE.ogImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#161618" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

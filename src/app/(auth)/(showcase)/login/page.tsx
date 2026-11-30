@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { APP_ROUTES } from "@/core/config/app-routes";
 import { AuthLink } from "@/features/auth/components/auth-parts";
 import { AuthSimpleScreen } from "@/features/auth/components/auth-simple-screen";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { OAuthErrorToast } from "@/features/auth/components/oauth-error-toast";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Connexion" };
+export const metadata = pageMetadata({
+  title: "Connexion",
+  description:
+    "Connectez-vous à Avenoir pour retrouver votre calendrier, vos tâches et votre équipe.",
+  path: APP_ROUTES.auth.login,
+});
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
