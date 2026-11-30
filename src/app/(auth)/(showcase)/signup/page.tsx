@@ -1,10 +1,15 @@
-import type { Metadata } from "next";
 import { APP_ROUTES } from "@/core/config/app-routes";
 import { AuthLink } from "@/features/auth/components/auth-parts";
 import { AuthSimpleScreen } from "@/features/auth/components/auth-simple-screen";
 import { SignupForm } from "@/features/auth/components/signup-form";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Créer un compte" };
+export const metadata = pageMetadata({
+  title: "Créer un compte",
+  description:
+    "Créez votre compte Avenoir et organisez votre semaine, vos tâches et votre équipe.",
+  path: APP_ROUTES.auth.signup,
+});
 
 export default function SignupPage() {
   return (
