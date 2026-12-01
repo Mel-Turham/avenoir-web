@@ -1,4 +1,12 @@
 import { SITE, siteUrl } from "@/core/config/site";
+import { LEGAL } from "@/features/legal/legal.constants";
+
+const PRODUCT_TERMS = [
+  "calendrier",
+  "gestion des tâches",
+  "planning d’équipe",
+  "espaces de travail",
+];
 
 export const landingStructuredData = {
   "@context": "https://schema.org",
@@ -11,6 +19,13 @@ export const landingStructuredData = {
       url: SITE.url,
       logo: siteUrl("/brand/logo-512.png"),
       founder: { "@type": "Person", name: SITE.author.name },
+      knowsAbout: PRODUCT_TERMS,
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: LEGAL.contactEmail,
+        availableLanguage: ["French", "English"],
+      },
     },
     {
       "@type": "WebSite",
@@ -29,6 +44,7 @@ export const landingStructuredData = {
       description: SITE.description,
       applicationCategory: "BusinessApplication",
       applicationSubCategory: "Calendrier et gestion de tâches",
+      keywords: PRODUCT_TERMS.join(", "),
       operatingSystem: "Web",
       inLanguage: "fr-FR",
       image: siteUrl(SITE.ogImage.url),
