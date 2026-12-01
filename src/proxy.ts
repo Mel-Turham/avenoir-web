@@ -11,9 +11,17 @@ import {
   settingsRoute,
 } from "@/core/config/app-routes";
 import { SESSION_COOKIE } from "@/core/config/session-cookie";
+import { markdownFor } from "@/features/agents/lib/markdown-response";
 
 export function proxy(request: NextRequest) {
   const { pathname, search, searchParams } = request.nextUrl;
+  const markdown = markdownFor(
+    request.method,
+    pathname,
+    request.headers.get("accept"),
+  );
+  if (markdown) return markdown;
+
   const hasSession = request.cookies.has(SESSION_COOKIE.name);
 
   if (isProtectedRoute(pathname) && !hasSession) {
@@ -40,6 +48,10 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    {
+      source: "/((?!_next/|api/|ingest/|monitoring|.*\\..*).*)",
+      has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
+    },
     "/dashboard/:path*",
     "/tasks/:path*",
     "/calendar/:path*",
