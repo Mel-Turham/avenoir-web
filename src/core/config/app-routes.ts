@@ -15,6 +15,7 @@ export const APP_ROUTES = {
     login: "/login",
     signup: "/signup",
     forgotPassword: "/forgot-password",
+    forgotPasswordSent: "/forgot-password/sent",
     verifyOtp: "/verify-otp",
     resetPassword: "/reset-password",
     resetPasswordSuccess: "/reset-password/success",
@@ -71,6 +72,23 @@ export const matchesRoute = (pathname: string, routes: readonly string[]) =>
 
 export const isProtectedRoute = (pathname: string) =>
   matchesRoute(pathname, PROTECTED_ROUTES);
+
+const PUBLIC_PAGES: readonly string[] = [
+  APP_ROUTES.home,
+  APP_ROUTES.privacy,
+  APP_ROUTES.privacyEn,
+  APP_ROUTES.terms,
+  APP_ROUTES.invitationAccept,
+  ...Object.values(APP_ROUTES.auth),
+];
+
+export const isKnownRoute = (pathname: string) => {
+  const path =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+  return PUBLIC_PAGES.includes(path) || isProtectedRoute(path);
+};
 
 export const isGuestRoute = (pathname: string) =>
   pathname !== APP_ROUTES.auth.resetPasswordSuccess &&

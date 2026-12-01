@@ -8,6 +8,17 @@ const POSTHOG_ASSETS_HOST = POSTHOG_HOST.replace(
   "://us-assets.i.",
 ).replace("://eu.i.", "://eu-assets.i.");
 
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), geolocation=(), microphone=(self), payment=()",
+  },
+];
+
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
@@ -16,6 +27,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   skipTrailingSlashRedirect: true,
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
   images: {
     qualities: [75, 100],
     remotePatterns: [

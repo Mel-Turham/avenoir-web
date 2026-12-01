@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { APP_ROUTES } from "@/core/config/app-routes";
+import { LANDING_ABOUT } from "@/features/landing/lib/landing-content";
 
 const LINK =
   "font-medium text-foreground underline underline-offset-4 decoration-foreground/30 transition-colors hover:decoration-foreground";
@@ -20,13 +21,7 @@ const BLOCKS: Block[] = [
     lang: "fr",
     label: "Français",
     title: "À quoi sert Avenoir",
-    purpose: (
-      <>
-        Avenoir est une application de planification. Elle réunit votre
-        calendrier, vos tâches et la messagerie de votre équipe dans un seul
-        espace, pour organiser votre semaine et savoir quoi faire ensuite.
-      </>
-    ),
+    purpose: <>{LANDING_ABOUT.purpose}</>,
     googleTitle: "Ce que fait Avenoir avec votre compte Google",
     google: [
       <>
@@ -77,8 +72,8 @@ const BLOCKS: Block[] = [
     purpose: (
       <>
         Avenoir is a planning app. It brings your calendar, your tasks and your
-        team’s messages into one place, so you can organize your week and
-        always know what to do next.
+        team’s messages into one place, so you can organize your week and always
+        know what to do next.
       </>
     ),
     googleTitle: "How Avenoir uses your Google Account",
@@ -126,10 +121,7 @@ export function AboutSection() {
     <section id="a-propos" className="scroll-mt-16 border-t py-20 lg:py-28">
       <div className="mx-auto max-w-[86rem] px-4 sm:px-6">
         <h2 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
-          À propos d’Avenoir
-          <span className="block text-muted-foreground" lang="en">
-            About Avenoir
-          </span>
+          {LANDING_ABOUT.title}
         </h2>
         <div className="mt-12 grid gap-5 lg:grid-cols-2">
           {BLOCKS.map((block) => (

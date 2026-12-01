@@ -10,6 +10,10 @@ import { AppleDark } from "@/components/ui/svgs/appleDark";
 import { GoogleCalendar } from "@/components/ui/svgs/googleCalendar";
 import { MicrosoftOutlook } from "@/components/ui/svgs/microsoftOutlook";
 import { Reveal } from "@/features/landing/components/reveal";
+import {
+  LANDING_INTEGRATION_BENEFITS,
+  LANDING_INTEGRATIONS,
+} from "@/features/landing/lib/landing-content";
 
 const STAGE_HEIGHT = 368;
 const ROW_CENTER = 56;
@@ -19,55 +23,24 @@ const MIDDLE = STAGE_HEIGHT / 2;
 
 const logoClass = "size-7";
 
-const INTEGRATIONS: {
-  label: string;
-  detail: string;
-  available: boolean;
-  y: number;
-  logo: ReactNode;
-}[] = [
-  {
-    label: "Google Calendar",
-    detail: "Vos agendas Google",
-    available: true,
-    y: ROW_CENTER,
-    logo: <GoogleCalendar className={logoClass} />,
-  },
-  {
-    label: "Microsoft Outlook",
-    detail: "Vos agendas Outlook",
-    available: false,
-    y: MIDDLE,
-    logo: <MicrosoftOutlook className={logoClass} />,
-  },
-  {
-    label: "Apple Calendar",
-    detail: "Vos événements iCloud",
-    available: false,
-    y: STAGE_HEIGHT - ROW_CENTER,
-    logo: (
-      <>
-        <Apple className={`${logoClass} dark:hidden`} />
-        <AppleDark className={`hidden dark:block ${logoClass}`} />
-      </>
-    ),
-  },
-];
+const LOGOS: Record<string, ReactNode> = {
+  "Google Calendar": <GoogleCalendar className={logoClass} />,
+  "Microsoft Outlook": <MicrosoftOutlook className={logoClass} />,
+  "Apple Calendar": (
+    <>
+      <Apple className={`${logoClass} dark:hidden`} />
+      <AppleDark className={`hidden dark:block ${logoClass}`} />
+    </>
+  ),
+};
 
-const BENEFITS = [
-  {
-    title: "Un seul agenda",
-    description: "Vos rendez-vous externes rejoignent votre semaine Avenoir.",
-  },
-  {
-    title: "À côté de vos tâches",
-    description: "Événements et tâches se lisent dans la même grille.",
-  },
-  {
-    title: "Votre équipe au courant",
-    description: "La disponibilité de chacun suit son calendrier.",
-  },
-];
+const ROWS = [ROW_CENTER, MIDDLE, STAGE_HEIGHT - ROW_CENTER];
+
+const INTEGRATIONS = LANDING_INTEGRATIONS.items.map((item, index) => ({
+  ...item,
+  y: ROWS[index],
+  logo: LOGOS[item.label],
+}));
 
 function FlowLine({ d, delay }: { d: string; delay: number }) {
   return (
@@ -182,11 +155,10 @@ export function IntegrationsSection() {
       <div className="mx-auto max-w-[86rem] px-4 sm:px-6">
         <Reveal className="grid gap-6 lg:grid-cols-2">
           <h2 className="text-4xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl lg:whitespace-nowrap">
-            Intégrations et calendriers
+            {LANDING_INTEGRATIONS.title}
           </h2>
           <p className="max-w-xl text-xl leading-8 text-foreground/80 sm:text-2xl sm:leading-9">
-            Connectez Google Calendar pour tout retrouver dans une seule vue
-            de votre semaine. Outlook et Apple Calendar arrivent bientôt.
+            {LANDING_INTEGRATIONS.description}
           </p>
         </Reveal>
 
@@ -197,7 +169,7 @@ export function IntegrationsSection() {
         </Reveal>
 
         <div className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-0">
-          {BENEFITS.map((benefit) => (
+          {LANDING_INTEGRATION_BENEFITS.map((benefit) => (
             <div
               key={benefit.title}
               className="sm:border-l sm:px-8 sm:first:border-l-0 sm:first:pl-0"
