@@ -12,33 +12,22 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { ThemedImage } from "@/components/themed-image";
 import { Reveal } from "@/features/landing/components/reveal";
+import type {
+  LandingFeature,
+  LandingSection,
+} from "@/features/landing/lib/landing-content";
 import { cn } from "@/lib/utils";
 
 const EASE_APPLE = [0.23, 1, 0.32, 1] as const;
 
-export type FeatureItem = { title: string; description: string };
-
-export type FeatureSectionProps = {
-  id: string;
-  title: [string, string];
-  description: string;
-  main: { name: string; width: number; height: number; alt: string };
-  overlay: {
-    name: string;
-    width: number;
-    height: number;
-    alt: string;
-    className: string;
-  };
-  features: FeatureItem[];
-};
+export type FeatureSectionProps = LandingSection;
 
 function FeatureRow({
   item,
   open,
   onToggle,
 }: {
-  item: FeatureItem;
+  item: LandingFeature;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -65,7 +54,9 @@ function FeatureRow({
       <motion.p
         id={panelId}
         initial={false}
-        animate={open ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+        animate={
+          open ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }
+        }
         transition={{ duration: 0.22, ease: EASE_APPLE }}
         inert={!open}
         className="max-w-sm overflow-hidden text-sm leading-6 text-muted-foreground"

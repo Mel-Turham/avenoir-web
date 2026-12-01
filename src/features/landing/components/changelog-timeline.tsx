@@ -1,41 +1,15 @@
 "use client";
 
 import { motion } from "motion/react";
+import { LANDING_CHANGELOG } from "@/features/landing/lib/landing-content";
 import { cn } from "@/lib/utils";
 
 const EASE_APPLE = [0.23, 1, 0.32, 1] as const;
 
-const ENTRIES = [
-  {
-    title: "Tâches dans le calendrier",
-    description:
-      "Vos tâches datées s’affichent dans la grille. Cochez-les ou déplacez-les directement.",
-    date: "OCT. 2026",
-  },
-  {
-    title: "Espaces de travail",
-    description:
-      "Un espace personnel et d’autres par contexte, chacun avec ses propres données.",
-    date: "OCT. 2026",
-  },
-  {
-    title: "Nouveau thème sombre",
-    description:
-      "Une palette repensée, plus de hiérarchie et des couleurs d’événements plus lisibles.",
-    date: "OCT. 2026",
-  },
-  {
-    title: "Tableau et liste",
-    description:
-      "Suivez vos tâches en colonnes ou en liste, avec filtres et glisser-déposer.",
-    date: "OCT. 2026",
-  },
-];
-
 export function ChangelogTimeline() {
   return (
     <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
-      {ENTRIES.map((entry, index) => (
+      {LANDING_CHANGELOG.map((entry, index) => (
         <li key={entry.title} className="lg:pr-8">
           <div className="flex items-center gap-3">
             <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted">

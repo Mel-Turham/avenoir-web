@@ -10,6 +10,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { HeroTitle } from "@/features/landing/components/hero-title";
 import { CtaAuthActions } from "@/features/landing/components/landing-auth-actions";
 import { Reveal } from "@/features/landing/components/reveal";
+import { LANDING_HERO } from "@/features/landing/lib/landing-content";
 
 const LaserFlow = dynamic(
   () => import("@/components/laser-flow").then((mod) => mod.LaserFlow),
@@ -59,8 +60,7 @@ export function HeroSection() {
         >
           <div>
             <p className="max-w-xl text-lg leading-7 text-muted-foreground">
-              L’application gratuite qui réunit vos événements, vos tâches et
-              votre équipe, synchronisée avec Google Calendar.
+              {LANDING_HERO.description}
             </p>
             <CtaAuthActions />
           </div>
