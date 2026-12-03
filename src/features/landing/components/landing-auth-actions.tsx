@@ -7,10 +7,7 @@ import { useHasSession } from "@/features/auth/hooks/use-session";
 
 function OpenAppButton() {
   return (
-    <Button
-      render={<Link href={APP_ROUTES.dashboard} />}
-      nativeButton={false}
-    >
+    <Button render={<Link href={APP_ROUTES.dashboard} />} nativeButton={false}>
       Ouvrir Avenoir
     </Button>
   );
@@ -30,7 +27,7 @@ export function HeaderAuthActions() {
   return (
     <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
       <Button
-        variant="ghost"
+        variant="outline"
         render={<Link href={APP_ROUTES.auth.login} />}
         nativeButton={false}
         className="px-2 sm:px-3.5"
