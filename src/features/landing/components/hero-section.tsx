@@ -6,10 +6,10 @@ import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { useRef } from "react";
 import { ThemedImage } from "@/components/themed-image";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { HeroTitle } from "@/features/landing/components/hero-title";
 import { Reveal } from "@/features/landing/components/reveal";
 import { LANDING_HERO } from "@/features/landing/lib/landing-content";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 const LaserFlow = dynamic(
   () => import("@/components/laser-flow").then((mod) => mod.LaserFlow),
@@ -41,13 +41,13 @@ export function HeroSection() {
             dots={0.3}
             pulse={0.4}
             speed={0.6}
-            mouseInteraction={false}
-            intro={false}
+            mouseInteraction={true}
+            intro={true}
             theme={resolvedTheme === "light" ? "light" : "dark"}
           />
         </div>
       )}
-      <div className="relative mx-auto max-w-[86rem] px-4 sm:px-6">
+      <div className="relative mx-auto max-w-344 px-4 sm:px-6">
         <div className="pt-16 sm:pt-24 lg:pt-28">
           <HeroTitle />
         </div>
@@ -78,7 +78,7 @@ export function HeroSection() {
         <Reveal
           immediate
           delay={0.45}
-          className="mt-14 [mask-image:linear-gradient(to_bottom,black_60%,transparent_98%)] sm:mt-20"
+          className="mt-14 mask-[linear-gradient(to_bottom,black_60%,transparent_98%)] sm:mt-20"
         >
           <div ref={surfaceRef} className="surface-shell rounded-b-none">
             <ThemedImage
