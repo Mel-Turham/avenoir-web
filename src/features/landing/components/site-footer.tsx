@@ -1,22 +1,25 @@
+import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { Brand } from "@/components/brand/logo";
+import { Brand, Logo } from "@/components/brand/logo";
 import { APP_ROUTES } from "@/core/config/app-routes";
 import { FooterAppLinks } from "@/features/landing/components/footer-app-links";
-import { SITE_NAV } from "@/features/landing/components/site-header";
+import { FooterColumn } from "@/features/landing/components/footer-column";
 
-const FOOTER = [
-  {
-    title: "Produit",
-    links: SITE_NAV,
-  },
-  {
-    title: "Compte",
-    links: [
-      { href: APP_ROUTES.auth.login, label: "Se connecter" },
-      { href: APP_ROUTES.auth.signup, label: "Créer un compte" },
-      { href: APP_ROUTES.auth.forgotPassword, label: "Mot de passe oublié" },
-    ],
-  },
+const PRODUCT_LINKS = [
+  { href: "/#calendrier", label: "Calendrier" },
+  { href: "/#taches", label: "Tâches" },
+  { href: "/#espaces", label: "Espaces" },
+];
+
+const COLLABORATION_LINKS = [
+  { href: "/#equipe", label: "Équipe" },
+  { href: "/#integrations", label: "Intégrations" },
+];
+
+const DISCOVER_LINKS = [
+  { href: "/#a-propos", label: "À propos" },
+  { href: "/#nouveautes", label: "Nouveautés" },
 ];
 
 const LEGAL_LINKS = [
@@ -27,10 +30,10 @@ const LEGAL_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-sidebar">
+    <footer className="relative overflow-hidden border-t bg-sidebar">
       <div className="mx-auto max-w-[86rem] px-4 sm:px-6">
-        <div className="grid gap-10 py-10 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
-          <div>
+        <div className="grid gap-12 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div className="max-w-sm">
             <Link
               href={APP_ROUTES.home}
               aria-label="Avenoir, accueil"
@@ -38,46 +41,54 @@ export function SiteFooter() {
             >
               <Brand size={36} nameClassName="text-2xl" />
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">
-              Moins de bruit. Plus d’avance.
+            <p className="mt-5 text-[15px] leading-6 text-muted-foreground">
+              Événements, tâches et équipe, réunis dans un seul espace. Moins
+              de bruit, plus d’avance.
             </p>
+            <Link
+              href="/#nouveautes"
+              className="group mt-6 inline-flex items-center gap-2 rounded-full border bg-background py-1 pr-3 pl-1 text-sm shadow-shell transition-colors duration-200 ease-apple hover:border-system-blue/40"
+            >
+              <span className="rounded-full bg-system-blue/12 px-2 py-0.5 text-xs font-medium text-system-blue-text">
+                Nouveau
+              </span>
+              <span className="text-muted-foreground transition-colors group-hover:text-foreground">
+                Tâches dans le calendrier
+              </span>
+              <HugeiconsIcon
+                icon={ArrowRight02Icon}
+                className="size-3.5 text-muted-foreground transition-transform duration-200 ease-apple group-hover:translate-x-0.5"
+              />
+            </Link>
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-3">
-            {FOOTER.map((column) => (
-              <div key={column.title}>
-                <p className="text-sm font-semibold">{column.title}</p>
-                <ul className="mt-3 grid gap-2 text-sm text-muted-foreground">
-                  {column.links.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="transition-colors hover:text-foreground"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+            <FooterColumn title="Produit" links={PRODUCT_LINKS} />
+            <FooterColumn title="Collaboration" links={COLLABORATION_LINKS} />
+            <FooterColumn title="Découvrir" links={DISCOVER_LINKS} />
             <FooterAppLinks />
+            <FooterColumn title="Légal" links={LEGAL_LINKS} />
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t py-5 text-sm text-muted-foreground">
-          <p>© 2026 Avenoir</p>
-          <nav aria-label="Informations légales" className="flex gap-5">
-            {LEGAL_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+
+        <div
+          aria-hidden="true"
+          className="footer-emboss mt-10 flex items-center gap-[0.12em] text-[min(21.5vw,20.25rem)] leading-none font-semibold tracking-[-0.055em] select-none sm:mt-14"
+        >
+          <Logo
+            variant="mark"
+            className="h-[0.72em] w-auto text-current"
+          />
+          <span className="-translate-y-[0.02em]">Avenoir</span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 pb-6 text-sm text-muted-foreground">
+          <p>© 2026 Avenoir. Tous droits réservés.</p>
+          <p>Conçu pour avancer, une journée à la fois.</p>
         </div>
       </div>
+
+      <div aria-hidden="true" className="footer-band h-20 sm:h-28" />
     </footer>
   );
 }

@@ -361,6 +361,63 @@
     linear-gradient(to bottom, var(--sidebar), var(--background) 58%);
 }
 
+@utility footer-emboss {
+  color: color-mix(in oklab, var(--foreground) 3%, var(--sidebar));
+  filter: drop-shadow(-1px -1px 0 rgb(255 255 255 / 0.95))
+    drop-shadow(1px 2px 1.5px rgb(0 0 0 / 0.09));
+
+  .dark & {
+    color: color-mix(in oklab, var(--foreground) 4%, var(--sidebar));
+    filter: drop-shadow(-1px -1px 0 rgb(255 255 255 / 0.07))
+      drop-shadow(1px 2px 1.5px rgb(0 0 0 / 0.7));
+  }
+}
+
+@utility footer-band {
+  position: relative;
+  background:
+    radial-gradient(
+      40% 90% at 10% 100%,
+      color-mix(in oklab, var(--system-blue) 55%, white),
+      transparent 70%
+    ),
+    radial-gradient(45% 110% at 35% 100%, var(--system-blue), transparent 70%),
+    radial-gradient(
+      40% 100% at 62% 100%,
+      color-mix(in oklab, var(--system-blue) 70%, white),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 110% at 90% 100%,
+      color-mix(in oklab, var(--system-blue) 85%, black),
+      transparent 70%
+    );
+  mask-image: linear-gradient(to bottom, transparent, black 65%);
+  opacity: 0.9;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      100deg,
+      transparent 0 56px,
+      rgb(255 255 255 / 0.55) 56px 57px,
+      transparent 57px 60px
+    );
+    backdrop-filter: blur(10px);
+  }
+
+  .dark &::after {
+    background: repeating-linear-gradient(
+      100deg,
+      transparent 0 56px,
+      rgb(255 255 255 / 0.28) 56px 57px,
+      transparent 57px 60px
+    );
+  }
+}
+
 @utility surface-shell {
   border: 1px solid color-mix(in oklab, var(--foreground) 5%, transparent);
   border-radius: var(--radius-3xl);
