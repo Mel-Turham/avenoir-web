@@ -1,7 +1,5 @@
 "use client";
 
-import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { APP_ROUTES } from "@/core/config/app-routes";
@@ -53,34 +51,11 @@ export function HeaderAuthActions() {
 export function CtaAuthActions() {
   const hasSession = useHasSession();
 
-  if (hasSession) {
-    return (
-      <div className="mt-8 flex flex-wrap gap-3">
-        <OpenAppButton />
-      </div>
-    );
-  }
+  if (!hasSession) return null;
 
   return (
     <div className="mt-8 flex flex-wrap gap-3">
-      <Button
-        render={<Link href={APP_ROUTES.auth.signup} />}
-        nativeButton={false}
-        className="group"
-      >
-        Créer un compte
-        <HugeiconsIcon
-          icon={ArrowRight02Icon}
-          className="transition-transform duration-200 ease-apple group-hover:translate-x-0.5"
-        />
-      </Button>
-      <Button
-        variant="outline"
-        render={<Link href={APP_ROUTES.auth.login} />}
-        nativeButton={false}
-      >
-        Se connecter
-      </Button>
+      <OpenAppButton />
     </div>
   );
 }
