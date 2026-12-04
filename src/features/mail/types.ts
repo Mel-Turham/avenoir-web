@@ -9,6 +9,7 @@ export type MailSummary = {
   subject: string;
   preview: string;
   from: MailAddress | null;
+  senderLogo: string | null;
   to: MailAddress[];
   receivedAt: string | null;
   sentAt: string | null;

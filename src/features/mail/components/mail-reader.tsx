@@ -36,10 +36,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { UserAvatar } from "@/components/user-avatar";
 import { ApiError } from "@/core/api/api-error";
 import { MailAttachments } from "@/features/mail/components/mail-attachments";
 import { MailBody } from "@/features/mail/components/mail-body";
+import { SenderAvatar } from "@/features/mail/components/sender-avatar";
 import {
   accountAddress,
   addressLabel,
@@ -240,9 +240,9 @@ export function MailReader({
           </h1>
 
           <header className="flex items-start gap-3">
-            <UserAvatar
-              seed={message.from?.email ?? message.id}
-              name={addressLabel(message.from)}
+            <SenderAvatar
+              address={message.from}
+              logo={message.senderLogo}
               size="lg"
             />
             <div className="grid min-w-0 flex-1 gap-0.5">

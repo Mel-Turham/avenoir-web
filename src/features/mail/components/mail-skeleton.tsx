@@ -91,10 +91,12 @@ export function MailListItemsSkeleton() {
   return (
     <ul aria-busy="true" className="flex flex-col gap-0.5">
       {MAILS.map((mail) => (
-        <li key={mail.id} className="relative flex flex-col gap-2 py-3 pr-3 pl-6">
+        <li key={mail.id} className="relative flex items-start gap-3 py-3 pr-3 pl-6">
           {mail.unread && (
-            <Skeleton className="absolute top-4 left-2.5 size-2 rounded-full" />
+            <Skeleton className="absolute top-5.5 left-2.5 size-2 rounded-full" />
           )}
+          <Skeleton className="size-8 shrink-0 rounded-full" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex items-center gap-2">
             <Skeleton className={cn("h-3.5 rounded-md", mail.sender)} />
             <Skeleton className="ml-auto h-3 w-9 rounded-md" />
@@ -103,6 +105,7 @@ export function MailListItemsSkeleton() {
           <div className="flex flex-col gap-1.5">
             <Skeleton className="h-2.5 w-full rounded-md" />
             <Skeleton className="h-2.5 w-3/4 rounded-md" />
+          </div>
           </div>
         </li>
       ))}
