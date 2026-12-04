@@ -117,8 +117,11 @@ export const mailMessagesApi = {
   inbox: (query: { unread?: boolean; cursor?: string }, signal?: AbortSignal) =>
     apiRequest(endpoints.mail.inbox, { query, signal }),
   folders: async (accountId: string, signal?: AbortSignal) =>
-    (await apiRequest(endpoints.mail.folders, { params: { accountId }, signal }))
-      .folders,
+    (
+      await apiRequest(endpoints.mail.folders, { params: { accountId }, signal })
+    ).folders.map((folder) =>
+      folder.role === "inbox" ? { ...folder, name: "Boîte de réception" } : folder,
+    ),
   messages: async (
     accountId: string,
     query: MessageListQuery,
