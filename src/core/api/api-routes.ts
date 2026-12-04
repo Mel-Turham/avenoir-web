@@ -43,6 +43,19 @@ export const API_ROUTES = {
     outlookCalendars: "/integrations/outlook/calendar/calendars",
     outlookSync: "/integrations/outlook/calendar/sync",
     outlookCalendar: "/integrations/outlook/calendar",
+    outlookMailConnect: "/integrations/outlook/connect",
+    gmailConnect: "/integrations/google/mail/connect",
+  },
+  mail: {
+    discover: "/users/me/mail/discover",
+    accounts: "/users/me/mail/accounts",
+    account: "/users/me/mail/accounts/:accountId",
+    inbox: "/users/me/mail/inbox",
+    folders: "/users/me/mail/accounts/:accountId/folders",
+    messages: "/users/me/mail/accounts/:accountId/messages",
+    message: "/users/me/mail/accounts/:accountId/messages/:messageId",
+    attachment:
+      "/users/me/mail/accounts/:accountId/messages/:messageId/attachments/:attachmentId",
   },
   stats: {
     dashboard: "/workspaces/:workspaceId/dashboard",

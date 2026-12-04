@@ -1,3 +1,4 @@
+import type { MessageListQuery } from "@/features/mail/types";
 export const queryKeys = {
   auth: {
     all: ["auth"] as const,
@@ -33,6 +34,28 @@ export const queryKeys = {
     all: ["events"] as const,
     list: (workspaceId: string) =>
       [...queryKeys.events.all, "list", workspaceId] as const,
+  },
+  mail: {
+    all: ["mail"] as const,
+    accounts: () => [...queryKeys.mail.all, "accounts"] as const,
+    folders: (accountId: string) =>
+      [...queryKeys.mail.all, "folders", accountId] as const,
+    lists: () => [...queryKeys.mail.all, "lists"] as const,
+    list: (accountId: string, query: MessageListQuery) =>
+      [...queryKeys.mail.lists(), accountId, query] as const,
+    inbox: (unread: boolean) =>
+      [...queryKeys.mail.lists(), "unified", { unread }] as const,
+    messages: () => [...queryKeys.mail.all, "message"] as const,
+    message: (accountId: string, messageId: string, images: boolean) =>
+      [...queryKeys.mail.messages(), accountId, messageId, { images }] as const,
+    attachment: (accountId: string, messageId: string, attachmentId: string) =>
+      [
+        ...queryKeys.mail.all,
+        "attachment",
+        accountId,
+        messageId,
+        attachmentId,
+      ] as const,
   },
   chat: {
     all: ["chat"] as const,

@@ -4,6 +4,7 @@ import { chatEndpoints } from "@/core/api/endpoints/chat.endpoints";
 import { eventsEndpoints } from "@/core/api/endpoints/events.endpoints";
 import { integrationsEndpoints } from "@/core/api/endpoints/integrations.endpoints";
 import { invitationsEndpoints } from "@/core/api/endpoints/invitations.endpoints";
+import { mailEndpoints } from "@/core/api/endpoints/mail.endpoints";
 import { notificationsEndpoints } from "@/core/api/endpoints/notifications.endpoints";
 import { statsEndpoints } from "@/core/api/endpoints/stats.endpoints";
 import { taskColumnsEndpoints } from "@/core/api/endpoints/task-columns.endpoints";
@@ -19,6 +20,7 @@ export const endpoints = {
   notifications: notificationsEndpoints,
   events: eventsEndpoints,
   integrations: integrationsEndpoints,
+  mail: mailEndpoints,
   invitations: invitationsEndpoints,
   users: usersEndpoints,
   timezones: timezonesEndpoints,

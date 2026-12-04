@@ -7,12 +7,13 @@ import { CalendarSkeleton } from "@/features/calendar/components/calendar-skelet
 import { CategoriesSkeleton } from "@/features/categories/components/categories-skeleton";
 import { ChatSkeleton } from "@/features/chat/components/chat-skeleton";
 import { DashboardSkeleton } from "@/features/dashboard/components/dashboard-skeleton";
+import { MailSkeleton } from "@/features/mail/components/mail-skeleton";
 import { SettingsSkeleton } from "@/features/settings/components/settings-skeleton";
 import { TasksSkeleton } from "@/features/tasks/components/tasks-skeleton";
 import { TeamSkeleton } from "@/features/team/components/team-skeleton";
 
 const NAV_SKELETON = [
-  { label: "w-28", items: ["w-28", "w-16", "w-24", "w-20"] },
+  { label: "w-28", items: ["w-28", "w-16", "w-24", "w-16", "w-20"] },
   { label: "w-24", items: ["w-24", "w-16"] },
 ];
 
@@ -35,6 +36,8 @@ export function ShellSkeleton() {
           <CalendarSkeleton />
         ) : segment === "chat" ? (
           <ChatSkeleton />
+        ) : segment === "mail" ? (
+          <MailSkeleton />
         ) : segment === "categories" ? (
           <CategoriesSkeleton />
         ) : segment === "team" ? (

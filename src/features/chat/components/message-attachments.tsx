@@ -56,9 +56,11 @@ export function ImageTile({
 export function ImageGrid({
   images,
   overlay,
+  className,
 }: {
   images: Attachment[];
   overlay?: ReactNode;
+  className?: string;
 }) {
   const shown = images.slice(0, 4);
   const extra = images.length - shown.length;
@@ -67,6 +69,7 @@ export function ImageGrid({
       className={cn(
         "relative grid w-72 max-w-full gap-0.5 overflow-hidden rounded-xl sm:w-80",
         shown.length > 1 && "grid-cols-2",
+        className,
       )}
     >
       {shown.map((image, index) => (
