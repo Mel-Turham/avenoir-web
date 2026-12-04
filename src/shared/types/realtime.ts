@@ -1,3 +1,4 @@
+import type { MailSummary } from "@/features/mail/types";
 import type { ApiErrorDetail } from "@/shared/types/api";
 import type { ApiConversation, ApiMessage } from "@/shared/types/chat";
 import type { UserColor } from "@/shared/types/user";
@@ -28,6 +29,12 @@ export type ApiPresence = {
 };
 
 export type ServerToClientEvents = {
+  "mail:received": (payload: { accountId: string; message: MailSummary }) => void;
+  "mail:changed": (payload: {
+    accountId: string;
+    ids: string[];
+    removed: string[];
+  }) => void;
   "session:expired": () => void;
   "session:revoked": () => void;
   "calendar:synced": (payload: { workspaceId: string; syncedAt: string }) => void;

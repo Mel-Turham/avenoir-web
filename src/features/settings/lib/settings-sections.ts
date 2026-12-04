@@ -88,9 +88,9 @@ export const SETTINGS_GROUPS: SettingsGroupMeta[] = [
     sections: [
       {
         id: "integrations",
-        label: "Calendriers connectés",
+        label: "Intégrations",
         tabLabel: "Intégrations",
-        description: "Synchronisez vos événements avec vos autres agendas.",
+        description: "Connectez vos agendas et vos boîtes mail.",
         icon: Plug01Icon,
       },
     ],

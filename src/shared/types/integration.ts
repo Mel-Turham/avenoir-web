@@ -8,7 +8,9 @@ export type ExternalCalendar = {
   selected: boolean;
 };
 
-export type GoogleIntegration = {
+export type CalendarProvider = "google" | "outlook";
+
+export type CalendarIntegration = {
   available: boolean;
   connected: boolean;
   accountEmail?: string;
@@ -21,4 +23,4 @@ export type GoogleIntegration = {
   calendars?: ExternalCalendar[];
 };
 
-export type IntegrationsStatus = { google: GoogleIntegration };
+export type IntegrationsStatus = Record<CalendarProvider, CalendarIntegration>;

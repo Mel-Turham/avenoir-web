@@ -32,11 +32,13 @@ export function useSetSetting() {
 export function SettingsCard({
   title,
   description,
+  footer,
   children,
   className,
 }: {
   title?: string;
   description?: string;
+  footer?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -58,6 +60,9 @@ export function SettingsCard({
       >
         {children}
       </div>
+      {footer && (
+        <p className="px-1 text-xs leading-5 text-muted-foreground">{footer}</p>
+      )}
     </section>
   );
 }

@@ -26,6 +26,7 @@ import {
 import { PresenceSync } from "@/features/chat/components/presence-sync";
 import { NotificationPanel } from "@/features/notifications/components/notification-panel";
 import { NotificationPopups } from "@/features/notifications/components/notification-popups";
+import { MailSync } from "@/features/mail/components/mail-sync";
 import { NotificationsSync } from "@/features/notifications/components/notifications-sync";
 import { AccentColorSync } from "@/features/settings/components/accent-color-sync";
 import { TasksSync } from "@/features/tasks/components/tasks-sync";
@@ -131,6 +132,7 @@ function ShellContent({ children }: { children: ReactNode }) {
       <PresenceSync />
       <NotificationsSync />
       <EventsSync />
+      <MailSync />
       <InvitationsSync />
       <DetailSheet />
       <NotificationPanel

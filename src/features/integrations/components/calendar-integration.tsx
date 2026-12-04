@@ -2,9 +2,8 @@
 
 import { formatDistanceToNowStrict } from "date-fns";
 import { fr } from "date-fns/locale";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { sileo } from "sileo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,63 +18,90 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GoogleCalendar } from "@/components/ui/svgs/googleCalendar";
+import { MicrosoftOutlook } from "@/components/ui/svgs/microsoftOutlook";
 import { Switch } from "@/components/ui/switch";
 import { ApiError } from "@/core/api/api-error";
-import { APP_ROUTES, settingsRoute } from "@/core/config/app-routes";
+import { settingsRoute } from "@/core/config/app-routes";
 import {
-  useConnectGoogle,
-  useDisconnectGoogle,
+  useConnectCalendar,
+  useDisconnectCalendar,
   useIntegrations,
-  useSyncGoogle,
+  useSyncCalendar,
   useUpdateCalendars,
 } from "@/features/integrations/hooks/use-integrations";
 import { cn } from "@/lib/utils";
 import type {
+  CalendarIntegration,
+  CalendarProvider,
   ExternalCalendar,
-  GoogleIntegration,
 } from "@/shared/types/integration";
 
-const CALLBACK_ERRORS: Record<string, string> = {
-  denied: "Vous avez refusé l’accès à votre agenda Google.",
-  expired: "La demande a expiré. Relancez la connexion.",
-  invalid_state: "La demande de connexion est invalide. Relancez-la.",
-  missing_scopes:
-    "Autorisez l’accès complet à Google Agenda pour activer la synchronisation.",
-  failed: "La connexion à Google Agenda a échoué. Réessayez.",
+const PROVIDERS: Record<
+  CalendarProvider,
+  {
+    name: string;
+    company: string;
+    description: string;
+    callback: string;
+    logo: ReactNode;
+  }
+> = {
+  google: {
+    name: "Google Agenda",
+    company: "Google",
+    description: "Agendas personnels et Google Workspace.",
+    callback: "google",
+    logo: <GoogleCalendar className="size-5" />,
+  },
+  outlook: {
+    name: "Outlook Agenda",
+    company: "Microsoft",
+    description: "Agendas Microsoft 365 et Outlook.com.",
+    callback: "outlookCalendar",
+    logo: <MicrosoftOutlook className="size-5" />,
+  },
 };
+
+const callbackError = (reason: string | null, name: string) =>
+  ({
+    denied: `Vous avez refusé l’accès à ${name}.`,
+    expired: "La demande a expiré. Relancez la connexion.",
+    invalid_state: "La demande de connexion est invalide. Relancez-la.",
+    missing_scopes: `Autorisez l’accès complet à ${name} pour activer la synchronisation.`,
+  })[reason ?? ""] ?? `La connexion à ${name} a échoué. Réessayez.`;
 
 const fail = (title: string) => (error: unknown) =>
   sileo.error({ title, description: ApiError.from(error).message });
 
-function useCallbackToast() {
+function useCallbackToast(provider: CalendarProvider) {
   const router = useRouter();
   useEffect(() => {
+    const { name, callback } = PROVIDERS[provider];
     const params = new URLSearchParams(window.location.search);
-    const result = params.get("google");
+    const result = params.get(callback);
     if (!result) return;
     if (result === "connected") {
       sileo.success({
-        title: "Google Agenda connecté",
+        title: `${name} connecté`,
         description: "La première synchronisation est en cours.",
       });
     } else {
       sileo.error({
         title: "Connexion impossible",
-        description:
-          CALLBACK_ERRORS[params.get("reason") ?? ""] ?? CALLBACK_ERRORS.failed,
+        description: callbackError(params.get("reason"), name),
       });
     }
     router.replace(settingsRoute("integrations"));
-  }, [router]);
+  }, [router, provider]);
 }
 
-function syncLabel(google: GoogleIntegration) {
+function syncLabel(google: CalendarIntegration) {
   if (google.syncing) return "Synchronisation en cours…";
   if (!google.lastSyncedAt) return "Pas encore synchronisé";
   return `Synchronisé il y a ${formatDistanceToNowStrict(new Date(google.lastSyncedAt), { locale: fr })}`;
 }
 
-function StatusBadge({ google }: { google: GoogleIntegration }) {
+function StatusBadge({ google }: { google: CalendarIntegration }) {
   if (google.status === "revoked") {
     return <Badge variant="destructive">Accès révoqué</Badge>;
   }
@@ -85,32 +111,37 @@ function StatusBadge({ google }: { google: GoogleIntegration }) {
   return <Badge variant="secondary">Connecté</Badge>;
 }
 
-export function GoogleCalendarIntegration() {
-  useCallbackToast();
+export function CalendarIntegrationRow({
+  provider,
+}: {
+  provider: CalendarProvider;
+}) {
+  useCallbackToast(provider);
+  const meta = PROVIDERS[provider];
   const { data, isPending, isError, refetch } = useIntegrations();
-  const connect = useConnectGoogle();
-  const sync = useSyncGoogle();
+  const connect = useConnectCalendar();
+  const sync = useSyncCalendar();
   const [disconnectOpen, setDisconnectOpen] = useState(false);
-  const google = data?.google;
+  const google = data?.[provider];
 
   const startConnect = () =>
-    connect.mutate(undefined, { onError: fail("Connexion impossible") });
+    connect.mutate(provider, { onError: fail("Connexion impossible") });
 
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-4 p-4 sm:p-5">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border bg-background">
-          <GoogleCalendar className="size-5" />
+          {meta.logo}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">Google Calendar</p>
+          <p className="text-sm font-medium">{meta.name}</p>
           {isPending ? (
             <Skeleton className="mt-1 h-4 w-48" />
           ) : (
             <p className="truncate text-sm text-muted-foreground">
               {google?.connected
                 ? `${google.accountEmail} · ${syncLabel(google)}`
-                : "Agendas personnels et Google Workspace."}
+                : meta.description}
             </p>
           )}
         </div>
@@ -142,7 +173,7 @@ export function GoogleCalendarIntegration() {
                   className="min-w-32"
                   loading={sync.isPending || google.syncing}
                   onClick={() =>
-                    sync.mutate(undefined, {
+                    sync.mutate(provider, {
                       onError: fail("Synchronisation impossible"),
                     })
                   }
@@ -164,21 +195,9 @@ export function GoogleCalendarIntegration() {
         </div>
       </div>
 
-      {google?.available && !google.connected && (
-        <p className="border-t px-4 py-3 text-xs leading-5 text-muted-foreground sm:px-5">
-          Avenoir lit les agendas que vous choisissez et écrit uniquement dans
-          un agenda « Avenoir » qu’il crée.{" "}
-          <Link
-            href={`${APP_ROUTES.privacy}#donnees-google`}
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Comment nous utilisons vos données Google
-          </Link>
-        </p>
-      )}
-
       {google?.connected && (
         <ConnectedDetails
+          provider={provider}
           google={google}
           onDisconnect={() => setDisconnectOpen(true)}
         />
@@ -186,6 +205,7 @@ export function GoogleCalendarIntegration() {
 
       {google?.connected && (
         <DisconnectDialog
+          provider={provider}
           open={disconnectOpen}
           onOpenChange={setDisconnectOpen}
           exportName={google.exportCalendar?.name}
@@ -196,10 +216,12 @@ export function GoogleCalendarIntegration() {
 }
 
 function ConnectedDetails({
+  provider,
   google,
   onDisconnect,
 }: {
-  google: GoogleIntegration;
+  provider: CalendarProvider;
+  google: CalendarIntegration;
   onDisconnect: () => void;
 }) {
   const calendars = google.calendars ?? [];
@@ -227,7 +249,11 @@ function ConnectedDetails({
         ) : (
           <ul className="divide-y overflow-hidden rounded-xl border bg-card">
             {calendars.map((calendar) => (
-              <CalendarRow key={calendar.id} calendar={calendar} />
+              <CalendarRow
+                key={calendar.id}
+                provider={provider}
+                calendar={calendar}
+              />
             ))}
           </ul>
         )}
@@ -236,7 +262,8 @@ function ConnectedDetails({
       {google.exportCalendar && (
         <p className="text-sm text-muted-foreground">
           Vos événements Avenoir sont aussi copiés dans l’agenda «{" "}
-          {google.exportCalendar.name} » de votre compte Google.
+          {google.exportCalendar.name} » de votre compte{" "}
+          {PROVIDERS[provider].company}.
         </p>
       )}
 
@@ -247,14 +274,20 @@ function ConnectedDetails({
           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
           onClick={onDisconnect}
         >
-          Déconnecter Google Agenda
+          Déconnecter {PROVIDERS[provider].name}
         </Button>
       </div>
     </div>
   );
 }
 
-function CalendarRow({ calendar }: { calendar: ExternalCalendar }) {
+function CalendarRow({
+  provider,
+  calendar,
+}: {
+  provider: CalendarProvider;
+  calendar: ExternalCalendar;
+}) {
   const update = useUpdateCalendars();
   const [selected, setSelected] = useState(calendar.selected);
   const [synced, setSynced] = useState(calendar.selected);
@@ -266,7 +299,9 @@ function CalendarRow({ calendar }: { calendar: ExternalCalendar }) {
 
   function toggle(next: boolean) {
     setSelected(next);
-    update.mutate([{ id: calendar.id, selected: next }], {
+    update.mutate(
+      { provider, calendars: [{ id: calendar.id, selected: next }] },
+      {
       onError: (error) => {
         setSelected(!next);
         fail("Agenda non mis à jour")(error);
@@ -299,22 +334,25 @@ function CalendarRow({ calendar }: { calendar: ExternalCalendar }) {
 }
 
 function DisconnectDialog({
+  provider,
   open,
   onOpenChange,
   exportName,
 }: {
+  provider: CalendarProvider;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   exportName?: string;
 }) {
-  const disconnect = useDisconnectGoogle();
+  const { name, company } = PROVIDERS[provider];
+  const disconnect = useDisconnectCalendar();
   const [removeCalendar, setRemoveCalendar] = useState(true);
 
   function confirm() {
-    disconnect.mutate(removeCalendar, {
+    disconnect.mutate({ provider, removeCalendar }, {
       onSuccess: () => {
         onOpenChange(false);
-        sileo.success({ title: "Google Agenda déconnecté" });
+        sileo.success({ title: `${name} déconnecté` });
       },
       onError: fail("Déconnexion impossible"),
     });
@@ -324,22 +362,22 @@ function DisconnectDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Déconnecter Google Agenda ?</DialogTitle>
+          <DialogTitle>Déconnecter {name} ?</DialogTitle>
           <DialogDescription>
-            Les événements importés de Google seront retirés d’Avenoir et la
+            Les événements importés de {company} seront retirés d’Avenoir et la
             synchronisation s’arrêtera.
           </DialogDescription>
         </DialogHeader>
         {exportName && (
           <div className="flex items-start gap-3 text-sm">
             <Checkbox
-              id="remove-google-calendar"
+              id={`remove-${provider}-calendar`}
               checked={removeCalendar}
               onCheckedChange={(checked) => setRemoveCalendar(Boolean(checked))}
               className="mt-0.5"
             />
-            <label htmlFor="remove-google-calendar">
-              Supprimer aussi l’agenda « {exportName} » de mon compte Google
+            <label htmlFor={`remove-${provider}-calendar`}>
+              Supprimer aussi l’agenda « {exportName} » de mon compte {company}
             </label>
           </div>
         )}

@@ -1,25 +1,40 @@
 import { apiRequest } from "@/core/api/client";
 import { endpoints } from "@/core/api/endpoints";
+import type { CalendarProvider } from "@/shared/types/integration";
 
 export const integrationsApi = {
   status: async (signal?: AbortSignal) => {
-    const { google } = await apiRequest(endpoints.integrations.status, {
-      signal,
-    });
-    return { google };
+    const { google, outlook } = await apiRequest(
+      endpoints.integrations.status,
+      { signal },
+    );
+    return { google, outlook };
   },
-  connectGoogle: async () =>
-    (await apiRequest(endpoints.integrations.connectGoogle)).url,
-  updateCalendars: async (calendars: { id: string; selected: boolean }[]) => {
-    const { google } = await apiRequest(
-      endpoints.integrations.updateCalendars,
+  connect: async (provider: CalendarProvider) =>
+    (await apiRequest(endpoints.integrations[provider].connect)).url,
+  updateCalendars: async ({
+    provider,
+    calendars,
+  }: {
+    provider: CalendarProvider;
+    calendars: { id: string; selected: boolean }[];
+  }) => {
+    const { google, outlook } = await apiRequest(
+      endpoints.integrations[provider].updateCalendars,
       { body: { calendars } },
     );
-    return { google };
+    return { google, outlook };
   },
-  syncGoogle: () => apiRequest(endpoints.integrations.syncGoogle),
-  disconnectGoogle: (removeCalendar: boolean) =>
-    apiRequest(endpoints.integrations.disconnectGoogle, {
+  sync: (provider: CalendarProvider) =>
+    apiRequest(endpoints.integrations[provider].sync),
+  disconnect: ({
+    provider,
+    removeCalendar,
+  }: {
+    provider: CalendarProvider;
+    removeCalendar: boolean;
+  }) =>
+    apiRequest(endpoints.integrations[provider].disconnect, {
       query: { removeCalendar },
     }),
 };

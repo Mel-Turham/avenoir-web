@@ -8,6 +8,7 @@ import {
   ComputerIcon,
   DashboardSquare01Icon,
   Logout01Icon,
+  Mail01Icon,
   Moon02Icon,
   Notification03Icon,
   PaintBoardIcon,
@@ -54,6 +55,7 @@ import { APP_ROUTES, withQuery } from "@/core/config/app-routes";
 import { useSignOut } from "@/features/auth/hooks/use-auth-mutations";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { totalUnread } from "@/features/chat/lib/chat";
+import { useUnreadMailCount } from "@/features/mail/hooks/use-mail-accounts";
 import { isTaskCompleted } from "@/features/tasks/lib/task-meta";
 import { useReceivedInvitations } from "@/features/team/hooks/use-invitations";
 import { CurrentUserAvatar } from "@/features/users/components/current-user-avatar";
@@ -70,7 +72,7 @@ import {
   useAppStore,
 } from "@/store/app-store";
 
-type NavBadge = "openTasks" | "unreadMessages";
+type NavBadge = "openTasks" | "unreadMessages" | "unreadMails";
 
 type NavItem = {
   href: string;
@@ -79,6 +81,7 @@ type NavItem = {
   icon: IconSvgElement;
   badge?: NavBadge;
   teamOnly?: boolean;
+  personalOnly?: boolean;
 };
 
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
@@ -97,6 +100,13 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         badge: "openTasks",
       },
       { href: APP_ROUTES.calendar, label: "Calendrier", icon: Calendar03Icon },
+      {
+        href: APP_ROUTES.mail,
+        label: "E-mails",
+        icon: Mail01Icon,
+        badge: "unreadMails",
+        personalOnly: true,
+      },
       {
         href: APP_ROUTES.chat,
         label: "Messages",
@@ -154,6 +164,7 @@ export function AppSidebar({
   const { theme, setTheme } = useTheme();
   const { isMobile, setOpenMobile } = useSidebar();
   const isPersonal = useIsPersonal();
+  const unreadMails = useUnreadMailCount(isPersonal);
 
   useEffect(() => {
     if (pathname) setOpenMobile(false);
@@ -168,6 +179,7 @@ export function AppSidebar({
   const badges: Record<NavBadge, number> = {
     openTasks: tasks.filter((t) => !isTaskCompleted(t)).length,
     unreadMessages: totalUnread(conversations),
+    unreadMails,
   };
 
   const isActive = (href: string) =>
@@ -233,6 +245,7 @@ export function AppSidebar({
                 <SidebarMenu>
                   {group.items.map((item) => {
                     if (isPersonal && item.teamOnly) return null;
+                    if (!isPersonal && item.personalOnly) return null;
                     const count = item.badge ? badges[item.badge] : 0;
                     const label =
                       isPersonal && item.personalLabel

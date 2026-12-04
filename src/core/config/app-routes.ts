@@ -5,6 +5,7 @@ export const APP_ROUTES = {
   calendar: "/calendar",
   categories: "/categories",
   chat: "/chat",
+  mail: "/mail",
   team: "/team",
   settings: "/settings",
   invitationAccept: "/invitations/accept",
@@ -51,6 +52,7 @@ export const PROTECTED_ROUTES = [
   APP_ROUTES.calendar,
   APP_ROUTES.categories,
   APP_ROUTES.chat,
+  APP_ROUTES.mail,
   APP_ROUTES.team,
   APP_ROUTES.settings,
 ] as const;
