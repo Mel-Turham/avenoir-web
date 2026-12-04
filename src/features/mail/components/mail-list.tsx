@@ -31,6 +31,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandIcon } from "@/features/mail/components/mail-accounts";
 import { MailListItemsSkeleton } from "@/features/mail/components/mail-skeleton";
+import { SenderAvatar } from "@/features/mail/components/sender-avatar";
 import type { FolderCount } from "@/features/mail/components/mail-folders";
 import {
   counterpart,
@@ -327,16 +328,23 @@ function MailItem({
         onClick={() => onSelect(message)}
         aria-current={active || undefined}
         className={cn(
-          "relative h-auto w-full min-w-0 flex-col items-stretch gap-0.5 overflow-hidden rounded-2xl py-2.5 pr-3 pl-6 text-left font-normal whitespace-normal",
+          "relative h-auto w-full min-w-0 items-start gap-3 overflow-hidden rounded-2xl py-2.5 pr-3 pl-6 text-left font-normal whitespace-normal",
           active && "bg-muted hover:bg-muted dark:bg-muted/60",
         )}
       >
         {unread && (
           <span
             aria-hidden
-            className="absolute top-4 left-2.5 size-2 rounded-full bg-primary"
+            className="absolute top-5.5 left-2.5 size-2 rounded-full bg-primary"
           />
         )}
+        <span className="mt-0.5 shrink-0">
+          <SenderAvatar
+            address={outgoing ? (message.to[0] ?? null) : message.from}
+            logo={outgoing ? null : message.senderLogo}
+          />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-2">
           <span
             className={cn(
@@ -388,6 +396,7 @@ function MailItem({
             {account}
           </span>
         )}
+        </span>
       </Button>
     </li>
   );
