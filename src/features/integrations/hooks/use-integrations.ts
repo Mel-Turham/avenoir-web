@@ -8,6 +8,9 @@ import type { IntegrationsStatus } from "@/shared/types/integration";
 
 const SYNC_POLL_MS = 2_000;
 
+const isSyncing = (status: IntegrationsStatus | undefined) =>
+  Boolean(status?.google.syncing || status?.outlook.syncing);
+
 function useRefreshCalendarData() {
   const queryClient = useQueryClient();
   return () => {
@@ -27,9 +30,9 @@ export function useIntegrations() {
     queryKey: queryKeys.integrations.status(),
     queryFn: ({ signal }) => integrationsApi.status(signal),
     refetchInterval: (state) =>
-      state.state.data?.google.syncing ? SYNC_POLL_MS : false,
+      isSyncing(state.state.data) ? SYNC_POLL_MS : false,
   });
-  const syncing = Boolean(query.data?.google.syncing);
+  const syncing = isSyncing(query.data);
   const wasSyncing = useRef(syncing);
 
   useEffect(() => {
@@ -54,9 +57,9 @@ function useInvalidateStatus() {
     });
 }
 
-export function useConnectGoogle() {
+export function useConnectCalendar() {
   return useMutation({
-    mutationFn: integrationsApi.connectGoogle,
+    mutationFn: integrationsApi.connect,
     onSuccess: (url) => window.location.assign(url),
   });
 }
@@ -73,27 +76,27 @@ export function useUpdateCalendars() {
   });
 }
 
-export function useSyncGoogle() {
+export function useSyncCalendar() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: integrationsApi.syncGoogle,
-    onSuccess: () =>
+    mutationFn: integrationsApi.sync,
+    onSuccess: (_, provider) =>
       queryClient.setQueryData<IntegrationsStatus>(
         queryKeys.integrations.status(),
         (status) =>
           status && {
             ...status,
-            google: { ...status.google, syncing: true, lastError: null },
+            [provider]: { ...status[provider], syncing: true, lastError: null },
           },
       ),
   });
 }
 
-export function useDisconnectGoogle() {
+export function useDisconnectCalendar() {
   const invalidate = useInvalidateStatus();
   const refreshCalendarData = useRefreshCalendarData();
   return useMutation({
-    mutationFn: integrationsApi.disconnectGoogle,
+    mutationFn: integrationsApi.disconnect,
     onSuccess: () => {
       invalidate();
       refreshCalendarData();

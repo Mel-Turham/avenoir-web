@@ -39,6 +39,10 @@ export const API_ROUTES = {
     googleCalendars: "/integrations/google/calendars",
     googleSync: "/integrations/google/sync",
     google: "/integrations/google",
+    outlookCalendarConnect: "/integrations/outlook/calendar/connect",
+    outlookCalendars: "/integrations/outlook/calendar/calendars",
+    outlookSync: "/integrations/outlook/calendar/sync",
+    outlookCalendar: "/integrations/outlook/calendar",
   },
   stats: {
     dashboard: "/workspaces/:workspaceId/dashboard",
