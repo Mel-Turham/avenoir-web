@@ -3,6 +3,11 @@
 [![CI](https://github.com/Mel-Turham/client-avenoir/actions/workflows/ci.yml/badge.svg)](https://github.com/Mel-Turham/client-avenoir/actions/workflows/ci.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/landing/calendar-dark.webp">
+  <img src="public/landing/calendar-light.webp" alt="Le calendrier d'Avenoir en vue semaine">
+</picture>
+
 Application web d'Avenoir, qui réunit **tâches, calendrier et équipe** dans un seul espace.
 
 Elle couvre le tableau de bord, les tâches en kanban, le calendrier (synchronisé avec Google Agenda et Outlook), la messagerie d'équipe en temps réel (fichiers, images, notes vocales), les notifications, la gestion des espaces de travail et de leurs membres, et un client mail multi-comptes (Outlook, Gmail, IMAP/SMTP) dans l'espace personnel.
