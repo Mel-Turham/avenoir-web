@@ -1,9 +1,15 @@
 "use client";
 
-import { Image01Icon, Mic01Icon, PauseIcon, PlayIcon } from "@hugeicons/core-free-icons";
+import {
+  Download04Icon,
+  Image01Icon,
+  Mic01Icon,
+  PauseIcon,
+  PlayIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
-import type { MouseEvent, ReactNode } from "react";
+import { type MouseEvent, type ReactNode, useState } from "react";
 import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
 import { avatarGradient } from "@/components/user-avatar";
@@ -13,6 +19,7 @@ import {
   formatFileSize,
   hostname,
 } from "@/features/chat/lib/chat";
+import { downloadAttachment } from "@/features/chat/lib/download";
 import { useAudioPlayer } from "@/features/chat/lib/use-audio-player";
 import type { Attachment, LinkPreview } from "@/features/chat/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
@@ -23,15 +30,17 @@ export function ImageTile({
   attachment,
   className,
   children,
+  onDownload,
 }: {
   attachment: Attachment;
   className?: string;
   children?: ReactNode;
+  onDownload?: () => void;
 }) {
   return (
     <figure
       title={attachment.name}
-      className={cn("relative aspect-4/3 overflow-hidden", className)}
+      className={cn("group/tile relative aspect-4/3 overflow-hidden", className)}
       style={attachment.url ? undefined : avatarGradient(attachment.id)}
     >
       {attachment.url ? (
@@ -49,6 +58,16 @@ export function ImageTile({
         </span>
       )}
       {children}
+      {onDownload && attachment.url && (
+        <button
+          type="button"
+          aria-label={`Télécharger ${attachment.name}`}
+          onClick={onDownload}
+          className="absolute top-1.5 right-1.5 z-10 flex size-8 items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition-opacity group-hover/tile:opacity-100 hover:bg-black/70 focus-visible:opacity-100 pointer-coarse:opacity-100"
+        >
+          <HugeiconsIcon icon={Download04Icon} className="size-4" />
+        </button>
+      )}
     </figure>
   );
 }
@@ -57,10 +76,12 @@ export function ImageGrid({
   images,
   overlay,
   className,
+  onDownload = downloadAttachment,
 }: {
   images: Attachment[];
   overlay?: ReactNode;
   className?: string;
+  onDownload?: (image: Attachment) => void;
 }) {
   const shown = images.slice(0, 4);
   const extra = images.length - shown.length;
@@ -76,6 +97,11 @@ export function ImageGrid({
         <ImageTile
           key={image.id}
           attachment={image}
+          onDownload={
+            extra > 0 && index === shown.length - 1
+              ? undefined
+              : () => onDownload(image)
+          }
           className={cn(
             shown.length === 1 ? "aspect-4/3" : "aspect-square",
             shown.length === 3 && index === 0 && "col-span-2 aspect-2/1",
@@ -260,24 +286,26 @@ export function DocumentCard({
     formatFileSize(attachment.size),
   ].filter(Boolean);
 
-  function unavailable(title: string) {
-    sileo.info({
-      title,
-      description: "Le fichier sera disponible une fois le backend branché.",
-    });
-  }
+  const [saving, setSaving] = useState(false);
 
   function open() {
-    if (!attachment.url) return unavailable("Aperçu indisponible");
+    if (!attachment.url) {
+      sileo.info({
+        title: "Aperçu indisponible",
+        description: "Le fichier n'est pas encore prêt.",
+      });
+      return;
+    }
     window.open(attachment.url, "_blank", "noopener");
   }
 
-  function save() {
-    if (!attachment.url) return unavailable("Téléchargement indisponible");
-    const link = document.createElement("a");
-    link.href = attachment.url;
-    link.download = attachment.name;
-    link.click();
+  async function save() {
+    setSaving(true);
+    try {
+      await downloadAttachment(attachment);
+    } finally {
+      setSaving(false);
+    }
   }
 
   const action = cn(
@@ -325,7 +353,12 @@ export function DocumentCard({
         <Button variant="ghost" onClick={open} className={action}>
           Ouvrir
         </Button>
-        <Button variant="ghost" onClick={save} className={action}>
+        <Button
+          variant="ghost"
+          onClick={save}
+          loading={saving}
+          className={action}
+        >
           Enregistrer sous…
         </Button>
       </div>

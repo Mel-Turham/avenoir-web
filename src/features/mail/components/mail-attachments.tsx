@@ -94,9 +94,24 @@ function MailImages({
   images: MailAttachment[];
 }) {
   const urls = useAttachmentUrls(message, images);
+  const download = useDownloadAttachment();
   return (
     <ImageGrid
       className="rounded-md"
+      onDownload={(image) => {
+        const attachment = images.find((item) => item.id === image.id);
+        if (!attachment) return;
+        download.mutate(
+          { message, attachment },
+          {
+            onError: (error) =>
+              sileo.error({
+                title: "Téléchargement impossible",
+                description: ApiError.from(error).message,
+              }),
+          },
+        );
+      }}
       images={images.map(
         (image, index): Attachment => ({
           id: image.id,
