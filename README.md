@@ -91,9 +91,11 @@ Dependabot propose chaque semaine les mises à jour des dépendances et des acti
 Le déploiement est assuré par **Vercel** via son intégration GitHub :
 
 - chaque pull request reçoit une URL de preview ;
-- chaque push sur `main` part en production.
+- chaque push sur `main` part en production, sur [avenoir.melturham.me](https://avenoir.melturham.me).
 
 Les variables d'environnement de production sont définies dans le projet Vercel.
+
+Vercel ne crée pas de deployments GitHub, seulement un statut de commit. Le workflow [`deployments.yml`](.github/workflows/deployments.yml) suit ce statut sur `main` et enregistre chaque mise en production dans l'environnement GitHub **Production**, visible dans la section Deployments du dépôt.
 
 ### Versions et tags
 
