@@ -8,6 +8,9 @@ import {
 import { UserAvatar } from "@/components/user-avatar";
 import { addressLabel } from "@/features/mail/lib/mail";
 import type { MailAddress } from "@/features/mail/types";
+import { cn } from "@/lib/utils";
+
+const isBrandLogo = (url: string) => url.includes("/mail/logos/");
 
 export function SenderAvatar({
   address,
@@ -29,7 +32,10 @@ export function SenderAvatar({
       <AvatarImage
         src={logo}
         alt={name}
-        className="bg-white object-contain p-0.5"
+        referrerPolicy="no-referrer"
+        className={cn(
+          isBrandLogo(logo) ? "bg-white object-contain p-0.5" : "object-cover",
+        )}
       />
       <AvatarFallback className="bg-transparent">{fallback}</AvatarFallback>
     </Avatar>
