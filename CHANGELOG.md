@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.1](https://github.com/Mel-Turham/avenoir/compare/v0.2.0...v0.2.1) (2026-12-05)
+
+
+### Corrections
+
+* **monitoring:** ignore automated browsers and tag Vercel environments in Sentry ([9117d51](https://github.com/Mel-Turham/avenoir/commit/9117d51b16ab35c22dfacad853f14657ceaafd1a))
+* **monitoring:** ignore automated browsers and tag Vercel environments in Sentry ([b5d1a05](https://github.com/Mel-Turham/avenoir/commit/b5d1a05570262694d97490056b61ef71387d6c9c))
+
+
+### Documentation
+
+* point README links to the renamed repository ([b08cfeb](https://github.com/Mel-Turham/avenoir/commit/b08cfeb983220dd9afdb8dff7f6be2042c346114))
+
 ## [0.2.0](https://github.com/Mel-Turham/avenoir/compare/v0.1.0...v0.2.0) (2026-12-05)
 
 
