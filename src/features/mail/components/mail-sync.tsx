@@ -48,6 +48,7 @@ export function MailSync() {
       [...queryKeys.mail.lists(), accountId],
       [...queryKeys.mail.lists(), "unified"],
       queryKeys.mail.folders(accountId),
+      [...queryKeys.mail.threads(), accountId],
     ]) {
       queryClient.invalidateQueries({ queryKey });
     }
