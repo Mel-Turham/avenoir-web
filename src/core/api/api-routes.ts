@@ -54,6 +54,7 @@ export const API_ROUTES = {
     folders: "/users/me/mail/accounts/:accountId/folders",
     messages: "/users/me/mail/accounts/:accountId/messages",
     message: "/users/me/mail/accounts/:accountId/messages/:messageId",
+    thread: "/users/me/mail/accounts/:accountId/messages/:messageId/thread",
     attachment:
       "/users/me/mail/accounts/:accountId/messages/:messageId/attachments/:attachmentId",
   },

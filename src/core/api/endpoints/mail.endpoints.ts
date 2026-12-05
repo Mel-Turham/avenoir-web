@@ -79,6 +79,12 @@ export const mailEndpoints = {
     MessageParams,
     { images?: boolean }
   >()("get", message),
+  thread: endpoint<
+    ApiSuccess<{ messages: MailMessage[] }>,
+    never,
+    MessageParams,
+    { images?: boolean }
+  >()("get", (params) => buildPath(API_ROUTES.mail.thread, params)),
   updateMessage: endpoint<
     ApiSuccess<{ message: MailSummary }>,
     UpdateMessageInput,

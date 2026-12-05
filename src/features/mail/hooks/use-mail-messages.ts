@@ -106,12 +106,27 @@ export function useUnifiedInbox(unread: boolean, enabled: boolean) {
   };
 }
 
-export function useMailMessage(message: ListedMail, images: boolean) {
+export function useMailMessage(
+  message: ListedMail,
+  images: boolean,
+  enabled = true,
+) {
   return useQuery({
     queryKey: queryKeys.mail.message(message.accountId, message.id, images),
     queryFn: ({ signal }) =>
       mailMessagesApi.message(message.accountId, message.id, images, signal),
     staleTime: 5 * 60_000,
+    enabled,
+  });
+}
+
+export function useMailThread(message: ListedMail, images: boolean) {
+  return useQuery({
+    queryKey: queryKeys.mail.thread(message.accountId, message.id, images),
+    queryFn: ({ signal }) =>
+      mailMessagesApi.thread(message.accountId, message.id, images, signal),
+    staleTime: 60_000,
+    retry: 1,
   });
 }
 
@@ -140,6 +155,14 @@ function patchLists(
       const next = update(message);
       return next ? { ...message, ...next } : message;
     },
+  );
+  queryClient.setQueriesData<StoredMail[]>(
+    { queryKey: queryKeys.mail.threads() },
+    (thread) =>
+      thread?.map((message) => {
+        const next = update(message);
+        return next ? { ...message, ...next } : message;
+      }),
   );
 }
 
@@ -287,6 +310,7 @@ export function useSendMail() {
     mutationFn: mailMessagesApi.send,
     onSuccess: (_, { accountId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.mail.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.mail.threads() });
       queryClient.invalidateQueries({
         queryKey: queryKeys.mail.folders(accountId),
       });

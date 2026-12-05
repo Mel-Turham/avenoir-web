@@ -149,6 +149,19 @@ export const mailMessagesApi = {
     });
     return { ...message, accountId };
   },
+  thread: async (
+    accountId: string,
+    messageId: string,
+    images: boolean,
+    signal?: AbortSignal,
+  ): Promise<StoredMail[]> => {
+    const { messages } = await apiRequest(endpoints.mail.thread, {
+      params: { accountId, messageId },
+      query: images ? { images } : {},
+      signal,
+    });
+    return messages.map((message) => ({ ...message, accountId }));
+  },
   update: async ({
     accountId,
     messageId,
