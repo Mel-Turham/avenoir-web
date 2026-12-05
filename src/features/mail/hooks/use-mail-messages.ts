@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from "react";
 import { queryKeys } from "@/core/query/query-keys";
 import { mailMessagesApi } from "@/features/mail/api/mail.api";
+import { saveBlob } from "@/lib/download";
 import type {
   ListedMail,
   MailAttachment,
@@ -294,12 +295,7 @@ export function useDownloadAttachment() {
       const blob = await queryClient.fetchQuery(
         attachmentQuery(message, attachment),
       );
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = attachment.name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      saveBlob(blob, attachment.name);
     },
   });
 }

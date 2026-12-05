@@ -3,6 +3,7 @@
 import {
   Cancel01Icon,
   Copy01Icon,
+  Download04Icon,
   File01Icon,
   Link01Icon,
   Logout03Icon,
@@ -31,6 +32,7 @@ import {
   messagesOf,
   otherMember,
 } from "@/features/chat/lib/chat";
+import { downloadAttachment } from "@/features/chat/lib/download";
 import { usePresence } from "@/features/chat/lib/presence-store";
 import type { AttachmentKind, Conversation } from "@/features/chat/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
@@ -280,6 +282,7 @@ export function ConversationDetails({
                 <ImageTile
                   key={attachment.id}
                   attachment={attachment}
+                  onDownload={() => downloadAttachment(attachment)}
                   className="aspect-square rounded-xl"
                 />
               ))}
@@ -304,7 +307,7 @@ export function ConversationDetails({
                       className="size-4"
                     />
                   </span>
-                  <span className="grid min-w-0">
+                  <span className="grid min-w-0 flex-1">
                     <span className="truncate text-sm font-medium">
                       {attachment.name}
                     </span>
@@ -314,6 +317,17 @@ export function ConversationDetails({
                       </span>
                     )}
                   </span>
+                  {tab === "file" && attachment.url && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Télécharger ${attachment.name}`}
+                      className="text-muted-foreground"
+                      onClick={() => downloadAttachment(attachment)}
+                    >
+                      <HugeiconsIcon icon={Download04Icon} />
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
