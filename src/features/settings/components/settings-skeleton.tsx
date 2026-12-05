@@ -26,6 +26,7 @@ const NAV_WIDTHS = ["w-16", "w-20", "w-24", "w-14", "w-28", "w-20"];
 export function SettingsSectionSkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement des paramètres"
       className="flex flex-col gap-8"

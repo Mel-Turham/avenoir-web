@@ -166,7 +166,10 @@ export function MessageComposer({
   }
 
   async function startRecording() {
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    if (
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
       return sileo.error({
         title: "Enregistrement indisponible",
         description: "Votre navigateur ne permet pas d’enregistrer de l’audio.",
@@ -243,63 +246,67 @@ export function MessageComposer({
         </ul>
       )}
 
-      {previewUrl && link.status !== "idle" && link.status !== "error" && !recorder.recording && (
-        <div className="mb-2 flex min-w-0 items-center gap-3 overflow-hidden bg-muted/60 p-2 animate-in fade-in-0">
-          <span
-            className={cn(
-              "relative flex size-16 shrink-0 items-center justify-center overflow-hidden text-muted-foreground",
-              link.status === "loading" ? SHIMMER : "bg-foreground/5",
-            )}
-          >
-            {link.status === "ready" &&
-              (link.preview.image ? (
-                <Image
-                  src={link.preview.image}
-                  alt=""
-                  fill
-                  unoptimized
-                  sizes="96px"
-                  className="object-cover"
-                />
-              ) : (
-                <HugeiconsIcon icon={Link01Icon} className="size-5" />
-              ))}
-          </span>
-          {link.status === "loading" ? (
+      {previewUrl &&
+        link.status !== "idle" &&
+        link.status !== "error" &&
+        !recorder.recording && (
+          <div className="mb-2 flex min-w-0 items-center gap-3 overflow-hidden bg-muted/60 p-2 animate-in fade-in-0">
             <span
-              aria-label="Chargement de l’aperçu du lien"
-              className="flex min-w-0 flex-1 flex-col justify-center gap-2"
-            >
-              <span className={cn("h-3.5 w-2/3", SHIMMER)} />
-              <span className={cn("h-3 w-11/12", SHIMMER)} />
-              <span className={cn("h-3 w-1/4", SHIMMER)} />
-            </span>
-          ) : (
-            <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 overflow-hidden">
-              <span className="truncate text-sm font-semibold">
-                {link.preview.title}
-              </span>
-              {link.preview.description && (
-                <span className="truncate text-xs text-muted-foreground">
-                  {link.preview.description}
-                </span>
+              className={cn(
+                "relative flex size-16 shrink-0 items-center justify-center overflow-hidden text-muted-foreground",
+                link.status === "loading" ? SHIMMER : "bg-foreground/5",
               )}
-              <span className="truncate text-xs text-muted-foreground">
-                {hostname(link.url)}
-              </span>
+            >
+              {link.status === "ready" &&
+                (link.preview.image ? (
+                  <Image
+                    src={link.preview.image}
+                    alt=""
+                    fill
+                    unoptimized
+                    sizes="96px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <HugeiconsIcon icon={Link01Icon} className="size-5" />
+                ))}
             </span>
-          )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="shrink-0 self-start rounded-full"
-            onClick={() => setDismissedUrl(previewUrl)}
-            aria-label="Retirer l’aperçu du lien"
-          >
-            <HugeiconsIcon icon={Cancel01Icon} />
-          </Button>
-        </div>
-      )}
+            {link.status === "loading" ? (
+              <span
+                role="status"
+                aria-label="Chargement de l’aperçu du lien"
+                className="flex min-w-0 flex-1 flex-col justify-center gap-2"
+              >
+                <span className={cn("h-3.5 w-2/3", SHIMMER)} />
+                <span className={cn("h-3 w-11/12", SHIMMER)} />
+                <span className={cn("h-3 w-1/4", SHIMMER)} />
+              </span>
+            ) : (
+              <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 overflow-hidden">
+                <span className="truncate text-sm font-semibold">
+                  {link.preview.title}
+                </span>
+                {link.preview.description && (
+                  <span className="truncate text-xs text-muted-foreground">
+                    {link.preview.description}
+                  </span>
+                )}
+                <span className="truncate text-xs text-muted-foreground">
+                  {hostname(link.url)}
+                </span>
+              </span>
+            )}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0 self-start rounded-full"
+              onClick={() => setDismissedUrl(previewUrl)}
+              aria-label="Retirer l’aperçu du lien"
+            >
+              <HugeiconsIcon icon={Cancel01Icon} />
+            </Button>
+          </div>
+        )}
 
       <div className="flex items-end gap-2">
         {recorder.recording ? (
@@ -350,7 +357,9 @@ export function MessageComposer({
                 <HugeiconsIcon icon={Add01Icon} />
               </DropdownMenuTrigger>
               <DropdownMenuContent side="top" align="start" className="w-52">
-                <DropdownMenuItem onClick={() => imageInputRef.current?.click()}>
+                <DropdownMenuItem
+                  onClick={() => imageInputRef.current?.click()}
+                >
                   <span className="flex size-7 items-center justify-center rounded-full bg-system-blue text-white">
                     <HugeiconsIcon icon={Album02Icon} className="size-4" />
                   </span>
@@ -358,7 +367,10 @@ export function MessageComposer({
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
                   <span className="flex size-7 items-center justify-center rounded-full bg-system-purple text-white">
-                    <HugeiconsIcon icon={FileAttachmentIcon} className="size-4" />
+                    <HugeiconsIcon
+                      icon={FileAttachmentIcon}
+                      className="size-4"
+                    />
                   </span>
                   Document
                 </DropdownMenuItem>
@@ -387,7 +399,9 @@ export function MessageComposer({
             size="icon"
             className="size-11 shrink-0 rounded-full animate-in zoom-in-75 fade-in-0 duration-150"
             onClick={recorder.recording ? sendVoice : send}
-            aria-label={recorder.recording ? "Envoyer la note vocale" : "Envoyer"}
+            aria-label={
+              recorder.recording ? "Envoyer la note vocale" : "Envoyer"
+            }
           >
             <HugeiconsIcon icon={SentIcon} />
           </Button>

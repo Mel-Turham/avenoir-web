@@ -19,12 +19,7 @@ export function Panel({
   bodyClassName?: string;
 }) {
   return (
-    <section
-      className={cn(
-        "flex min-w-0 flex-col surface-shell",
-        className,
-      )}
-    >
+    <section className={cn("flex min-w-0 flex-col surface-shell", className)}>
       <div className="flex flex-1 flex-col surface-card">
         <header className="flex items-start gap-3 px-5 pt-4.5 pb-3">
           <div className="min-w-0 flex-1">

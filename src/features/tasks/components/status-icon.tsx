@@ -10,12 +10,12 @@ import {
   Target02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { COLORS, type ColorKey } from "@/lib/colors";
 import type {
   TaskColumn,
   TaskColumnIconKey,
   TaskStatus,
 } from "@/features/tasks/types";
+import { COLORS, type ColorKey } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 
 const EXTRA_ICONS: Record<string, IconSvgElement> = {
@@ -30,26 +30,51 @@ const EXTRA_ICONS: Record<string, IconSvgElement> = {
   target: Target02Icon,
 };
 
-const COLOR_CLASS: Record<ColorKey, { stroke: string; fill: string; bg: string }> = {
-  blue: { stroke: "stroke-system-blue", fill: "fill-system-blue", bg: "bg-system-blue" },
-  purple: { stroke: "stroke-system-purple", fill: "fill-system-purple", bg: "bg-system-purple" },
-  green: { stroke: "stroke-system-green", fill: "fill-system-green", bg: "bg-system-green" },
-  yellow: { stroke: "stroke-system-yellow", fill: "fill-system-yellow", bg: "bg-system-yellow" },
-  orange: { stroke: "stroke-system-orange", fill: "fill-system-orange", bg: "bg-system-orange" },
-  pink: { stroke: "stroke-system-pink", fill: "fill-system-pink", bg: "bg-system-pink" },
-  cyan: { stroke: "stroke-system-cyan", fill: "fill-system-cyan", bg: "bg-system-cyan" },
-  gray: { stroke: "stroke-system-gray", fill: "fill-system-gray", bg: "bg-system-gray" },
+const COLOR_CLASS: Record<
+  ColorKey,
+  { stroke: string; fill: string; bg: string }
+> = {
+  blue: {
+    stroke: "stroke-system-blue",
+    fill: "fill-system-blue",
+    bg: "bg-system-blue",
+  },
+  purple: {
+    stroke: "stroke-system-purple",
+    fill: "fill-system-purple",
+    bg: "bg-system-purple",
+  },
+  green: {
+    stroke: "stroke-system-green",
+    fill: "fill-system-green",
+    bg: "bg-system-green",
+  },
+  yellow: {
+    stroke: "stroke-system-yellow",
+    fill: "fill-system-yellow",
+    bg: "bg-system-yellow",
+  },
+  orange: {
+    stroke: "stroke-system-orange",
+    fill: "fill-system-orange",
+    bg: "bg-system-orange",
+  },
+  pink: {
+    stroke: "stroke-system-pink",
+    fill: "fill-system-pink",
+    bg: "bg-system-pink",
+  },
+  cyan: {
+    stroke: "stroke-system-cyan",
+    fill: "fill-system-cyan",
+    bg: "bg-system-cyan",
+  },
+  gray: {
+    stroke: "stroke-system-gray",
+    fill: "fill-system-gray",
+    bg: "bg-system-gray",
+  },
 };
-
-function resolveIcon(column?: TaskColumn): TaskColumnIconKey {
-  if (column) return column.icon;
-  if (statusIs(column as never, "done")) return "done";
-  return "todo";
-}
-
-function statusIs(_x: never, _y: string) {
-  return false;
-}
 
 export function StatusIcon({
   status,
@@ -63,11 +88,19 @@ export function StatusIcon({
   const iconKey = column?.icon ?? (status as TaskColumnIconKey);
   const color: ColorKey =
     column?.color ??
-    (status === "done" ? "green" : status === "in_progress" ? "yellow" : "gray");
+    (status === "done"
+      ? "green"
+      : status === "in_progress"
+        ? "yellow"
+        : "gray");
 
   if (iconKey === "done") {
     return (
-      <svg viewBox="0 0 16 16" aria-hidden="true" className={cn("size-4", className)}>
+      <svg
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className={cn("size-4", className)}
+      >
         <circle cx="8" cy="8" r="7" className={COLOR_CLASS[color].fill} />
         <path
           d="m5 8.2 2 2 4-4.2"
@@ -83,7 +116,11 @@ export function StatusIcon({
 
   if (iconKey === "in_progress") {
     return (
-      <svg viewBox="0 0 16 16" aria-hidden="true" className={cn("size-4", className)}>
+      <svg
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className={cn("size-4", className)}
+      >
         <circle
           cx="8"
           cy="8"
@@ -92,14 +129,21 @@ export function StatusIcon({
           strokeWidth="1.5"
           className={COLOR_CLASS[color].stroke}
         />
-        <path d="M8 3.5a4.5 4.5 0 0 1 0 9Z" className={COLOR_CLASS[color].fill} />
+        <path
+          d="M8 3.5a4.5 4.5 0 0 1 0 9Z"
+          className={COLOR_CLASS[color].fill}
+        />
       </svg>
     );
   }
 
   if (iconKey === "todo") {
     return (
-      <svg viewBox="0 0 16 16" aria-hidden="true" className={cn("size-4", className)}>
+      <svg
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className={cn("size-4", className)}
+      >
         <circle
           cx="8"
           cy="8"
@@ -107,7 +151,9 @@ export function StatusIcon({
           fill="none"
           strokeWidth="1.5"
           strokeDasharray="2.6 2"
-          className={column ? COLOR_CLASS[color].stroke : "stroke-muted-foreground"}
+          className={
+            column ? COLOR_CLASS[color].stroke : "stroke-muted-foreground"
+          }
         />
       </svg>
     );
@@ -124,7 +170,10 @@ export function StatusIcon({
   );
 }
 
-export const TASK_COLUMN_ICON_OPTIONS: { value: TaskColumnIconKey; label: string }[] = [
+export const TASK_COLUMN_ICON_OPTIONS: {
+  value: TaskColumnIconKey;
+  label: string;
+}[] = [
   { value: "todo", label: "À faire" },
   { value: "in_progress", label: "En cours" },
   { value: "done", label: "Terminé" },

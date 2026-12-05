@@ -27,12 +27,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CategoriesBodySkeleton } from "@/features/categories/components/categories-skeleton";
 import {
   CategoryCard,
   NewCategoryCard,
 } from "@/features/categories/components/category-card";
-import { useCan } from "@/features/workspaces/hooks/use-permissions";
-import { CategoriesBodySkeleton } from "@/features/categories/components/categories-skeleton";
 import { CategoryDialog } from "@/features/categories/components/category-dialog";
 import { CategoryOverview } from "@/features/categories/components/category-overview";
 import {
@@ -42,8 +41,9 @@ import {
 } from "@/features/categories/components/category-table";
 import { useCategoriesQuery } from "@/features/categories/hooks/use-categories";
 import { useCategoryStats } from "@/features/categories/lib/category-stats";
-import { useCategoryStatsQuery } from "@/features/dashboard/hooks/use-stats";
 import type { Category } from "@/features/categories/types";
+import { useCategoryStatsQuery } from "@/features/dashboard/hooks/use-stats";
+import { useCan } from "@/features/workspaces/hooks/use-permissions";
 import { formatDuration } from "@/lib/date";
 import { useAppStore } from "@/store/app-store";
 
@@ -140,21 +140,21 @@ export function CategoriesView() {
       ) : categories.length === 0 ? (
         <main className="flex flex-1 flex-col p-4 md:p-6">
           <EmptyState
-              illustration="emptyFolder"
-              bordered
-              className="flex-1"
-              title="Aucune catégorie"
-              description={
-                canManage
-                  ? "Les catégories colorent et regroupent vos événements et vos tâches. Créez-en une pour commencer, par exemple « Réunion » ou « Congé »."
-                  : "Les catégories colorent et regroupent vos événements et vos tâches. Un administrateur de l’espace peut en créer."
-              }
-              action={
-                canManage && (
-                  <Button onClick={openNew}>Créer une catégorie</Button>
-                )
-              }
-            />
+            illustration="emptyFolder"
+            bordered
+            className="flex-1"
+            title="Aucune catégorie"
+            description={
+              canManage
+                ? "Les catégories colorent et regroupent vos événements et vos tâches. Créez-en une pour commencer, par exemple « Réunion » ou « Congé »."
+                : "Les catégories colorent et regroupent vos événements et vos tâches. Un administrateur de l’espace peut en créer."
+            }
+            action={
+              canManage && (
+                <Button onClick={openNew}>Créer une catégorie</Button>
+              )
+            }
+          />
         </main>
       ) : (
         <main className="flex flex-col gap-6 p-4 md:p-6">

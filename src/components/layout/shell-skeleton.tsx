@@ -22,6 +22,7 @@ export function ShellSkeleton() {
 
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement"
       className="flex min-h-svh w-full bg-sidebar"

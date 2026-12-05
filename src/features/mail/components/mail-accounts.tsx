@@ -42,13 +42,13 @@ import {
 } from "@/components/ui/tooltip";
 import { ApiError } from "@/core/api/api-error";
 import { settingsRoute } from "@/core/config/app-routes";
-import { accountLabel } from "@/features/mail/lib/mail";
 import {
   useDeleteMailAccount,
   useMailAccounts,
   useMailScope,
 } from "@/features/mail/hooks/use-mail-accounts";
 import { useInboxUnread } from "@/features/mail/hooks/use-mail-messages";
+import { accountLabel } from "@/features/mail/lib/mail";
 import { UNIFIED_INBOX, useMailStore } from "@/features/mail/store/mail-store";
 import type { MailAccount, MailBrandKey } from "@/features/mail/types";
 import { cn } from "@/lib/utils";
@@ -89,9 +89,7 @@ export function AccountSwitcher({ collapsed }: { collapsed: boolean }) {
   if (!active && !unified) return null;
 
   const label = active ? accountLabel(active) : "Toutes les boîtes";
-  const detail = active
-    ? active.email
-    : `${accounts.length} comptes connectés`;
+  const detail = active ? active.email : `${accounts.length} comptes connectés`;
 
   const trigger = collapsed ? (
     <Button
@@ -128,9 +126,7 @@ export function AccountSwitcher({ collapsed }: { collapsed: boolean }) {
             ) : (
               <>
                 <span className="grid min-w-0 flex-1 leading-tight">
-                  <span className="truncate text-xs font-medium">
-                    {label}
-                  </span>
+                  <span className="truncate text-xs font-medium">{label}</span>
                   <span className="truncate text-xs text-muted-foreground">
                     {detail}
                   </span>
@@ -291,9 +287,9 @@ export function DisconnectDialog({
         <DialogHeader>
           <DialogTitle>Déconnecter ce compte ?</DialogTitle>
           <DialogDescription>
-            {account?.email} ne sera plus accessible depuis Avenoir. Vos
-            e-mails restent intacts chez votre fournisseur, vous pourrez le
-            reconnecter à tout moment.
+            {account?.email} ne sera plus accessible depuis Avenoir. Vos e-mails
+            restent intacts chez votre fournisseur, vous pourrez le reconnecter
+            à tout moment.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

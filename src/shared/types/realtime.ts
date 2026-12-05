@@ -29,7 +29,10 @@ export type ApiPresence = {
 };
 
 export type ServerToClientEvents = {
-  "mail:received": (payload: { accountId: string; message: MailSummary }) => void;
+  "mail:received": (payload: {
+    accountId: string;
+    message: MailSummary;
+  }) => void;
   "mail:changed": (payload: {
     accountId: string;
     ids: string[];
@@ -37,7 +40,10 @@ export type ServerToClientEvents = {
   }) => void;
   "session:expired": () => void;
   "session:revoked": () => void;
-  "calendar:synced": (payload: { workspaceId: string; syncedAt: string }) => void;
+  "calendar:synced": (payload: {
+    workspaceId: string;
+    syncedAt: string;
+  }) => void;
   "chat:ready": (payload: { conversationIds: string[] }) => void;
   "conversation:new": (payload: ApiConversation) => void;
   "conversation:updated": (
@@ -48,7 +54,9 @@ export type ServerToClientEvents = {
       image: string | null;
     },
   ) => void;
-  "conversation:pinned": (payload: ConversationRef & { pinned: boolean }) => void;
+  "conversation:pinned": (
+    payload: ConversationRef & { pinned: boolean },
+  ) => void;
   "conversation:read": (
     payload: ConversationRef & { userId: string; readAt: string },
   ) => void;
@@ -74,7 +82,10 @@ export type ServerToClientEvents = {
   "notification:read-all": (payload: { ids: string[]; readAt: string }) => void;
 };
 
-type ClientEvent = (payload: unknown, ack?: (response: AckResponse) => void) => void;
+type ClientEvent = (
+  payload: unknown,
+  ack?: (response: AckResponse) => void,
+) => void;
 
 export type ClientToServerEvents = {
   "message:send": ClientEvent;

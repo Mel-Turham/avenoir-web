@@ -103,8 +103,8 @@ function SessionRow({ session }: { session: ApiSession }) {
 }
 
 function SkeletonRows() {
-  return Array.from({ length: 2 }, (_, index) => (
-    <tr key={index}>
+  return ["first", "second"].map((row) => (
+    <tr key={row}>
       {COLUMNS.map((column) => (
         <td key={column} className={CELL}>
           <Skeleton className="h-4 w-24 rounded-md" />

@@ -45,7 +45,10 @@ export function MailFoldersSkeleton() {
       <Skeleton className="size-7 rounded-xl" />
       <div className="flex flex-col items-center gap-0.5">
         {FOLDERS.map((folder) => (
-          <div key={folder.id} className="flex size-9 items-center justify-center">
+          <div
+            key={folder.id}
+            className="flex size-9 items-center justify-center"
+          >
             <Skeleton className="size-4 rounded-md" />
           </div>
         ))}
@@ -53,7 +56,10 @@ export function MailFoldersSkeleton() {
       <div className="flex flex-col items-center gap-0.5">
         <span className="mb-1 h-px w-5 bg-border" />
         {CUSTOM_FOLDERS.map((folder) => (
-          <div key={folder.id} className="flex size-9 items-center justify-center">
+          <div
+            key={folder.id}
+            className="flex size-9 items-center justify-center"
+          >
             <Skeleton className="size-4 rounded-md" />
           </div>
         ))}
@@ -68,6 +74,7 @@ export function MailFoldersSkeleton() {
 export function MailListSkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement des e-mails"
       className="flex min-h-0 flex-1 flex-col"
@@ -91,21 +98,26 @@ export function MailListItemsSkeleton() {
   return (
     <ul aria-busy="true" className="flex flex-col gap-0.5">
       {MAILS.map((mail) => (
-        <li key={mail.id} className="relative flex items-start gap-3 py-3 pr-3 pl-6">
+        <li
+          key={mail.id}
+          className="relative flex items-start gap-3 py-3 pr-3 pl-6"
+        >
           {mail.unread && (
             <Skeleton className="absolute top-5.5 left-2.5 size-2 rounded-full" />
           )}
           <Skeleton className="size-8 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <Skeleton className={cn("h-3.5 rounded-md", mail.sender)} />
-            <Skeleton className="ml-auto h-3 w-9 rounded-md" />
-          </div>
-          <Skeleton className={cn("h-3 max-w-full rounded-md", mail.subject)} />
-          <div className="flex flex-col gap-1.5">
-            <Skeleton className="h-2.5 w-full rounded-md" />
-            <Skeleton className="h-2.5 w-3/4 rounded-md" />
-          </div>
+            <div className="flex items-center gap-2">
+              <Skeleton className={cn("h-3.5 rounded-md", mail.sender)} />
+              <Skeleton className="ml-auto h-3 w-9 rounded-md" />
+            </div>
+            <Skeleton
+              className={cn("h-3 max-w-full rounded-md", mail.subject)}
+            />
+            <div className="flex flex-col gap-1.5">
+              <Skeleton className="h-2.5 w-full rounded-md" />
+              <Skeleton className="h-2.5 w-3/4 rounded-md" />
+            </div>
           </div>
         </li>
       ))}

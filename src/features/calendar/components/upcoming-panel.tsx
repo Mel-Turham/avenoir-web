@@ -1,6 +1,6 @@
 "use client";
 
-import { isToday, isTomorrow, startOfDay } from "date-fns";
+import { isToday, isTomorrow, max, startOfDay } from "date-fns";
 import { motion, useReducedMotion } from "motion/react";
 import { Calendar } from "@/components/ui/calendar";
 import { UpcomingListSkeleton } from "@/features/calendar/components/calendar-skeleton";
@@ -48,7 +48,7 @@ export function UpcomingPanel({
 
   const groups = new Map<string, { day: Date; events: CalendarEvent[] }>();
   for (const event of upcoming) {
-    const day = startOfDay(event.start < now ? now : event.start);
+    const day = startOfDay(max([event.start, now]));
     const key = day.toISOString();
     if (!groups.has(key)) groups.set(key, { day, events: [] });
     groups.get(key)?.events.push(event);
@@ -89,44 +89,46 @@ export function UpcomingPanel({
           )}
           {!loading &&
             [...groups.values()].map(({ day, events: dayEvents }) => (
-            <section key={day.toISOString()} className="flex flex-col gap-1">
-              <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {dayLabel(day)}
-              </h3>
-              {dayEvents.map((event) => {
-                const category = getCategory(event.categoryId);
-                return (
-                  <button
-                    key={event.id}
-                    type="button"
-                    onClick={() => openDetail({ type: "event", id: event.id })}
-                    className="-mx-2 flex gap-2.5 rounded-sm px-2 py-1.5 text-left transition-colors hover:bg-muted"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "mt-1.5 size-2 shrink-0 rounded-full",
-                        COLORS[category?.color ?? "gray"].dot,
-                      )}
-                    />
-                    <span className="grid min-w-0 gap-0.5">
-                      <span className="truncate text-sm font-medium">
-                        {event.title}
-                      </span>
-                      <span className="truncate text-xs text-muted-foreground tabular-nums">
-                        {formatEventRange(event, settings.timeFormat)}
-                      </span>
-                      {event.location && (
-                        <span className="truncate text-xs text-muted-foreground">
-                          {event.location}
+              <section key={day.toISOString()} className="flex flex-col gap-1">
+                <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  {dayLabel(day)}
+                </h3>
+                {dayEvents.map((event) => {
+                  const category = getCategory(event.categoryId);
+                  return (
+                    <button
+                      key={event.id}
+                      type="button"
+                      onClick={() =>
+                        openDetail({ type: "event", id: event.id })
+                      }
+                      className="-mx-2 flex gap-2.5 rounded-sm px-2 py-1.5 text-left transition-colors hover:bg-muted"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "mt-1.5 size-2 shrink-0 rounded-full",
+                          COLORS[category?.color ?? "gray"].dot,
+                        )}
+                      />
+                      <span className="grid min-w-0 gap-0.5">
+                        <span className="truncate text-sm font-medium">
+                          {event.title}
                         </span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </section>
-          ))}
+                        <span className="truncate text-xs text-muted-foreground tabular-nums">
+                          {formatEventRange(event, settings.timeFormat)}
+                        </span>
+                        {event.location && (
+                          <span className="truncate text-xs text-muted-foreground">
+                            {event.location}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </section>
+            ))}
         </div>
       </div>
     </motion.aside>

@@ -22,7 +22,9 @@ const DAY_BLOCKS: [number, number][][] = [
   [[2.5, 1]],
 ];
 
-const MONTH_PILLS = [2, 0, 1, 3, 0, 1, 2, 1, 0, 2, 1, 0, 3, 1, 0, 2, 1, 1, 0, 2, 0];
+const MONTH_PILLS = [
+  2, 0, 1, 3, 0, 1, 2, 1, 0, 2, 1, 0, 3, 1, 0, 2, 1, 1, 0, 2, 0,
+];
 
 const SKELETON_HOURS = Array.from({ length: 12 }, (_, h) => h);
 
@@ -58,8 +60,8 @@ export function EventBlockSkeleton({
 export function UpcomingListSkeleton() {
   return (
     <div aria-busy="true" className="flex flex-col gap-4">
-      {[3, 2].map((count, group) => (
-        <section key={group} className="flex flex-col gap-2">
+      {[3, 2].map((count) => (
+        <section key={count} className="flex flex-col gap-2">
           <Skeleton className="h-3 w-20 rounded-md" />
           {Array.from({ length: count }, (_, i) => (
             <div
@@ -98,6 +100,7 @@ export function CalendarSkeleton() {
       </div>
 
       <div
+        role="status"
         aria-busy="true"
         aria-label="Chargement du calendrier"
         className="flex min-h-0 flex-1"

@@ -23,11 +23,11 @@ import {
   SettingsCard,
 } from "@/features/settings/components/settings-parts";
 import { WorkspaceImageField } from "@/features/workspaces/components/workspace-image-field";
+import { canIn } from "@/features/workspaces/hooks/use-permissions";
 import {
   useDeleteWorkspace,
   useUpdateWorkspace,
 } from "@/features/workspaces/hooks/use-workspace-mutations";
-import { canIn } from "@/features/workspaces/hooks/use-permissions";
 import { ROLE_LABELS } from "@/features/workspaces/lib/roles";
 import { isWorkspaceNameTaken } from "@/features/workspaces/lib/workspace-name";
 import type { Workspace } from "@/features/workspaces/types";

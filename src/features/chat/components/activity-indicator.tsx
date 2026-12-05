@@ -35,6 +35,14 @@ function activityLabel(activity: Activity, members: Member[]) {
   return `${names[0]}, ${names[1]} et ${others} autre${others > 1 ? "s" : ""} ${many}`;
 }
 
+function forgetTimer(
+  timers: Map<string, ReturnType<typeof setTimeout>>,
+  id: string,
+) {
+  clearTimeout(timers.get(id));
+  timers.delete(id);
+}
+
 function useLingering(members: Member[], lastMessageKey: string) {
   const [shown, setShown] = useState<Member[]>(members);
   const [instantExit, setInstantExit] = useState(false);
@@ -48,14 +56,9 @@ function useLingering(members: Member[], lastMessageKey: string) {
     setShown(next);
   });
 
-  const forget = (id: string) => {
-    clearTimeout(timers.current.get(id));
-    timers.current.delete(id);
-  };
-
   useEffect(() => {
     const live = new Set(key ? key.split(",") : []);
-    for (const id of live) forget(id);
+    for (const id of live) forgetTimer(timers.current, id);
     if (live.size > 0) setInstantExit(false);
     const lingering = shownRef.current.filter((m) => !live.has(m.id));
     for (const member of lingering) {
@@ -75,7 +78,7 @@ function useLingering(members: Member[], lastMessageKey: string) {
     const authorId = lastMessageKey.split(":")[1];
     if (!authorId) return;
     setInstantExit(true);
-    forget(authorId);
+    forgetTimer(timers.current, authorId);
     if (shownRef.current.some((m) => m.id === authorId)) {
       commit(shownRef.current.filter((m) => m.id !== authorId));
     }

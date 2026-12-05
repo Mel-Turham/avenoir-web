@@ -25,7 +25,11 @@ import { ROLE_LABELS, ROLE_PILL } from "@/features/workspaces/lib/roles";
 import type { Invitation } from "@/features/workspaces/types";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
-import { selectInvitations, useAppStore, useGetMember } from "@/store/app-store";
+import {
+  selectInvitations,
+  useAppStore,
+  useGetMember,
+} from "@/store/app-store";
 
 export function PendingInvitations() {
   const canManageRole = useCanManageRole();
@@ -144,10 +148,7 @@ function InvitationActions({ invitation }: { invitation: Invitation }) {
           Renvoyer
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={revoke}
-        >
+        <DropdownMenuItem variant="destructive" onClick={revoke}>
           <HugeiconsIcon icon={Delete02Icon} />
           Annuler l’invitation
         </DropdownMenuItem>

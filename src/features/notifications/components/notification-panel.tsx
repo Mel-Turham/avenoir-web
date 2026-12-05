@@ -64,9 +64,8 @@ export function NotificationPanel({
     ),
   );
   const receivedCount =
-    useReceivedInvitations().data?.filter(
-      (i) => !notifiedInvitations.has(i.id),
-    ).length ?? 0;
+    useReceivedInvitations().data?.filter((i) => !notifiedInvitations.has(i.id))
+      .length ?? 0;
   const showReceived = filter !== "archived" && receivedCount > 0;
 
   const active = notifications.filter((n) => !n.archivedAt);
@@ -100,7 +99,9 @@ export function NotificationPanel({
       >
         <header className="flex items-center gap-1 px-4 pt-4 pb-3 sm:gap-2">
           <div className="min-w-0 flex-1">
-            <SheetTitle className="text-base font-semibold">Notifications</SheetTitle>
+            <SheetTitle className="text-base font-semibold">
+              Notifications
+            </SheetTitle>
             <SheetDescription className="truncate text-xs">
               {counts.unread === 0
                 ? "Tout est lu"
@@ -138,7 +139,11 @@ export function NotificationPanel({
           >
             <TabsList className="w-full">
               {FILTERS.map((item) => (
-                <TabsTrigger key={item.id} value={item.id} className="group/tab">
+                <TabsTrigger
+                  key={item.id}
+                  value={item.id}
+                  className="group/tab"
+                >
                   {item.label}
                   {counts[item.id] > 0 && (
                     <span className="rounded-md bg-foreground/6 px-1.5 text-xs text-muted-foreground tabular-nums group-data-active/tab:text-foreground">
@@ -152,16 +157,18 @@ export function NotificationPanel({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto border-t pb-4 [scrollbar-width:thin]">
-          {showReceived && <ReceivedInvitations exclude={notifiedInvitations} />}
+          {showReceived && (
+            <ReceivedInvitations exclude={notifiedInvitations} />
+          )}
           {groups.length === 0 ? (
             showReceived ? null : (
-            <EmptyState
-              illustration="noNotifications"
-              size="sm"
-              className="py-12"
-              title={EMPTY[filter].title}
-              description={EMPTY[filter].text}
-            />
+              <EmptyState
+                illustration="noNotifications"
+                size="sm"
+                className="py-12"
+                title={EMPTY[filter].title}
+                description={EMPTY[filter].text}
+              />
             )
           ) : (
             groups.map((group) => (

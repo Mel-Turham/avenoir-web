@@ -40,7 +40,10 @@ export function ImageTile({
   return (
     <figure
       title={attachment.name}
-      className={cn("group/tile relative aspect-4/3 overflow-hidden", className)}
+      className={cn(
+        "group/tile relative aspect-4/3 overflow-hidden",
+        className,
+      )}
       style={attachment.url ? undefined : avatarGradient(attachment.id)}
     >
       {attachment.url ? (

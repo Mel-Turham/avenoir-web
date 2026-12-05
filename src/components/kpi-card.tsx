@@ -22,9 +22,7 @@ export function KpiCard({
 }) {
   return (
     <div className="surface-shell">
-      <div
-        className="flex min-h-28 flex-col justify-between surface-card p-3 sm:p-4"
-      >
+      <div className="flex min-h-28 flex-col justify-between surface-card p-3 sm:p-4">
         <div className="flex min-w-0 items-center gap-3">
           <span
             className="flex size-9 shrink-0 items-center justify-center rounded-xl text-white [&_path]:stroke-[1.75] [&_svg]:size-4.5"

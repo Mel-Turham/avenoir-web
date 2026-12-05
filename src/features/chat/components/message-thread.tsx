@@ -55,12 +55,13 @@ import {
 } from "@/features/chat/lib/chat";
 import { setOpenConversation } from "@/features/chat/lib/open-conversation";
 import { directSubtitle } from "@/features/chat/lib/presence-label";
-import { useOnlineCount, usePresence } from "@/features/chat/lib/presence-store";
+import {
+  useOnlineCount,
+  usePresence,
+} from "@/features/chat/lib/presence-store";
 import { useLinkPreview } from "@/features/chat/lib/use-link-preview";
 import type { Conversation, LinkPreview, Message } from "@/features/chat/types";
-import {
-  MemberAvatar,
-} from "@/features/team/components/member-avatar";
+import { MemberAvatar } from "@/features/team/components/member-avatar";
 import type { Member } from "@/features/team/types";
 import { useCurrentUserId } from "@/features/users/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
@@ -130,8 +131,7 @@ export function MessageThread({
       : other
         ? directSubtitle(otherPresence, other.status)
         : "";
-  const subtitleOnline =
-    conversation.kind === "direct" && otherPresence.online;
+  const subtitleOnline = conversation.kind === "direct" && otherPresence.online;
 
   const scrollToBottom = (behavior: ScrollBehavior = "auto") => {
     const scroller = scrollRef.current;
@@ -418,7 +418,7 @@ function Tail({ mine }: { mine: boolean }) {
       viewBox="0 0 8 13"
       className={cn(
         "absolute top-0 h-[13px] w-2",
-        mine ? "-right-2 " + MINE_FILL : "-left-2 -scale-x-100 " + OTHER_FILL,
+        mine ? `-right-2 ${MINE_FILL}` : `-left-2 -scale-x-100 ${OTHER_FILL}`,
       )}
     >
       <path fill="currentColor" d="M0 0h8L1.5 9.5C1 10.2 0 9.9 0 9V0z" />

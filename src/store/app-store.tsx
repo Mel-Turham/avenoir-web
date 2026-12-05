@@ -12,18 +12,13 @@ import { createStore, type StoreApi, useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import type { CalendarEvent } from "@/features/calendar/types";
 import type { Category } from "@/features/categories/types";
-import type {
-  Conversation,
-  Message,
-} from "@/features/chat/types";
+import type { Conversation, Message } from "@/features/chat/types";
 import type { AppNotification } from "@/features/notifications/types";
 import { compareBy, type SortBy } from "@/features/tasks/lib/task-meta";
 import type { Task, TaskColumn, TaskStatus } from "@/features/tasks/types";
 import { mockMembers } from "@/features/team/mock";
 import type { Member } from "@/features/team/types";
-import {
-  createEmptyWorkspaceData,
-} from "@/features/workspaces/mock";
+import { createEmptyWorkspaceData } from "@/features/workspaces/mock";
 import type {
   Invitation,
   Membership,
@@ -315,7 +310,9 @@ function workspaceReducer(
           (m) => m.memberId !== action.memberId,
         ),
         tasks: data.tasks.map((t) =>
-          t.assigneeId === action.memberId ? { ...t, assigneeId: undefined } : t,
+          t.assigneeId === action.memberId
+            ? { ...t, assigneeId: undefined }
+            : t,
         ),
         conversations: data.conversations.map((c) =>
           c.kind === "group" && c.memberIds.includes(action.memberId)
@@ -718,9 +715,7 @@ function reducer(state: State, action: Action): State {
           ),
         },
         detail:
-          deletedId && state.detail?.id === deletedId
-            ? null
-            : state.detail,
+          deletedId && state.detail?.id === deletedId ? null : state.detail,
       };
     }
   }
@@ -847,8 +842,7 @@ function createAppStore(workspaces: Workspace[]): AppStore {
       moveTask: (id, status, beforeId) =>
         dispatch({ type: "task/move", id, status, beforeId }),
       sortStatus: (status, by) => dispatch({ type: "task/sort", status, by }),
-      saveTaskColumn: (column) =>
-        dispatch({ type: "taskColumn/save", column }),
+      saveTaskColumn: (column) => dispatch({ type: "taskColumn/save", column }),
       moveTaskColumn: (id, beforeId) =>
         dispatch({ type: "taskColumn/move", id, beforeId }),
       focusConversation: (conversationId) =>

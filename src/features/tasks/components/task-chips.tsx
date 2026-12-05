@@ -184,10 +184,10 @@ export function AssigneeChip({
           {assignee ? (
             <>
               <MemberAvatar
-                  member={assignee}
-                  size={compact ? "xs" : "sm"}
-                  className={compact ? "size-3.5" : undefined}
-                />
+                member={assignee}
+                size={compact ? "xs" : "sm"}
+                className={compact ? "size-3.5" : undefined}
+              />
               {!avatarOnly && (
                 <span className="truncate">{assignee.name.split(" ")[0]}</span>
               )}

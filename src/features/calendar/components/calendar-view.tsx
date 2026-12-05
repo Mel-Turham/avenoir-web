@@ -46,7 +46,13 @@ import { useSettings } from "@/features/settings/hooks/use-settings";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { useTasksQuery } from "@/features/tasks/hooks/use-tasks-query";
 import { capitalize, fmt, isOffDay } from "@/lib/date";
-import { selectCategories, selectEvents, selectTasks, useAppActions, useAppStore } from "@/store/app-store";
+import {
+  selectCategories,
+  selectEvents,
+  selectTasks,
+  useAppActions,
+  useAppStore,
+} from "@/store/app-store";
 
 const VIEW_LABELS: Record<View, string> = {
   day: "Jour",
@@ -92,9 +98,7 @@ function CalendarScreen({
     (events.length === 0 && (eventsQuery.data?.length ?? 0) > 0);
 
   const [date, setDate] = useState(() => new Date());
-  const [view, setView] = useState<View>(
-    initialView ?? settings.defaultView,
-  );
+  const [view, setView] = useState<View>(initialView ?? settings.defaultView);
   const [showPanel, setShowPanel] = useState(true);
   const [showTasks, setShowTasks] = useState(true);
   const [newTaskOpen, setNewTaskOpen] = useState(false);

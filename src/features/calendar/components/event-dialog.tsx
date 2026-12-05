@@ -51,7 +51,14 @@ import { useSettings } from "@/features/settings/hooks/use-settings";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { useCurrentUserId } from "@/features/users/hooks/use-me";
 import { TIME_SLOTS, toTimeValue, withTime } from "@/lib/date";
-import { type EventDraft, newId, selectCategories, useAppActions, useAppStore, useMembers } from "@/store/app-store";
+import {
+  type EventDraft,
+  newId,
+  selectCategories,
+  useAppActions,
+  useAppStore,
+  useMembers,
+} from "@/store/app-store";
 
 const STATUS_ITEMS: Record<EventStatus, string> = {
   confirmed: "Confirmé",
@@ -231,7 +238,9 @@ function EventForm({
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Field className={values.allDay ? undefined : "col-span-2 sm:col-span-1"}>
+          <Field
+            className={values.allDay ? undefined : "col-span-2 sm:col-span-1"}
+          >
             <FieldLabel>{values.allDay ? "Du" : "Date"}</FieldLabel>
             <DatePicker
               value={values.day}

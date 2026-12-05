@@ -13,7 +13,6 @@ import {
   startOfWeek,
 } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
-import { monthPills } from "@/features/calendar/components/calendar-skeleton";
 import {
   DraggableEvent,
   DraggableTask,
@@ -21,6 +20,7 @@ import {
   useDayDrop,
   useEventDrag,
 } from "@/features/calendar/components/calendar-dnd";
+import { monthPills } from "@/features/calendar/components/calendar-skeleton";
 import { EventPill } from "@/features/calendar/components/event-chip";
 import { TaskChip } from "@/features/calendar/components/task-chip";
 import { ALLDAY_EVENT, TIMED_EVENT } from "@/features/calendar/lib/event-dnd";

@@ -16,7 +16,12 @@ import { wasJustDragged } from "@/features/tasks/lib/task-dnd";
 import { isTaskCompleted, taskKey } from "@/features/tasks/lib/task-meta";
 import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
-import { selectTaskColumns, useAppActions, useAppStore, useGetCategory } from "@/store/app-store";
+import {
+  selectTaskColumns,
+  useAppActions,
+  useAppStore,
+  useGetCategory,
+} from "@/store/app-store";
 
 export const ROW_GRID =
   "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_92px_140px_150px_64px_28px]";
@@ -75,7 +80,11 @@ export function TaskRowView({
           >
             {done ? (
               <span className="flex size-4 items-center justify-center rounded-full bg-system-green text-white">
-                <HugeiconsIcon icon={Tick02Icon} className="size-2.5" strokeWidth={3} />
+                <HugeiconsIcon
+                  icon={Tick02Icon}
+                  className="size-2.5"
+                  strokeWidth={3}
+                />
               </span>
             ) : (
               <>
@@ -93,7 +102,11 @@ export function TaskRowView({
           <span className="shrink-0">
             {done ? (
               <span className="flex size-4 items-center justify-center rounded-full bg-system-green text-white">
-                <HugeiconsIcon icon={Tick02Icon} className="size-2.5" strokeWidth={3} />
+                <HugeiconsIcon
+                  icon={Tick02Icon}
+                  className="size-2.5"
+                  strokeWidth={3}
+                />
               </span>
             ) : (
               <StatusIcon status={task.status} column={column} />

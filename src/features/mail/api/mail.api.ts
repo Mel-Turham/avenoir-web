@@ -64,7 +64,9 @@ export const mailApi = {
 };
 
 const toRecipients = (list: MailAddress[]) =>
-  list.map((a) => (a.name ? { email: a.email, name: a.name } : { email: a.email }));
+  list.map((a) =>
+    a.name ? { email: a.email, name: a.name } : { email: a.email },
+  );
 
 const formOf = (message: Record<string, unknown>, files: File[]) => {
   const form = new FormData();
@@ -85,7 +87,16 @@ export type OutgoingMail = {
 };
 
 export const mailMessagesApi = {
-  send: ({ accountId, mode, sourceId, to, cc, subject, body, files }: OutgoingMail) => {
+  send: ({
+    accountId,
+    mode,
+    sourceId,
+    to,
+    cc,
+    subject,
+    body,
+    files,
+  }: OutgoingMail) => {
     const text = { body, bodyType: "text" };
     if (mode === "new" || !sourceId) {
       return apiRequest(endpoints.mail.send, {
@@ -118,9 +129,14 @@ export const mailMessagesApi = {
     apiRequest(endpoints.mail.inbox, { query, signal }),
   folders: async (accountId: string, signal?: AbortSignal) =>
     (
-      await apiRequest(endpoints.mail.folders, { params: { accountId }, signal })
+      await apiRequest(endpoints.mail.folders, {
+        params: { accountId },
+        signal,
+      })
     ).folders.map((folder) =>
-      folder.role === "inbox" ? { ...folder, name: "Boîte de réception" } : folder,
+      folder.role === "inbox"
+        ? { ...folder, name: "Boîte de réception" }
+        : folder,
     ),
   messages: async (
     accountId: string,
@@ -134,9 +150,7 @@ export const mailMessagesApi = {
     });
     return {
       nextCursor: page.nextCursor,
-      messages: page.messages.map(
-        (m): ListedMail => ({ ...m, accountId }),
-      ),
+      messages: page.messages.map((m): ListedMail => ({ ...m, accountId })),
     };
   },
   message: async (

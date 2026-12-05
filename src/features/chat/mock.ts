@@ -229,7 +229,11 @@ const SCRIPTS: Script[] = [
         body: "J’ai besoin d’un peu plus de temps pour la PR.",
         ago: 3 * DAY,
       },
-      { by: 0, body: "Pas de souci, prends le temps qu’il faut.", ago: 3 * DAY - 10 * MINUTE },
+      {
+        by: 0,
+        body: "Pas de souci, prends le temps qu’il faut.",
+        ago: 3 * DAY - 10 * MINUTE,
+      },
     ],
   },
   {
@@ -313,7 +317,9 @@ export function createMockChat(
         readBy: memberSet.filter(
           (member) =>
             member === authorId ||
-            (member === CURRENT_USER_ID ? readByMe : lineIndex < script.lines.length - 1),
+            (member === CURRENT_USER_ID
+              ? readByMe
+              : lineIndex < script.lines.length - 1),
         ),
       });
     });

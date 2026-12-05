@@ -7,7 +7,15 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-const WEEK_BARS = ["h-1/3", "h-2/3", "h-1/2", "h-4/5", "h-2/5", "h-1/6", "h-1/12"];
+const WEEK_BARS = [
+  "h-1/3",
+  "h-2/3",
+  "h-1/2",
+  "h-4/5",
+  "h-2/5",
+  "h-1/6",
+  "h-1/12",
+];
 
 export function DashboardSkeleton() {
   return (
@@ -21,6 +29,7 @@ export function DashboardSkeleton() {
 export function DashboardBodySkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement du tableau de bord"
       className="flex flex-col gap-6 p-4 md:p-6"

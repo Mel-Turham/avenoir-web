@@ -90,8 +90,7 @@ export function LegalDocument({
               {title}
             </h1>
             <p className="mt-4 font-mono text-xs text-muted-foreground">
-              {t.updated}{" "}
-              <time dateTime={LEGAL.updatedAtIso}>{updatedAt}</time>
+              {t.updated} <time dateTime={LEGAL.updatedAtIso}>{updatedAt}</time>
             </p>
             <div className="mt-6 grid gap-4 text-base leading-7 text-muted-foreground">
               {intro}
@@ -190,10 +189,7 @@ export function LegalTable({
         <tbody className="divide-y">
           {rows.map(([label, value], index) => (
             <tr key={index} className="align-top">
-              <th
-                scope="row"
-                className="px-4 py-3 font-medium text-foreground"
-              >
+              <th scope="row" className="px-4 py-3 font-medium text-foreground">
                 {label}
               </th>
               <td className="px-4 py-3">{value}</td>

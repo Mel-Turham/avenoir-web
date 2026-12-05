@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowRight02Icon,
   Delete02Icon,
   MoreHorizontalIcon,
   PencilEdit01Icon,

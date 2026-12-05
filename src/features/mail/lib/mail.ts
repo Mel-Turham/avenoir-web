@@ -12,9 +12,9 @@ import { differenceInCalendarDays } from "date-fns";
 import type {
   ComposeDraft,
   ComposeMode,
+  MailAccount,
   MailAddress,
   MailFolder,
-  MailAccount,
   MailFolderRole,
   MailSummary,
   StoredMail,
@@ -196,4 +196,3 @@ export const accountAddress = (account: MailAccount): MailAddress => ({
 
 export const accountLabel = (account: MailAccount) =>
   account.displayName ?? account.email;
-

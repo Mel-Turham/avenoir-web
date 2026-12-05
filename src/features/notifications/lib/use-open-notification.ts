@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useNotificationActions } from "@/features/notifications/hooks/use-notification-actions";
 import type { AppNotification } from "@/features/notifications/types";
-import { selectActiveWorkspace, useAppActions, useAppStore } from "@/store/app-store";
+import {
+  selectActiveWorkspace,
+  useAppActions,
+  useAppStore,
+} from "@/store/app-store";
 
 export function useOpenNotification() {
   const router = useRouter();

@@ -102,10 +102,12 @@ export const mailEndpoints = {
     "post",
     (params) => `${message(params)}/forward`,
   ),
-  deleteMessage: endpoint<void, never, MessageParams, { permanent?: boolean }>()(
-    "delete",
-    message,
-  ),
+  deleteMessage: endpoint<
+    void,
+    never,
+    MessageParams,
+    { permanent?: boolean }
+  >()("delete", message),
   connectOutlook: endpoint<ApiSuccess<{ url: string }>>()(
     "post",
     API_ROUTES.integrations.outlookMailConnect,

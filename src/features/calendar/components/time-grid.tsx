@@ -5,16 +5,16 @@ import { addMinutes, isSameDay, startOfDay } from "date-fns";
 import { useEffect, useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  dayBlocks,
-  EventBlockSkeleton,
-} from "@/features/calendar/components/calendar-skeleton";
-import {
   DraggableEvent,
   DraggableTask,
   DragPreviewProvider,
   useDayDrop,
   useEventDrag,
 } from "@/features/calendar/components/calendar-dnd";
+import {
+  dayBlocks,
+  EventBlockSkeleton,
+} from "@/features/calendar/components/calendar-skeleton";
 import {
   EventBlock,
   EventPill,
@@ -353,38 +353,38 @@ function DayColumn({
 
       {skeletonIndex === null &&
         positioned.map(({ item, top, height, column, columns }) => {
-        const blockHeight = Math.max(
-          (height / 60) * HOUR_HEIGHT - 4,
-          MIN_BLOCK_HEIGHT,
-        );
-        const slot = {
-          fromDay: day,
-          snapY: HOUR_HEIGHT / 4,
-          className: "absolute z-[1]",
-          style: {
-            top: (top / 60) * HOUR_HEIGHT + 2,
-            height: blockHeight,
-            left: `calc(${(column / columns) * 100}% + 2px)`,
-            width: `calc(${100 / columns}% - 4px)`,
-          },
-        };
-        if (item.type === "task") {
-          return (
-            <DraggableTask key={item.task.id} task={item.task} {...slot}>
-              <TaskChip task={item.task} />
-            </DraggableTask>
+          const blockHeight = Math.max(
+            (height / 60) * HOUR_HEIGHT - 4,
+            MIN_BLOCK_HEIGHT,
           );
-        }
-        return (
-          <DraggableEvent key={item.event.id} event={item.event} {...slot}>
-            <EventBlock
-              event={item.event}
-              height={blockHeight}
-              onClick={() => openDetail({ type: "event", id: item.event.id })}
-            />
-          </DraggableEvent>
-        );
-      })}
+          const slot = {
+            fromDay: day,
+            snapY: HOUR_HEIGHT / 4,
+            className: "absolute z-[1]",
+            style: {
+              top: (top / 60) * HOUR_HEIGHT + 2,
+              height: blockHeight,
+              left: `calc(${(column / columns) * 100}% + 2px)`,
+              width: `calc(${100 / columns}% - 4px)`,
+            },
+          };
+          if (item.type === "task") {
+            return (
+              <DraggableTask key={item.task.id} task={item.task} {...slot}>
+                <TaskChip task={item.task} />
+              </DraggableTask>
+            );
+          }
+          return (
+            <DraggableEvent key={item.event.id} event={item.event} {...slot}>
+              <EventBlock
+                event={item.event}
+                height={blockHeight}
+                onClick={() => openDetail({ type: "event", id: item.event.id })}
+              />
+            </DraggableEvent>
+          );
+        })}
 
       {today && (
         <div

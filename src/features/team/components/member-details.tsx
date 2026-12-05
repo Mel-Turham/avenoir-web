@@ -44,7 +44,13 @@ import {
   formatTime,
 } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { selectEvents, selectTasks, useAppActions, useAppStore, useGetCategory } from "@/store/app-store";
+import {
+  selectEvents,
+  selectTasks,
+  useAppActions,
+  useAppStore,
+  useGetCategory,
+} from "@/store/app-store";
 
 export function MemberDetails({ id }: { id: string }) {
   const { openDetail } = useAppActions();

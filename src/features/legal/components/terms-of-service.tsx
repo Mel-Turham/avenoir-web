@@ -47,9 +47,9 @@ const SECTIONS: LegalSection[] = [
         <p>
           Avenoir est aujourd’hui proposé gratuitement. Le service évolue : des
           fonctionnalités peuvent être ajoutées, modifiées ou retirées. Si une
-          offre payante est un jour introduite, elle fera l’objet de
-          conditions spécifiques présentées avant toute souscription, et rien
-          ne vous sera facturé sans votre accord explicite.
+          offre payante est un jour introduite, elle fera l’objet de conditions
+          spécifiques présentées avant toute souscription, et rien ne vous sera
+          facturé sans votre accord explicite.
         </p>
       </>
     ),
@@ -62,8 +62,8 @@ const SECTIONS: LegalSection[] = [
         <li>Vous devez avoir au moins 16 ans pour créer un compte.</li>
         <li>
           Les informations que vous fournissez doivent être exactes, en
-          particulier votre adresse email, qui sert à vérifier votre compte et
-          à le récupérer.
+          particulier votre adresse email, qui sert à vérifier votre compte et à
+          le récupérer.
         </li>
         <li>
           Un compte correspond à une personne. Vous êtes responsable de la
@@ -71,8 +71,8 @@ const SECTIONS: LegalSection[] = [
           votre compte.
         </li>
         <li>
-          Si vous pensez que votre compte a été compromis, changez votre mot
-          de passe depuis{" "}
+          Si vous pensez que votre compte a été compromis, changez votre mot de
+          passe depuis{" "}
           <LegalLink href={settingsRoute("security")}>
             Paramètres › Sécurité
           </LegalLink>{" "}
@@ -102,9 +102,8 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             Le propriétaire d’un espace en contrôle les membres et le contenu.
-            S’il supprime l’espace, ou s’il supprime son compte, tout le
-            contenu de l’espace est supprimé, y compris celui des autres
-            membres.
+            S’il supprime l’espace, ou s’il supprime son compte, tout le contenu
+            de l’espace est supprimé, y compris celui des autres membres.
           </li>
         </LegalList>
       </>
@@ -154,8 +153,8 @@ const SECTIONS: LegalSection[] = [
             de contourner les mesures de sécurité ;
           </li>
           <li>
-            surcharger le service, l’automatiser de façon abusive ou en
-            extraire massivement les données ;
+            surcharger le service, l’automatiser de façon abusive ou en extraire
+            massivement les données ;
           </li>
           <li>
             utiliser Avenoir pour développer un service concurrent en copiant
@@ -171,11 +170,11 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          La connexion avec Google et l’intégration Google Calendar reposent
-          sur des services fournis par Google, soumis à ses propres{" "}
+          La connexion avec Google et l’intégration Google Calendar reposent sur
+          des services fournis par Google, soumis à ses propres{" "}
           <LegalLink href={GOOGLE_TERMS}>conditions d’utilisation</LegalLink>.
-          Ces intégrations sont facultatives : vous pouvez utiliser Avenoir
-          avec une simple adresse email et un mot de passe.
+          Ces intégrations sont facultatives : vous pouvez utiliser Avenoir avec
+          une simple adresse email et un mot de passe.
         </p>
         <p>
           Ce qu’Avenoir lit et écrit dans votre compte Google est décrit
@@ -202,10 +201,10 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Nous faisons de notre mieux pour qu’Avenoir soit disponible et fiable,
-        mais le service est fourni « en l’état », sans garantie de
-        disponibilité continue. Il peut être interrompu pour maintenance,
-        mise à jour ou en cas de panne d’un hébergeur. Pour les informations
-        importantes, conservez vos propres copies.
+        mais le service est fourni « en l’état », sans garantie de disponibilité
+        continue. Il peut être interrompu pour maintenance, mise à jour ou en
+        cas de panne d’un hébergeur. Pour les informations importantes,
+        conservez vos propres copies.
       </p>
     ),
   },
@@ -215,11 +214,11 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Dans les limites permises par la loi, nous ne pourrons être tenus
-        responsables des dommages indirects liés à l’utilisation d’Avenoir,
-        tels qu’une perte de données, de chiffre d’affaires ou d’opportunité.
-        Rien dans ces conditions ne limite notre responsabilité en cas de
-        faute lourde ou intentionnelle, ni les droits que vous accorde la loi
-        en tant que consommateur.
+        responsables des dommages indirects liés à l’utilisation d’Avenoir, tels
+        qu’une perte de données, de chiffre d’affaires ou d’opportunité. Rien
+        dans ces conditions ne limite notre responsabilité en cas de faute
+        lourde ou intentionnelle, ni les droits que vous accorde la loi en tant
+        que consommateur.
       </p>
     ),
   },
@@ -264,11 +263,11 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Nous pouvons faire évoluer ces conditions, par exemple pour suivre les
-        évolutions du service ou de la loi. La date en haut de la page est
-        alors mise à jour. En cas de changement important, nous vous
-        prévenons par email ou dans l’application avant son entrée en vigueur.
-        Continuer à utiliser Avenoir après cette date vaut acceptation des
-        nouvelles conditions.
+        évolutions du service ou de la loi. La date en haut de la page est alors
+        mise à jour. En cas de changement important, nous vous prévenons par
+        email ou dans l’application avant son entrée en vigueur. Continuer à
+        utiliser Avenoir après cette date vaut acceptation des nouvelles
+        conditions.
       </p>
     ),
   },
@@ -279,8 +278,8 @@ const SECTIONS: LegalSection[] = [
       <p>
         En cas de désaccord, écrivez-nous d’abord : nous chercherons une
         solution amiable. Si vous êtes consommateur, vous conservez dans tous
-        les cas la protection des règles impératives du pays où vous résidez
-        et le droit de saisir les juridictions compétentes.
+        les cas la protection des règles impératives du pays où vous résidez et
+        le droit de saisir les juridictions compétentes.
       </p>
     ),
   },
@@ -305,9 +304,8 @@ export function TermsOfService() {
       intro={
         <p>
           Ces conditions fixent les règles entre vous et Avenoir : ce que nous
-          vous fournissons, ce que nous attendons de vous, et ce qui se passe
-          si l’un de nous souhaite y mettre fin. Elles sont écrites pour être
-          lues.
+          vous fournissons, ce que nous attendons de vous, et ce qui se passe si
+          l’un de nous souhaite y mettre fin. Elles sont écrites pour être lues.
         </p>
       }
       sections={SECTIONS}

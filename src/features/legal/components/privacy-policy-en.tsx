@@ -28,10 +28,10 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Avenoir is a planning application (tasks, calendar and team
-          messaging) published by <LegalTerm>{LEGAL.publisher}</LegalTerm>, a
-          software engineer, who acts as the data controller for the data
-          described in this policy.
+          Avenoir is a planning application (tasks, calendar and team messaging)
+          published by <LegalTerm>{LEGAL.publisher}</LegalTerm>, a software
+          engineer, who acts as the data controller for the data described in
+          this policy.
         </p>
         <p>
           For any question about this policy or your data, write to{" "}
@@ -46,8 +46,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          We only collect what Avenoir needs to work. Here is the complete
-          list.
+          We only collect what Avenoir needs to work. Here is the complete list.
         </p>
         <LegalTable
           head={["Category", "Data"]}
@@ -88,8 +87,8 @@ const SECTIONS: LegalSection[] = [
           stored in the database.
         </p>
         <p>
-          Avenoir uses <LegalTerm>no advertising tools</LegalTerm>, no
-          analytics tools and no third-party trackers.
+          Avenoir uses <LegalTerm>no advertising tools</LegalTerm>, no analytics
+          tools and no third-party trackers.
         </p>
       </>
     ),
@@ -148,28 +147,26 @@ const SECTIONS: LegalSection[] = [
         <LegalList>
           <li>
             <LegalTerm>What we read.</LegalTerm> For the calendars you select,
-            over a window from 90 days in the past to 365 days ahead: the
-            title, description, location, dates, status and link of each
-            event. We also read your own response to the invitation so that
-            events you declined are not imported. We do not store the list of
-            other attendees.
+            over a window from 90 days in the past to 365 days ahead: the title,
+            description, location, dates, status and link of each event. We also
+            read your own response to the invitation so that events you declined
+            are not imported. We do not store the list of other attendees.
           </li>
           <li>
-            <LegalTerm>What we write.</LegalTerm> Only in the “Avenoir”
-            calendar created by the app: the Avenoir events you take part in
-            (title, description with the workspace name, location, dates,
-            status and reminder), from 30 days in the past to 365 days ahead.
+            <LegalTerm>What we write.</LegalTerm> Only in the “Avenoir” calendar
+            created by the app: the Avenoir events you take part in (title,
+            description with the workspace name, location, dates, status and
+            reminder), from 30 days in the past to 365 days ahead.
           </li>
           <li>
-            <LegalTerm>Who can see it.</LegalTerm> Imported events are stored
-            in your personal workspace, which only you can see. They are not
-            shared with the members of your team workspaces or with anyone
-            else.
+            <LegalTerm>Who can see it.</LegalTerm> Imported events are stored in
+            your personal workspace, which only you can see. They are not shared
+            with the members of your team workspaces or with anyone else.
           </li>
           <li>
-            <LegalTerm>How it is protected.</LegalTerm> The access tokens
-            issued by Google are encrypted with AES-256-GCM before being
-            stored. The connection uses OAuth 2.0 with PKCE.
+            <LegalTerm>How it is protected.</LegalTerm> The access tokens issued
+            by Google are encrypted with AES-256-GCM before being stored. The
+            connection uses OAuth 2.0 with PKCE.
           </li>
           <li>
             <LegalTerm>How long it is kept.</LegalTerm> Synchronization runs in
@@ -180,9 +177,9 @@ const SECTIONS: LegalSection[] = [
           <li>
             <LegalTerm>How to stop everything.</LegalTerm> The “Disconnect”
             button revokes access with Google and deletes from our servers the
-            tokens, your calendar list and all imported events. You can also
-            ask for the “Avenoir” calendar to be removed from your Google
-            Account. Finally, you can remove access at any time from{" "}
+            tokens, your calendar list and all imported events. You can also ask
+            for the “Avenoir” calendar to be removed from your Google Account.
+            Finally, you can remove access at any time from{" "}
             <LegalLink href={GOOGLE_PERMISSIONS}>
               your Google Account permissions page
             </LegalLink>
@@ -211,14 +208,13 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             it is never used to develop, improve or train artificial
-            intelligence or machine learning models, whether generalized or
-            not, and Avenoir does not generate any images or other content with
+            intelligence or machine learning models, whether generalized or not,
+            and Avenoir does not generate any images or other content with
             artificial intelligence;
           </li>
           <li>
             it is not transferred to any third party, except the hosting
-            providers that run the service (see below) or where required by
-            law;
+            providers that run the service (see below) or where required by law;
           </li>
           <li>
             no human reads it, unless you explicitly ask us to (for example for
@@ -235,19 +231,18 @@ const SECTIONS: LegalSection[] = [
       <>
         <LegalList>
           <li>
-            <LegalTerm>To run Avenoir:</LegalTerm> display your tasks,
-            calendar, workspaces and conversations, and share them with the
-            members you chose.
+            <LegalTerm>To run Avenoir:</LegalTerm> display your tasks, calendar,
+            workspaces and conversations, and share them with the members you
+            chose.
           </li>
           <li>
             <LegalTerm>To keep your account secure:</LegalTerm> manage your
             sessions, detect abuse and rate-limit requests.
           </li>
           <li>
-            <LegalTerm>To email you:</LegalTerm> address verification,
-            password reset codes, password change confirmations, invitations
-            and a daily summary of your day. The daily summary can be turned
-            off in{" "}
+            <LegalTerm>To email you:</LegalTerm> address verification, password
+            reset codes, password change confirmations, invitations and a daily
+            summary of your day. The daily summary can be turned off in{" "}
             <LegalLink href={settingsRoute("notifications")}>
               Settings › Notifications
             </LegalLink>
@@ -255,8 +250,8 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <LegalTerm>To notify you:</LegalTerm> task reminders, invitations,
-            new messages and assignments, in the app and, if you enable them,
-            in your browser.
+            new messages and assignments, in the app and, if you enable them, in
+            your browser.
           </li>
         </LegalList>
         <p>
@@ -278,8 +273,8 @@ const SECTIONS: LegalSection[] = [
           <LegalTerm>With the members of your workspaces.</LegalTerm> When you
           join a team workspace, its members see your name, photo, email, the
           profile information you filled in, your availability (computed from
-          that workspace’s events), and the tasks, events and messages shared
-          in that workspace.
+          that workspace’s events), and the tasks, events and messages shared in
+          that workspace.
         </p>
         <p>
           <LegalTerm>With our technical providers</LegalTerm>, only to run the
@@ -329,8 +324,8 @@ const SECTIONS: LegalSection[] = [
           exists.
         </li>
         <li>
-          <LegalTerm>Sessions:</LegalTerm> 30 days at most, after which you
-          need to sign in again.
+          <LegalTerm>Sessions:</LegalTerm> 30 days at most, after which you need
+          to sign in again.
         </li>
         <li>
           <LegalTerm>Verification and reset codes:</LegalTerm> valid for 10
@@ -374,9 +369,9 @@ const SECTIONS: LegalSection[] = [
             the Google Calendar integration and all imported data are deleted;
           </li>
           <li>
-            messages, tasks and events you created in workspaces owned by
-            other people remain visible to their members, but are no longer
-            linked to your account.
+            messages, tasks and events you created in workspaces owned by other
+            people remain visible to their members, but are no longer linked to
+            your account.
           </li>
         </LegalList>
         <p>
@@ -424,10 +419,7 @@ const SECTIONS: LegalSection[] = [
         <LegalTable
           head={["Item", "Purpose"]}
           rows={[
-            [
-              "Session cookie",
-              "Keeps you signed in (HttpOnly, 30 days).",
-            ],
+            ["Session cookie", "Keeps you signed in (HttpOnly, 30 days)."],
             [
               "avenoir_session cookie",
               "Tells the app you are signed in so it can send you to the right page (30 days, contains no personal data).",
@@ -469,9 +461,9 @@ const SECTIONS: LegalSection[] = [
         </LegalList>
         <p>
           For requests that cannot be made from the app, write to{" "}
-          <LegalMail address={LEGAL.contactEmail} />. We reply within one
-          month. If you believe your rights are not respected, you can contact
-          the data protection authority of your country (in France, the CNIL).
+          <LegalMail address={LEGAL.contactEmail} />. We reply within one month.
+          If you believe your rights are not respected, you can contact the data
+          protection authority of your country (in France, the CNIL).
         </p>
       </>
     ),
@@ -527,8 +519,8 @@ export function PrivacyPolicyEn() {
             Avenoir is a planning app that brings your calendar, your tasks and
             your team’s messages into one place. This policy explains what data
             Avenoir collects, why, who it is shared with and how you stay in
-            control of it, including the data Avenoir receives from Google
-            APIs when you sign in with Google or connect Google Calendar.
+            control of it, including the data Avenoir receives from Google APIs
+            when you sign in with Google or connect Google Calendar.
           </p>
           <p>
             This is the English version of our{" "}
@@ -548,8 +540,8 @@ export function PrivacyPolicyEn() {
             needed and revocable in one click.
           </li>
           <li>
-            Google user data is never used for AI or to generate images or
-            other content.
+            Google user data is never used for AI or to generate images or other
+            content.
           </li>
           <li>You can delete your account yourself, at any time.</li>
         </LegalList>

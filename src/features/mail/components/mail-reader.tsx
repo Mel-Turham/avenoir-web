@@ -5,6 +5,7 @@ import {
   ArrowLeft01Icon,
   ArrowLeft02Icon,
   ArrowRight01Icon,
+  ArrowTurnForwardIcon,
   Delete02Icon,
   Flag02Icon,
   Folder01Icon,
@@ -16,7 +17,6 @@ import {
   MailReply01Icon,
   MailReplyAll01Icon,
   MoreHorizontalIcon,
-  ArrowTurnForwardIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { useState } from "react";
@@ -40,6 +40,14 @@ import { ApiError } from "@/core/api/api-error";
 import { MailAttachments } from "@/features/mail/components/mail-attachments";
 import { MailBody } from "@/features/mail/components/mail-body";
 import { SenderAvatar } from "@/features/mail/components/sender-avatar";
+import { useMailAccountList } from "@/features/mail/hooks/use-mail-accounts";
+import {
+  useDeleteMessage,
+  useMailFolders,
+  useMailMessage,
+  useMailThread,
+  useUpdateMessage,
+} from "@/features/mail/hooks/use-mail-messages";
 import {
   accountAddress,
   addressLabel,
@@ -49,14 +57,6 @@ import {
   listTime,
   messageDate,
 } from "@/features/mail/lib/mail";
-import { useMailAccountList } from "@/features/mail/hooks/use-mail-accounts";
-import {
-  useDeleteMessage,
-  useMailFolders,
-  useMailMessage,
-  useMailThread,
-  useUpdateMessage,
-} from "@/features/mail/hooks/use-mail-messages";
 import { useMailStore } from "@/features/mail/store/mail-store";
 import type {
   ListedMail,
@@ -468,7 +468,9 @@ function ThreadMessage({
             {identity}
           </Button>
         ) : (
-          <div className="flex min-w-0 flex-1 items-start gap-3">{identity}</div>
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            {identity}
+          </div>
         )}
         <div className="flex shrink-0 items-center gap-0.5">
           <ToolbarButton
