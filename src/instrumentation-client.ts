@@ -4,12 +4,13 @@ import posthog from "posthog-js";
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   enabled: Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN),
-  environment: process.env.NODE_ENV,
+  environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.NODE_ENV,
   dataCollection: { userInfo: true },
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.2 : 1,
   replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: 1,
   integrations: [Sentry.replayIntegration()],
+  beforeSend: (event) => (navigator.webdriver ? null : event),
 });
 
 if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
