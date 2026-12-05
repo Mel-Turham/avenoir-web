@@ -4,8 +4,8 @@
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/landing/calendar-dark.webp">
-  <img src="public/landing/calendar-light.webp" alt="Le calendrier d'Avenoir en vue semaine">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
+  <img src=".github/assets/hero-light.webp" alt="Page d'accueil d'Avenoir : « Moins de bruit. Plus d'avance. » au-dessus du calendrier en vue semaine">
 </picture>
 
 Application web d'Avenoir, qui réunit **tâches, calendrier et équipe** dans un seul espace.
