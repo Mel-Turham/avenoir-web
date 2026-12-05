@@ -15,7 +15,6 @@ import {
 } from "react";
 import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
-import { ApiError } from "@/core/api/api-error";
 import {
   Dialog,
   DialogContent,
@@ -32,11 +31,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/core/api/api-error";
 import { formatFileSize } from "@/features/chat/lib/chat";
 import { BrandIcon } from "@/features/mail/components/mail-accounts";
+import { FileRow } from "@/features/mail/components/mail-attachments";
 import { useMailAccountList } from "@/features/mail/hooks/use-mail-accounts";
 import { useSendMail } from "@/features/mail/hooks/use-mail-messages";
-import { FileRow } from "@/features/mail/components/mail-attachments";
 import {
   accountLabel,
   addFiles,
@@ -70,7 +70,9 @@ export function MailComposer() {
       }}
     >
       <DialogContent className="h-[min(40rem,calc(100dvh-2rem))] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-2xl sm:p-0">
-        {draft && <ComposerForm key={draft.source?.id ?? draft.mode} draft={draft} />}
+        {draft && (
+          <ComposerForm key={draft.source?.id ?? draft.mode} draft={draft} />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -207,7 +209,10 @@ function ComposerForm({ draft }: { draft: ComposeDraft }) {
                     <BrandIcon brand={account.brand.key} className="size-4" />
                     <span className="truncate">
                       {accountLabel(account)}
-                      <span className="text-muted-foreground"> · {account.email}</span>
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {account.email}
+                      </span>
                     </span>
                   </SelectItem>
                 ))}
@@ -234,28 +239,28 @@ function ComposerForm({ draft }: { draft: ComposeDraft }) {
           </Row>
         )}
         {!replying && (
-        <Row label="À" htmlFor="mail-to">
-          <Input
-            id="mail-to"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            placeholder="nom@exemple.com"
-            autoFocus={draft.mode === "new" || draft.mode === "forward"}
-            aria-invalid={Boolean(error) || undefined}
-            className="h-10 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 dark:bg-transparent"
-          />
-          {!showCc && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={() => setShowCc(true)}
-              className="text-muted-foreground"
-            >
-              Cc
-            </Button>
-          )}
-        </Row>
+          <Row label="À" htmlFor="mail-to">
+            <Input
+              id="mail-to"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              placeholder="nom@exemple.com"
+              autoFocus={draft.mode === "new" || draft.mode === "forward"}
+              aria-invalid={Boolean(error) || undefined}
+              className="h-10 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 dark:bg-transparent"
+            />
+            {!showCc && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={() => setShowCc(true)}
+                className="text-muted-foreground"
+              >
+                Cc
+              </Button>
+            )}
+          </Row>
         )}
         {showCc && (
           <Row label="Cc" htmlFor="mail-cc">
@@ -298,7 +303,8 @@ function ComposerForm({ draft }: { draft: ComposeDraft }) {
                 <span
                   className={cn(
                     "tabular-nums",
-                    totalSize > MAX_MAIL_BYTES * 0.9 && "text-system-orange-text",
+                    totalSize > MAX_MAIL_BYTES * 0.9 &&
+                      "text-system-orange-text",
                   )}
                 >
                   {formatFileSize(totalSize)} sur 25 Mo

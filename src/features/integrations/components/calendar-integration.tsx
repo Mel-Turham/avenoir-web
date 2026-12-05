@@ -302,11 +302,12 @@ function CalendarRow({
     update.mutate(
       { provider, calendars: [{ id: calendar.id, selected: next }] },
       {
-      onError: (error) => {
-        setSelected(!next);
-        fail("Agenda non mis à jour")(error);
+        onError: (error) => {
+          setSelected(!next);
+          fail("Agenda non mis à jour")(error);
+        },
       },
-    });
+    );
   }
 
   return (
@@ -349,13 +350,16 @@ function DisconnectDialog({
   const [removeCalendar, setRemoveCalendar] = useState(true);
 
   function confirm() {
-    disconnect.mutate({ provider, removeCalendar }, {
-      onSuccess: () => {
-        onOpenChange(false);
-        sileo.success({ title: `${name} déconnecté` });
+    disconnect.mutate(
+      { provider, removeCalendar },
+      {
+        onSuccess: () => {
+          onOpenChange(false);
+          sileo.success({ title: `${name} déconnecté` });
+        },
+        onError: fail("Déconnexion impossible"),
       },
-      onError: fail("Déconnexion impossible"),
-    });
+    );
   }
 
   return (

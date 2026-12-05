@@ -27,7 +27,7 @@ import {
 import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
 import type { TaskColumnIconKey } from "@/features/tasks/types";
 import type { ColorKey } from "@/lib/colors";
-import { newId, selectTaskColumns, useAppStore } from "@/store/app-store";
+import { selectTaskColumns, useAppStore } from "@/store/app-store";
 
 type TaskColumnDialogProps = {
   open: boolean;
@@ -43,7 +43,10 @@ function slugify(value: string) {
     .replace(/^_+|_+$/g, "");
 }
 
-export function TaskColumnDialog({ open, onOpenChange }: TaskColumnDialogProps) {
+export function TaskColumnDialog({
+  open,
+  onOpenChange,
+}: TaskColumnDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -114,9 +117,9 @@ function TaskColumnForm({ onDone }: { onDone: () => void }) {
           <ToggleGroup
             value={[icon]}
             onValueChange={(value) => {
-              const next = (
-                Array.isArray(value) ? value[0] : value
-              ) as TaskColumnIconKey | undefined;
+              const next = (Array.isArray(value) ? value[0] : value) as
+                | TaskColumnIconKey
+                | undefined;
               if (next) setIcon(next);
             }}
             variant="outline"

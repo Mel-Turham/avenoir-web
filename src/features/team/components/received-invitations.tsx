@@ -13,11 +13,7 @@ import { ROLE_LABELS } from "@/features/workspaces/lib/roles";
 import type { ApiReceivedInvitation } from "@/shared/types/invitation";
 import { useAppActions } from "@/store/app-store";
 
-export function ReceivedInvitations({
-  exclude,
-}: {
-  exclude?: Set<string>;
-}) {
+export function ReceivedInvitations({ exclude }: { exclude?: Set<string> }) {
   const { data } = useReceivedInvitations();
   const invitations = data?.filter((i) => !exclude?.has(i.id));
   if (!invitations?.length) return null;

@@ -29,6 +29,11 @@ import { selectTaskColumns, selectTasks, useAppStore } from "@/store/app-store";
 
 type EdgeDirection = -1 | 0 | 1;
 
+const sortableIndex = (node: object) => {
+  const { sortable } = node as { sortable?: { index?: unknown } };
+  return typeof sortable?.index === "number" ? sortable.index : undefined;
+};
+
 const EDGE_DWELL = 220;
 const EDGE_ZONE_MAX = 64;
 const EDGE_ZONE_RATIO = 0.16;
@@ -173,7 +178,8 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
   // Tableaux stables : `byStatus` filtre à chaque appel, ce qui cassait la
   // mémoïsation des colonnes et re-rendait tout le board à chaque mouvement.
   const tasksByColumn = useMemo(
-    () => new Map(taskColumns.map((column) => [column.id, byStatus(column.id)])),
+    () =>
+      new Map(taskColumns.map((column) => [column.id, byStatus(column.id)])),
     [byStatus, taskColumns],
   );
 
@@ -209,7 +215,9 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
     },
   });
 
-  const isColumnDrag = (event: DragStartEvent | DragMoveEvent | DragEndEvent) => {
+  const isColumnDrag = (
+    event: DragStartEvent | DragMoveEvent | DragEndEvent,
+  ) => {
     const source = event.operation.source;
     return source?.type === "column" || (source ? isSortable(source) : false);
   };
@@ -227,8 +235,8 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
   const onDragEnd = (event: DragEndEvent) => {
     if (isColumnDrag(event)) {
       if (event.canceled) return;
-      const source = event.operation.source as any;
-      const target = event.operation.target as any;
+      const source = event.operation.source;
+      const target = event.operation.target;
       const fromId = String(source?.id ?? "");
       if (!fromId) return;
       const fromIndex = taskColumns.findIndex((c) => c.id === fromId);
@@ -241,8 +249,8 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
       } else if (target && (target.type === "column" || isSortable(target))) {
         if (isSortable(target) && typeof target.index === "number") {
           toIndex = target.index;
-        } else if (typeof target.sortable?.index === "number") {
-          toIndex = target.sortable.index;
+        } else if (sortableIndex(target) !== undefined) {
+          toIndex = sortableIndex(target) ?? toIndex;
         } else {
           toIndex = taskColumns.findIndex((c) => c.id === String(target.id));
         }
@@ -347,7 +355,11 @@ export function TaskBoard({ byStatus, emptyLabel, onEdit }: TaskBoardProps) {
                         getStatusPill(taskColumns, column.id),
                       )}
                     >
-                      <StatusIcon status={column.id} column={column} className="size-3.5" />
+                      <StatusIcon
+                        status={column.id}
+                        column={column}
+                        className="size-3.5"
+                      />
                       {column.label}
                     </span>
                     <span className="ml-1 text-[13px] text-muted-foreground tabular-nums">

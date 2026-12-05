@@ -41,7 +41,14 @@ import {
 import { MemberAvatar } from "@/features/team/components/member-avatar";
 import { capitalize, fmt } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { selectTaskColumns, selectTasks, useAppActions, useAppStore, useGetCategory, useGetMember } from "@/store/app-store";
+import {
+  selectTaskColumns,
+  selectTasks,
+  useAppActions,
+  useAppStore,
+  useGetCategory,
+  useGetMember,
+} from "@/store/app-store";
 
 export function TaskDetails({ id }: { id: string }) {
   const { openDetail } = useAppActions();
@@ -73,7 +80,11 @@ export function TaskDetails({ id }: { id: string }) {
             getStatusPill(taskColumns, task.status),
           )}
         >
-          <StatusIcon status={task.status} column={column} className="size-3.5" />
+          <StatusIcon
+            status={task.status}
+            column={column}
+            className="size-3.5"
+          />
           {column?.label ?? task.status}
         </span>
         <DrawerTitle

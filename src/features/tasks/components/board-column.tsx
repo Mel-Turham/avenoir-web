@@ -64,7 +64,11 @@ export const BoardColumn = memo(function BoardColumn({
   const taskColumns = useAppStore(selectTaskColumns);
   const col = column ?? taskColumns.find((c) => c.id === status);
   const label = col?.label ?? status;
-  const { ref: sortableRef, handleRef, isDragSource } = useSortable({
+  const {
+    ref: sortableRef,
+    handleRef,
+    isDragSource,
+  } = useSortable({
     id: status,
     index,
     type: "column",

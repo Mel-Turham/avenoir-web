@@ -34,7 +34,8 @@ export function ColumnActions({
 }) {
   const { sortStatus } = useTaskActions();
   const taskColumns = useAppStore(selectTaskColumns);
-  const label = column?.label ?? taskColumns.find((c) => c.id === status)?.label ?? status;
+  const label =
+    column?.label ?? taskColumns.find((c) => c.id === status)?.label ?? status;
 
   return (
     <>

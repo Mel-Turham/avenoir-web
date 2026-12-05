@@ -30,7 +30,12 @@ import type { ChatFilter, Conversation } from "@/features/chat/types";
 import { useCurrentUserId } from "@/features/users/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
-import { selectConversations, selectMessages, useAppStore, useGetMember } from "@/store/app-store";
+import {
+  selectConversations,
+  selectMessages,
+  useAppStore,
+  useGetMember,
+} from "@/store/app-store";
 
 const PREVIEW_ICONS: Partial<Record<PreviewKind, typeof Mic01Icon>> = {
   audio: Mic01Icon,
@@ -277,7 +282,9 @@ function ConversationItem({
               last && (
                 <HugeiconsIcon
                   icon={
-                    isReadByAll(last, conversation) ? TickDouble02Icon : Tick02Icon
+                    isReadByAll(last, conversation)
+                      ? TickDouble02Icon
+                      : Tick02Icon
                   }
                   className={cn(
                     "size-4 shrink-0",

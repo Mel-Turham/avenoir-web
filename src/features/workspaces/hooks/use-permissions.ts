@@ -22,7 +22,10 @@ const TEAM_ONLY = new Set<Permission>([
   "groups:manage:any",
 ]);
 
-export function canIn(workspace: Workspace | undefined, permission: Permission) {
+export function canIn(
+  workspace: Workspace | undefined,
+  permission: Permission,
+) {
   if (workspace?.kind === "personal" && TEAM_ONLY.has(permission)) return false;
   return can(workspace, permission);
 }

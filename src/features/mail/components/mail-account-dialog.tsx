@@ -220,7 +220,11 @@ function AddAccountForm() {
           });
         },
         onError: (error) => {
-          const next = readErrors(error, ["email", "password", ...SERVER_FIELDS]);
+          const next = readErrors(error, [
+            "email",
+            "password",
+            ...SERVER_FIELDS,
+          ]);
           if (hasServerError(next)) setShowServers(true);
           setErrors(next);
         },
@@ -543,7 +547,10 @@ function ServerSection({
         Paramètres du serveur
         <HugeiconsIcon
           icon={ArrowDown01Icon}
-          className={cn("transition-transform duration-200", open && "rotate-180")}
+          className={cn(
+            "transition-transform duration-200",
+            open && "rotate-180",
+          )}
         />
       </Button>
       {open && (
@@ -769,7 +776,10 @@ function EditAccountForm({ account }: { account: MailAccount }) {
             placeholder={broken ? undefined : "Laisser vide pour le garder"}
             hint={
               appPasswordUrl && (
-                <AppPasswordHint name={account.brand.name} url={appPasswordUrl} />
+                <AppPasswordHint
+                  name={account.brand.name}
+                  url={appPasswordUrl}
+                />
               )
             }
           />

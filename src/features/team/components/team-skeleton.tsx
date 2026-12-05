@@ -31,6 +31,7 @@ export function TeamSkeleton() {
 export function TeamBodySkeleton({ layout }: { layout: TeamLayout }) {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement des membres"
       className="flex flex-col gap-6 p-4 md:p-6"

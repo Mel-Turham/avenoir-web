@@ -46,8 +46,8 @@ import {
   AVATAR_MAX_BYTES,
   AVATAR_TYPES,
 } from "@/features/users/schemas/account-schemas";
-import { cn } from "@/lib/utils";
 import { useCan } from "@/features/workspaces/hooks/use-permissions";
+import { cn } from "@/lib/utils";
 import { useMembers } from "@/store/app-store";
 
 const NAME_MAX = 80;

@@ -61,7 +61,10 @@ export async function GET(request: NextRequest) {
   } catch {
     return Response.json({ error: "URL invalide" }, { status: 400 });
   }
-  if (!["http:", "https:"].includes(target.protocol) || PRIVATE_HOST.test(target.hostname)) {
+  if (
+    !["http:", "https:"].includes(target.protocol) ||
+    PRIVATE_HOST.test(target.hostname)
+  ) {
     return Response.json({ error: "URL non autorisée" }, { status: 400 });
   }
 

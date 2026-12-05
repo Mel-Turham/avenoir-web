@@ -11,8 +11,8 @@ import { RegionSettings } from "@/features/settings/components/sections/region-s
 import { SecuritySettings } from "@/features/settings/components/sections/security-settings";
 import { WorkspaceSettings } from "@/features/settings/components/sections/workspace-settings";
 import { SettingsSectionSkeleton } from "@/features/settings/components/settings-skeleton";
-import { useMe } from "@/features/users/hooks/use-me";
 import { SETTINGS_SECTION_META } from "@/features/settings/lib/settings-sections";
+import { useMe } from "@/features/users/hooks/use-me";
 
 const SECTION_VIEWS: Record<SettingsSection, ComponentType> = {
   profile: ProfileSettings,

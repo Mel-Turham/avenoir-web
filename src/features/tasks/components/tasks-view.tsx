@@ -33,15 +33,14 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CategoryDot } from "@/features/categories/components/category-dot";
-import { useCan } from "@/features/workspaces/hooks/use-permissions";
-import {
-  TaskBoardSkeleton,
-  TaskListSkeleton,
-} from "@/features/tasks/components/tasks-skeleton";
 import { TaskBoard } from "@/features/tasks/components/task-board";
 import { TaskColumnDialog } from "@/features/tasks/components/task-column-dialog";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { TaskList } from "@/features/tasks/components/task-list";
+import {
+  TaskBoardSkeleton,
+  TaskListSkeleton,
+} from "@/features/tasks/components/tasks-skeleton";
 import {
   useTaskColumnsQuery,
   useTasksQuery,
@@ -49,14 +48,20 @@ import {
 import {
   DUE_FILTER_LABELS,
   type DueFilter,
-  getStatusOrder,
   isTaskCompleted,
   matchesDue,
 } from "@/features/tasks/lib/task-meta";
 import type { Task, TaskPriority, TaskStatus } from "@/features/tasks/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
+import { useCan } from "@/features/workspaces/hooks/use-permissions";
 import { cn } from "@/lib/utils";
-import { selectCategories, selectTaskColumns, selectTasks, useAppStore, useMembers } from "@/store/app-store";
+import {
+  selectCategories,
+  selectTaskColumns,
+  selectTasks,
+  useAppStore,
+  useMembers,
+} from "@/store/app-store";
 
 const ALL = "all";
 
@@ -298,23 +303,23 @@ export function TasksView() {
         ) : noBoard ? (
           <div className="flex flex-1 flex-col p-4 md:p-6">
             <EmptyState
-                illustration="emptyList"
-                bordered
-                className="flex-1"
-                title="Aucun board"
-                description={
-                  canManageBoards
-                    ? "Les boards sont les colonnes de votre tableau, par exemple « À faire », « En cours » et « Terminé ». Créez-en un pour ajouter vos premières tâches."
-                    : "Les boards sont les colonnes de votre tableau. Un administrateur de l’espace doit en créer un avant que vous puissiez ajouter des tâches."
-                }
-                action={
-                  canManageBoards && (
-                    <Button onClick={() => setColumnDialogOpen(true)}>
-                      Créer un board
-                    </Button>
-                  )
-                }
-              />
+              illustration="emptyList"
+              bordered
+              className="flex-1"
+              title="Aucun board"
+              description={
+                canManageBoards
+                  ? "Les boards sont les colonnes de votre tableau, par exemple « À faire », « En cours » et « Terminé ». Créez-en un pour ajouter vos premières tâches."
+                  : "Les boards sont les colonnes de votre tableau. Un administrateur de l’espace doit en créer un avant que vous puissiez ajouter des tâches."
+              }
+              action={
+                canManageBoards && (
+                  <Button onClick={() => setColumnDialogOpen(true)}>
+                    Créer un board
+                  </Button>
+                )
+              }
+            />
           </div>
         ) : layout === "board" ? (
           <TaskBoard

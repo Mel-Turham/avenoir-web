@@ -48,7 +48,10 @@ export function canManageRole(
   target: WorkspaceRole | null,
 ) {
   if (!target || target === "owner") return false;
-  return can(workspace, target === "admin" ? "admins:manage" : "members:manage");
+  return can(
+    workspace,
+    target === "admin" ? "admins:manage" : "members:manage",
+  );
 }
 
 export function invitationExpiry(from: Date) {

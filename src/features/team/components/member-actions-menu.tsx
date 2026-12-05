@@ -29,14 +29,15 @@ import {
 import { useTeamActions } from "@/features/team/hooks/use-team-actions";
 import type { Member } from "@/features/team/types";
 import { useCurrentUserId } from "@/features/users/hooks/use-me";
-import {
-  INVITABLE_ROLES,
-  ROLE_LABELS,
-} from "@/features/workspaces/lib/roles";
+import { useCanManageRole } from "@/features/workspaces/hooks/use-permissions";
+import { INVITABLE_ROLES, ROLE_LABELS } from "@/features/workspaces/lib/roles";
 import type { WorkspaceRole } from "@/features/workspaces/types";
 import { cn } from "@/lib/utils";
-import { useCanManageRole } from "@/features/workspaces/hooks/use-permissions";
-import { selectActiveWorkspace, useAppStore, useRoleOf } from "@/store/app-store";
+import {
+  selectActiveWorkspace,
+  useAppStore,
+  useRoleOf,
+} from "@/store/app-store";
 
 export function MemberActionsMenu({
   member,
@@ -52,8 +53,7 @@ export function MemberActionsMenu({
   const roleOf = useRoleOf();
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const role = roleOf(member.id);
-  const manageable =
-    member.id !== meId && canManageRole(role);
+  const manageable = member.id !== meId && canManageRole(role);
   const assignableRoles = INVITABLE_ROLES.filter(canManageRole);
 
   function changeRole(next: WorkspaceRole) {
@@ -155,7 +155,9 @@ export function MemberActionsMenu({
               onClick={handleRemove}
             >
               <HugeiconsIcon icon={UserRemove01Icon} />
-              {confirmingRemove ? "Confirmer le retrait" : "Retirer de l’espace"}
+              {confirmingRemove
+                ? "Confirmer le retrait"
+                : "Retirer de l’espace"}
             </DropdownMenuItem>
           </>
         )}

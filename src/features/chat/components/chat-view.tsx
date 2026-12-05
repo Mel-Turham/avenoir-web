@@ -7,8 +7,8 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { ConversationDetails } from "@/features/chat/components/conversation-details";
 import { ConversationListSkeleton } from "@/features/chat/components/chat-skeleton";
+import { ConversationDetails } from "@/features/chat/components/conversation-details";
 import { ConversationList } from "@/features/chat/components/conversation-list";
 import { MessageThread } from "@/features/chat/components/message-thread";
 import { NewConversationDialog } from "@/features/chat/components/new-conversation-dialog";
@@ -16,7 +16,12 @@ import { useConversationsQuery } from "@/features/chat/hooks/use-chat-queries";
 import { totalUnread } from "@/features/chat/lib/chat";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-import { selectActiveWorkspace, selectConversations, useAppActions, useAppStore } from "@/store/app-store";
+import {
+  selectActiveWorkspace,
+  selectConversations,
+  useAppActions,
+  useAppStore,
+} from "@/store/app-store";
 
 export function ChatView() {
   const { focusConversation } = useAppActions();
@@ -156,7 +161,9 @@ export function ChatView() {
           showCloseButton={false}
           className="w-full gap-0 p-0 sm:max-w-sm"
         >
-          <SheetTitle className="sr-only">Détails de la conversation</SheetTitle>
+          <SheetTitle className="sr-only">
+            Détails de la conversation
+          </SheetTitle>
           {active && (
             <ConversationDetails
               conversation={active}

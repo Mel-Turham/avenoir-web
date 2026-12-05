@@ -26,8 +26,8 @@ import {
 } from "@/features/categories/hooks/use-category-mutations";
 import { CATEGORY_NAME_MAX } from "@/features/categories/lib/category-limits";
 import type { Category } from "@/features/categories/types";
-import { cn } from "@/lib/utils";
 import { useCan } from "@/features/workspaces/hooks/use-permissions";
+import { cn } from "@/lib/utils";
 import { selectCategories, useAppStore } from "@/store/app-store";
 
 export function CategoryActionsMenu({

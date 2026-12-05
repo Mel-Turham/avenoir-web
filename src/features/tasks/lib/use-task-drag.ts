@@ -24,7 +24,7 @@ import {
   samePlacement,
 } from "@/features/tasks/lib/task-dnd";
 import { CARD_SPRING } from "@/features/tasks/lib/task-motion";
-import type { Task, TaskStatus } from "@/features/tasks/types";
+import type { Task } from "@/features/tasks/types";
 import { selectTaskColumns, selectTasks, useAppStore } from "@/store/app-store";
 
 export type Point = { x: number; y: number };
@@ -120,6 +120,7 @@ export function useTaskDrag(options: Options = {}) {
 
   // Le pointeur peut rester immobile pendant que le board ou la page défile
   // (auto-scroll, changement de colonne) : on recalcule le placement au scroll.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: syncPlacement lit uniquement des refs
   useEffect(() => {
     if (!activeId) return;
     let frame = 0;
@@ -139,7 +140,6 @@ export function useTaskDrag(options: Options = {}) {
       window.removeEventListener("scroll", onScroll, { capture: true });
       if (frame) cancelAnimationFrame(frame);
     };
-    // biome-ignore lint/correctness/useExhaustiveDependencies: syncPlacement lit uniquement des refs
   }, [activeId]);
 
   const finish = () => {

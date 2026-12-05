@@ -30,23 +30,20 @@ import {
 } from "@/components/ui/input-group";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandIcon } from "@/features/mail/components/mail-accounts";
+import type { FolderCount } from "@/features/mail/components/mail-folders";
 import { MailListItemsSkeleton } from "@/features/mail/components/mail-skeleton";
 import { SenderAvatar } from "@/features/mail/components/sender-avatar";
-import type { FolderCount } from "@/features/mail/components/mail-folders";
+import {
+  useMailAccountList,
+  useMailScope,
+} from "@/features/mail/hooks/use-mail-accounts";
 import {
   counterpart,
   folderIcon,
   listTime,
   messageDate,
 } from "@/features/mail/lib/mail";
-import {
-  useMailAccountList,
-  useMailScope,
-} from "@/features/mail/hooks/use-mail-accounts";
-import {
-  UNIFIED_INBOX,
-  useMailStore,
-} from "@/features/mail/store/mail-store";
+import { UNIFIED_INBOX, useMailStore } from "@/features/mail/store/mail-store";
 import type { ListedMail, MailFilter, MailFolder } from "@/features/mail/types";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
@@ -148,7 +145,10 @@ export function MailList({
                       <HugeiconsIcon icon={InboxIcon} />
                       <span className="flex-1 truncate">Toutes les boîtes</span>
                       {unified && (
-                        <HugeiconsIcon icon={Tick02Icon} className="text-primary" />
+                        <HugeiconsIcon
+                          icon={Tick02Icon}
+                          className="text-primary"
+                        />
                       )}
                     </DropdownMenuItem>
                     {accounts.map((account) => (
@@ -345,57 +345,57 @@ function MailItem({
           />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex min-w-0 items-center gap-2">
-          <span
-            className={cn(
-              "min-w-0 flex-1 truncate text-sm",
-              unread ? "font-semibold" : "font-medium",
-            )}
-          >
-            {message.isDraft && (
-              <span className="text-system-red-text">Brouillon · </span>
-            )}
-            {counterpart(message, outgoing)}
+          <span className="flex min-w-0 items-center gap-2">
+            <span
+              className={cn(
+                "min-w-0 flex-1 truncate text-sm",
+                unread ? "font-semibold" : "font-medium",
+              )}
+            >
+              {message.isDraft && (
+                <span className="text-system-red-text">Brouillon · </span>
+              )}
+              {counterpart(message, outgoing)}
+            </span>
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+              {listTime(messageDate(message), now)}
+            </span>
           </span>
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-            {listTime(messageDate(message), now)}
-          </span>
-        </span>
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span
-            className={cn(
-              "min-w-0 flex-1 truncate text-[13px]",
-              unread ? "font-medium text-foreground" : "text-foreground/90",
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={cn(
+                "min-w-0 flex-1 truncate text-[13px]",
+                unread ? "font-medium text-foreground" : "text-foreground/90",
+              )}
+            >
+              {message.importance === "high" && (
+                <span className="font-semibold text-system-red-text">! </span>
+              )}
+              {message.subject}
+            </span>
+            {message.hasAttachments && (
+              <HugeiconsIcon
+                icon={Attachment01Icon}
+                aria-label="Pièce jointe"
+                className="size-3.5 text-muted-foreground"
+              />
             )}
-          >
-            {message.importance === "high" && (
-              <span className="font-semibold text-system-red-text">! </span>
+            {message.flagged && (
+              <HugeiconsIcon
+                icon={Flag02Icon}
+                aria-label="Marqué"
+                className="size-3.5 fill-system-orange text-system-orange"
+              />
             )}
-            {message.subject}
           </span>
-          {message.hasAttachments && (
-            <HugeiconsIcon
-              icon={Attachment01Icon}
-              aria-label="Pièce jointe"
-              className="size-3.5 text-muted-foreground"
-            />
+          <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+            {message.preview || "Aucun aperçu disponible"}
+          </span>
+          {account && (
+            <span className="truncate text-[11px] text-muted-foreground/80">
+              {account}
+            </span>
           )}
-          {message.flagged && (
-            <HugeiconsIcon
-              icon={Flag02Icon}
-              aria-label="Marqué"
-              className="size-3.5 fill-system-orange text-system-orange"
-            />
-          )}
-        </span>
-        <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-          {message.preview || "Aucun aperçu disponible"}
-        </span>
-        {account && (
-          <span className="truncate text-[11px] text-muted-foreground/80">
-            {account}
-          </span>
-        )}
         </span>
       </Button>
     </li>

@@ -17,7 +17,6 @@ import { MemberAvatar } from "@/features/team/components/member-avatar";
 import type { Member } from "@/features/team/types";
 import { useAppStore, useGetMember } from "@/store/app-store";
 
-
 function PopupBody({
   notification,
   actor,
@@ -36,7 +35,9 @@ function PopupBody({
           {notificationSentence(notification, actor, workspaceName)}
         </span>
         {payload.kind === "message" && (
-          <span className="line-clamp-2 text-xs opacity-80">« {payload.preview} »</span>
+          <span className="line-clamp-2 text-xs opacity-80">
+            « {payload.preview} »
+          </span>
         )}
       </span>
     </span>
@@ -53,7 +54,11 @@ const ACTION_LABEL: Record<AppNotification["payload"]["kind"], string> = {
   group_added: "Ouvrir",
 };
 
-export function NotificationPopups({ onOpenPanel }: { onOpenPanel: () => void }) {
+export function NotificationPopups({
+  onOpenPanel,
+}: {
+  onOpenPanel: () => void;
+}) {
   const notifications = useAppStore((s) => s.notifications);
   const workspaces = useAppStore((s) => s.workspaces);
   const getMember = useGetMember();
@@ -88,7 +93,9 @@ export function NotificationPopups({ onOpenPanel }: { onOpenPanel: () => void })
       seenRef.current.add(notification.id);
       if (notification.readAt || notification.archivedAt) continue;
       if (Date.parse(notification.createdAt) < mountedAt) continue;
-      const actor = notification.actorId ? getMember(notification.actorId) : undefined;
+      const actor = notification.actorId
+        ? getMember(notification.actorId)
+        : undefined;
       const workspaceName = workspaces.find(
         (w) => w.id === notification.workspaceId,
       )?.name;
@@ -125,7 +132,6 @@ export function NotificationPopups({ onOpenPanel }: { onOpenPanel: () => void })
       });
     }
   }, [notifications, getMember, workspaces, mountedAt]);
-
 
   return null;
 }

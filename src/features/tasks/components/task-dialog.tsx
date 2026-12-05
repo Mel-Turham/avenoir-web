@@ -37,7 +37,13 @@ import {
   type TaskStatus,
 } from "@/features/tasks/types";
 import { MemberAvatar } from "@/features/team/components/member-avatar";
-import { newId, selectCategories, selectTaskColumns, useAppStore, useMembers } from "@/store/app-store";
+import {
+  newId,
+  selectCategories,
+  selectTaskColumns,
+  useAppStore,
+  useMembers,
+} from "@/store/app-store";
 
 type TaskDialogProps = {
   open: boolean;
@@ -171,7 +177,9 @@ function TaskForm({
           <Field>
             <FieldLabel>Statut</FieldLabel>
             <Select
-              items={Object.fromEntries(taskColumns.map((c) => [c.id, c.label]))}
+              items={Object.fromEntries(
+                taskColumns.map((c) => [c.id, c.label]),
+              )}
               value={status}
               onValueChange={(v) => v && setStatus(v)}
             >

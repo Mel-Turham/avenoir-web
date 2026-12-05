@@ -3,7 +3,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ThemedImage } from "@/components/themed-image";
-import { Button } from "@/components/ui/button";
 import { AboutSection } from "@/features/landing/components/about-section";
 import { ChangelogTimeline } from "@/features/landing/components/changelog-timeline";
 import { FeatureSection } from "@/features/landing/components/feature-section";

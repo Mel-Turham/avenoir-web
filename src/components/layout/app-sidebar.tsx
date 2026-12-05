@@ -61,9 +61,9 @@ import { useReceivedInvitations } from "@/features/team/hooks/use-invitations";
 import { CurrentUserAvatar } from "@/features/users/components/current-user-avatar";
 import { useCurrentUser } from "@/features/users/hooks/use-me";
 import { displayName } from "@/features/users/lib/display-name";
+import { WorkspaceSwitcher } from "@/features/workspaces/components/workspace-switcher";
 import { useIsPersonal } from "@/features/workspaces/hooks/use-permissions";
 import { TEAM_SECTION_LABEL } from "@/features/workspaces/lib/roles";
-import { WorkspaceSwitcher } from "@/features/workspaces/components/workspace-switcher";
 import {
   selectCategories,
   selectConversations,

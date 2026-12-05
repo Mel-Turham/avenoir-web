@@ -14,8 +14,8 @@ export function IntegrationsSettings() {
         description="Synchronisez vos événements avec vos autres agendas."
         footer={
           <>
-            Avenoir lit les agendas que vous choisissez et écrit uniquement
-            dans un agenda « Avenoir » qu’il crée.{" "}
+            Avenoir lit les agendas que vous choisissez et écrit uniquement dans
+            un agenda « Avenoir » qu’il crée.{" "}
             <Link
               href={`${APP_ROUTES.privacy}#donnees-google`}
               className="font-medium text-foreground underline-offset-4 hover:underline"
@@ -34,8 +34,8 @@ export function IntegrationsSettings() {
         description="Lisez, répondez et envoyez vos e-mails depuis Avenoir."
         footer={
           <>
-            Avenoir n’enregistre pas vos e-mails : ils sont lus directement
-            chez votre fournisseur. Seuls les accès, chiffrés, sont conservés.{" "}
+            Avenoir n’enregistre pas vos e-mails : ils sont lus directement chez
+            votre fournisseur. Seuls les accès, chiffrés, sont conservés.{" "}
             <Link
               href={APP_ROUTES.privacy}
               className="font-medium text-foreground underline-offset-4 hover:underline"

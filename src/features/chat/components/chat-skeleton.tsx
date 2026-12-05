@@ -24,6 +24,7 @@ const BUBBLES: { mine: boolean; lines: string[] }[] = [
 export function ConversationListSkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement des discussions"
       className="flex min-h-0 flex-1 flex-col"
@@ -67,6 +68,7 @@ export function ConversationListSkeleton() {
 export function MessagesSkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement des messages"
       className="flex flex-1 flex-col justify-end gap-2"

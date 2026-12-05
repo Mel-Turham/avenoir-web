@@ -12,13 +12,13 @@ import {
 import { useEffect, useState } from "react";
 import { queryKeys } from "@/core/query/query-keys";
 import { mailMessagesApi } from "@/features/mail/api/mail.api";
-import { saveBlob } from "@/lib/download";
 import type {
   ListedMail,
   MailAttachment,
   MailFolder,
   StoredMail,
 } from "@/features/mail/types";
+import { saveBlob } from "@/lib/download";
 
 type ListPage = { messages: ListedMail[]; nextCursor: string | null };
 type Lists = InfiniteData<ListPage, string | undefined>;
@@ -31,8 +31,7 @@ const NO_FAILURES: { accountId: string; message: string }[] = [];
 export function useMailFolders(accountId: string | null) {
   const query = useQuery({
     queryKey: queryKeys.mail.folders(accountId ?? ""),
-    queryFn: ({ signal }) =>
-      mailMessagesApi.folders(accountId ?? "", signal),
+    queryFn: ({ signal }) => mailMessagesApi.folders(accountId ?? "", signal),
     enabled: Boolean(accountId),
     staleTime: 60_000,
   });
@@ -76,7 +75,11 @@ export function useMailMessages(
     queryFn: ({ pageParam, signal }) =>
       mailMessagesApi.messages(
         accountId,
-        { ...query, limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) },
+        {
+          ...query,
+          limit: PAGE_SIZE,
+          ...(pageParam ? { cursor: pageParam } : {}),
+        },
         signal,
       ),
     initialPageParam: undefined as string | undefined,
@@ -92,7 +95,10 @@ export function useUnifiedInbox(unread: boolean, enabled: boolean) {
     queryKey: queryKeys.mail.inbox(unread),
     queryFn: ({ pageParam, signal }) =>
       mailMessagesApi.inbox(
-        { ...(unread ? { unread } : {}), ...(pageParam ? { cursor: pageParam } : {}) },
+        {
+          ...(unread ? { unread } : {}),
+          ...(pageParam ? { cursor: pageParam } : {}),
+        },
         signal,
       ),
     initialPageParam: undefined as string | undefined,
@@ -256,6 +262,9 @@ const attachmentQuery = (
   gcTime: 5 * 60_000,
 });
 
+const blobsOf = (results: { data?: Blob }[]) =>
+  results.map((result) => result.data);
+
 export function useAttachmentUrls(
   message: { accountId: string; id: string },
   attachments: MailAttachment[],
@@ -264,10 +273,9 @@ export function useAttachmentUrls(
     queries: attachments.map((attachment) =>
       attachmentQuery(message, attachment),
     ),
-    combine: (results) => results.map((result) => result.data),
+    combine: blobsOf,
   });
   const [urls, setUrls] = useState<(string | undefined)[]>([]);
-  const key = blobs.map((blob) => blob?.size ?? "").join(",");
 
   useEffect(() => {
     const next = blobs.map((blob) =>
@@ -277,7 +285,7 @@ export function useAttachmentUrls(
     return () => {
       for (const url of next) if (url) URL.revokeObjectURL(url);
     };
-  }, [key]);
+  }, [blobs]);
 
   return urls;
 }

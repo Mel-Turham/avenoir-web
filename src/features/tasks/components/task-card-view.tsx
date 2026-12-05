@@ -10,7 +10,11 @@ import { wasJustDragged } from "@/features/tasks/lib/task-dnd";
 import { isTaskCompleted } from "@/features/tasks/lib/task-meta";
 import type { Task } from "@/features/tasks/types";
 import { cn } from "@/lib/utils";
-import { selectTaskColumns, useAppActions, useAppStore } from "@/store/app-store";
+import {
+  selectTaskColumns,
+  useAppActions,
+  useAppStore,
+} from "@/store/app-store";
 
 type TaskCardViewProps = {
   task: Task;
@@ -49,8 +53,7 @@ export function TaskCardView({
           "shadow-[0_1px_2px_rgb(0_0_0/0.05),0_0_0_1px_rgb(0_0_0/0.05)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.06)]",
         interactive &&
           "hover:shadow-[0_6px_16px_-4px_rgb(0_0_0/0.1),0_0_0_1px_rgb(0_0_0/0.06)]",
-        kanban &&
-          "hover:ring-2 hover:ring-primary/35 hover:ring-offset-0",
+        kanban && "hover:ring-2 hover:ring-primary/35 hover:ring-offset-0",
         invisible && "invisible",
         className,
       )}
@@ -65,12 +68,18 @@ export function TaskCardView({
             aria-label={
               done ? "Marquer comme non terminée" : "Marquer comme terminée"
             }
-            title={done ? "Marquer comme non terminée" : "Marquer comme terminée"}
+            title={
+              done ? "Marquer comme non terminée" : "Marquer comme terminée"
+            }
             className="relative mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full transition-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-90"
           >
             {done ? (
               <span className="flex size-4 items-center justify-center rounded-full bg-system-green text-white">
-                <HugeiconsIcon icon={Tick02Icon} className="size-2.5" strokeWidth={3} />
+                <HugeiconsIcon
+                  icon={Tick02Icon}
+                  className="size-2.5"
+                  strokeWidth={3}
+                />
               </span>
             ) : (
               <>
@@ -88,7 +97,11 @@ export function TaskCardView({
           <span className="mt-0.5 shrink-0">
             {done ? (
               <span className="flex size-4 items-center justify-center rounded-full bg-system-green text-white">
-                <HugeiconsIcon icon={Tick02Icon} className="size-2.5" strokeWidth={3} />
+                <HugeiconsIcon
+                  icon={Tick02Icon}
+                  className="size-2.5"
+                  strokeWidth={3}
+                />
               </span>
             ) : (
               <StatusIcon status={task.status} column={column} />

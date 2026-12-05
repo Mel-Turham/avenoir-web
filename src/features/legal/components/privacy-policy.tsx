@@ -23,9 +23,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           Avenoir est une application de planification (tâches, calendrier,
-          messagerie d’équipe) éditée par <LegalTerm>{LEGAL.publisher}</LegalTerm>
-          , ingénieur logiciel, qui agit en tant que responsable du
-          traitement des données décrites ici.
+          messagerie d’équipe) éditée par{" "}
+          <LegalTerm>{LEGAL.publisher}</LegalTerm>, ingénieur logiciel, qui agit
+          en tant que responsable du traitement des données décrites ici.
         </p>
         <p>
           Pour toute question sur cette politique ou sur vos données, écrivez à{" "}
@@ -98,12 +98,11 @@ const SECTIONS: LegalSection[] = [
           votre initiative et après l’écran de consentement de Google.
         </p>
 
-        <LegalSubheading>
-          Se connecter avec Google
-        </LegalSubheading>
+        <LegalSubheading>Se connecter avec Google</LegalSubheading>
         <p>
-          Avec les autorisations <code className="font-mono text-sm">openid</code>
-          , <code className="font-mono text-sm">email</code> et{" "}
+          Avec les autorisations{" "}
+          <code className="font-mono text-sm">openid</code>,{" "}
+          <code className="font-mono text-sm">email</code> et{" "}
           <code className="font-mono text-sm">profile</code>, nous recevons
           votre identifiant Google, votre adresse email (vérifiée par Google),
           votre nom et votre photo de profil. Ils servent uniquement à créer
@@ -111,9 +110,7 @@ const SECTIONS: LegalSection[] = [
           mot de passe Google.
         </p>
 
-        <LegalSubheading>
-          Connecter Google Calendar
-        </LegalSubheading>
+        <LegalSubheading>Connecter Google Calendar</LegalSubheading>
         <p>
           Cette intégration est facultative. Elle s’active depuis{" "}
           <LegalLink href={settingsRoute("integrations")}>
@@ -154,29 +151,29 @@ const SECTIONS: LegalSection[] = [
         <LegalList>
           <li>
             <LegalTerm>Ce que nous lisons.</LegalTerm> Pour les agendas que vous
-            sélectionnez, et sur une période allant de 90 jours en arrière à
-            365 jours en avant : titre, description, lieu, dates, statut et
-            lien de chaque événement. Nous lisons aussi votre propre réponse à
+            sélectionnez, et sur une période allant de 90 jours en arrière à 365
+            jours en avant : titre, description, lieu, dates, statut et lien de
+            chaque événement. Nous lisons aussi votre propre réponse à
             l’invitation afin de ne pas importer les événements que vous avez
             refusés. Nous ne conservons pas la liste des autres participants.
           </li>
           <li>
             <LegalTerm>Ce que nous écrivons.</LegalTerm> Uniquement dans
-            l’agenda « Avenoir » créé par l’application : les événements
-            Avenoir auxquels vous participez (titre, description accompagnée du
-            nom de l’espace, lieu, dates, statut et rappel), de 30 jours en
-            arrière à 365 jours en avant.
+            l’agenda « Avenoir » créé par l’application : les événements Avenoir
+            auxquels vous participez (titre, description accompagnée du nom de
+            l’espace, lieu, dates, statut et rappel), de 30 jours en arrière à
+            365 jours en avant.
           </li>
           <li>
             <LegalTerm>Où ces données sont visibles.</LegalTerm> Les événements
-            importés sont rangés dans votre espace personnel, que vous êtes
-            seul à voir. Ils ne sont partagés ni avec les membres de vos
-            espaces d’équipe, ni avec qui que ce soit d’autre.
+            importés sont rangés dans votre espace personnel, que vous êtes seul
+            à voir. Ils ne sont partagés ni avec les membres de vos espaces
+            d’équipe, ni avec qui que ce soit d’autre.
           </li>
           <li>
             <LegalTerm>Comment elles sont protégées.</LegalTerm> Les jetons
-            d’accès fournis par Google sont chiffrés en AES-256-GCM avant
-            d’être enregistrés. La connexion utilise OAuth 2.0 avec PKCE.
+            d’accès fournis par Google sont chiffrés en AES-256-GCM avant d’être
+            enregistrés. La connexion utilise OAuth 2.0 avec PKCE.
           </li>
           <li>
             <LegalTerm>Combien de temps elles sont gardées.</LegalTerm> La
@@ -185,12 +182,12 @@ const SECTIONS: LegalSection[] = [
             ci-dessus, est retiré d’Avenoir à la synchronisation suivante.
           </li>
           <li>
-            <LegalTerm>Comment tout arrêter.</LegalTerm> Le bouton «
-            Déconnecter » révoque l’accès auprès de Google et supprime de nos
-            serveurs les jetons, la liste de vos agendas et tous les événements
-            importés. Vous pouvez aussi demander la suppression de l’agenda «
-            Avenoir » dans votre compte Google. Vous pouvez enfin retirer
-            l’accès à tout moment depuis{" "}
+            <LegalTerm>Comment tout arrêter.</LegalTerm> Le bouton « Déconnecter
+            » révoque l’accès auprès de Google et supprime de nos serveurs les
+            jetons, la liste de vos agendas et tous les événements importés.
+            Vous pouvez aussi demander la suppression de l’agenda « Avenoir »
+            dans votre compte Google. Vous pouvez enfin retirer l’accès à tout
+            moment depuis{" "}
             <LegalLink href={GOOGLE_PERMISSIONS}>
               la page des autorisations de votre compte Google
             </LegalLink>
@@ -198,9 +195,7 @@ const SECTIONS: LegalSection[] = [
           </li>
         </LegalList>
 
-        <LegalSubheading>
-          Usage limité
-        </LegalSubheading>
+        <LegalSubheading>Usage limité</LegalSubheading>
         <p>
           L’utilisation et le transfert vers toute autre application des
           informations reçues des API Google par Avenoir respectent les{" "}
@@ -229,12 +224,12 @@ const SECTIONS: LegalSection[] = [
           <li>
             elles ne servent pas à développer, améliorer ou entraîner des
             modèles d’intelligence artificielle ou d’apprentissage automatique,
-            qu’ils soient généralistes ou non, et Avenoir ne génère aucune
-            image ni aucun autre contenu par intelligence artificielle ;
+            qu’ils soient généralistes ou non, et Avenoir ne génère aucune image
+            ni aucun autre contenu par intelligence artificielle ;
           </li>
           <li>
-            elles ne sont transmises à aucun tiers, en dehors des hébergeurs
-            qui font fonctionner le service (voir plus bas) ou d’une obligation
+            elles ne sont transmises à aucun tiers, en dehors des hébergeurs qui
+            font fonctionner le service (voir plus bas) ou d’une obligation
             légale ;
           </li>
           <li>
@@ -264,8 +259,8 @@ const SECTIONS: LegalSection[] = [
           <li>
             <LegalTerm>Vous écrire :</LegalTerm> vérification de votre adresse,
             code de réinitialisation, confirmation de changement de mot de
-            passe, invitations et résumé quotidien de votre journée. Le
-            résumé quotidien se désactive dans{" "}
+            passe, invitations et résumé quotidien de votre journée. Le résumé
+            quotidien se désactive dans{" "}
             <LegalLink href={settingsRoute("notifications")}>
               Paramètres › Notifications
             </LegalLink>
@@ -278,10 +273,10 @@ const SECTIONS: LegalSection[] = [
           </li>
         </LegalList>
         <p>
-          Si vous résidez dans l’Union européenne, ces traitements reposent
-          sur l’exécution du service que vous avez demandé (votre compte et
-          son contenu), sur votre consentement (Google Calendar, notifications
-          du navigateur), que vous pouvez retirer à tout moment, et sur notre
+          Si vous résidez dans l’Union européenne, ces traitements reposent sur
+          l’exécution du service que vous avez demandé (votre compte et son
+          contenu), sur votre consentement (Google Calendar, notifications du
+          navigateur), que vous pouvez retirer à tout moment, et sur notre
           intérêt légitime à sécuriser le service (sessions, journaux,
           limitation des abus).
         </p>
@@ -365,8 +360,8 @@ const SECTIONS: LegalSection[] = [
           déconnexion de l’intégration ou la suppression de votre compte.
         </li>
         <li>
-          <LegalTerm>Sauvegardes et journaux :</LegalTerm> les sauvegardes de
-          la base de données et les journaux de nos hébergeurs conservent des
+          <LegalTerm>Sauvegardes et journaux :</LegalTerm> les sauvegardes de la
+          base de données et les journaux de nos hébergeurs conservent des
           copies pendant une durée limitée, puis sont écrasés.
         </li>
       </LegalList>
@@ -487,12 +482,10 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>supprimer votre compte et vos données ;</li>
           <li>
-            demander une copie de vos données dans un format lisible par
-            machine ;
+            demander une copie de vos données dans un format lisible par machine
+            ;
           </li>
-          <li>
-            vous opposer à un traitement ou en demander la limitation ;
-          </li>
+          <li>vous opposer à un traitement ou en demander la limitation ;</li>
           <li>
             retirer votre consentement en déconnectant Google Calendar ou en
             désactivant les notifications.
@@ -501,9 +494,9 @@ const SECTIONS: LegalSection[] = [
         <p>
           Pour les demandes qui ne se font pas depuis l’application, écrivez à{" "}
           <LegalMail address={LEGAL.contactEmail} />. Nous répondons dans un
-          délai d’un mois. Si vous estimez que vos droits ne sont pas
-          respectés, vous pouvez saisir l’autorité de protection des données
-          de votre pays (en France, la CNIL).
+          délai d’un mois. Si vous estimez que vos droits ne sont pas respectés,
+          vous pouvez saisir l’autorité de protection des données de votre pays
+          (en France, la CNIL).
         </p>
       </>
     ),
@@ -514,9 +507,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Avenoir s’adresse aux personnes âgées d’au moins 16 ans. Nous ne
-        collectons pas sciemment de données concernant des enfants plus
-        jeunes. Si vous pensez que c’est le cas, contactez-nous et nous
-        supprimerons le compte concerné.
+        collectons pas sciemment de données concernant des enfants plus jeunes.
+        Si vous pensez que c’est le cas, contactez-nous et nous supprimerons le
+        compte concerné.
       </p>
     ),
   },
@@ -540,8 +533,7 @@ const SECTIONS: LegalSection[] = [
         {LEGAL.publisher}, éditeur d’Avenoir :{" "}
         <LegalMail address={LEGAL.contactEmail} /> ou{" "}
         <LegalMail address={LEGAL.secondaryEmail} />. Voir aussi nos{" "}
-        <LegalLink href={APP_ROUTES.terms}>conditions d’utilisation</LegalLink>
-        .
+        <LegalLink href={APP_ROUTES.terms}>conditions d’utilisation</LegalLink>.
       </p>
     ),
   },
@@ -555,10 +547,10 @@ export function PrivacyPolicy() {
       intro={
         <>
           <p>
-            Cette politique explique quelles données Avenoir collecte,
-            pourquoi, avec qui elles sont partagées et comment vous gardez la
-            main dessus. Elle décrit le fonctionnement réel de l’application,
-            sans formule générique.
+            Cette politique explique quelles données Avenoir collecte, pourquoi,
+            avec qui elles sont partagées et comment vous gardez la main dessus.
+            Elle décrit le fonctionnement réel de l’application, sans formule
+            générique.
           </p>
           <p lang="en">
             An English version of this policy is available:{" "}
@@ -571,8 +563,14 @@ export function PrivacyPolicy() {
       }
       summary={
         <LegalList>
-          <li>Nous collectons ce qu’il faut pour faire fonctionner Avenoir, rien de plus.</li>
-          <li>Pas de publicité, pas de mesure d’audience, pas de revente de données.</li>
+          <li>
+            Nous collectons ce qu’il faut pour faire fonctionner Avenoir, rien
+            de plus.
+          </li>
+          <li>
+            Pas de publicité, pas de mesure d’audience, pas de revente de
+            données.
+          </li>
           <li>
             L’accès à Google Calendar est facultatif, limité au strict
             nécessaire et révocable en un clic.

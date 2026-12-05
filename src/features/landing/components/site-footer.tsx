@@ -42,8 +42,8 @@ export function SiteFooter() {
               <Brand size={36} nameClassName="text-2xl" />
             </Link>
             <p className="mt-5 text-[15px] leading-6 text-muted-foreground">
-              Événements, tâches et équipe, réunis dans un seul espace. Moins
-              de bruit, plus d’avance.
+              Événements, tâches et équipe, réunis dans un seul espace. Moins de
+              bruit, plus d’avance.
             </p>
             <Link
               href="/#nouveautes"
@@ -75,10 +75,7 @@ export function SiteFooter() {
           aria-hidden="true"
           className="footer-emboss mt-10 flex items-center gap-[0.12em] text-[min(21.5vw,20.25rem)] leading-none font-semibold tracking-[-0.055em] select-none sm:mt-14"
         >
-          <Logo
-            variant="mark"
-            className="h-[0.72em] w-auto text-current"
-          />
+          <Logo variant="mark" className="h-[0.72em] w-auto text-current" />
           <span className="-translate-y-[0.02em]">Avenoir</span>
         </div>
 

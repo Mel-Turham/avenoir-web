@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTeamStatsQuery } from "@/features/dashboard/hooks/use-stats";
 import { InviteMemberDialog } from "@/features/team/components/invite-member-dialog";
 import { MemberCard } from "@/features/team/components/member-card";
 import { MemberTable } from "@/features/team/components/member-table";
@@ -33,7 +34,6 @@ import { PendingInvitations } from "@/features/team/components/pending-invitatio
 import { TeamBodySkeleton } from "@/features/team/components/team-skeleton";
 import { useMembersQuery } from "@/features/team/hooks/use-members";
 import { useTeamStats } from "@/features/team/lib/team-stats";
-import { useTeamStatsQuery } from "@/features/dashboard/hooks/use-stats";
 import {
   DEPARTMENT_LABELS,
   type Department,
@@ -118,146 +118,146 @@ export function TeamView() {
       {loading ? (
         <TeamBodySkeleton layout={layout} />
       ) : (
-      <div className="flex flex-col gap-6 p-4 md:p-6">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <KpiCard
-            icon={<HugeiconsIcon icon={UserGroupIcon} />}
-            accent="blue"
-            label="Membres"
-            value={String(members.length)}
-            detail={
-              invitations.length > 0
-                ? `+ ${invitations.length} ${invitations.length === 1 ? "invitation" : "invitations"} en attente`
-                : "dans l’espace"
-            }
-          />
-          <KpiCard
-            icon={<HugeiconsIcon icon={UserCheck01Icon} />}
-            accent="green"
-            label="Disponibles"
-            value={String(countBy("available"))}
-            detail={`sur ${members.length} ${members.length === 1 ? "membre" : "membres"}`}
-          />
-          <KpiCard
-            icon={<HugeiconsIcon icon={Clock01Icon} />}
-            accent="orange"
-            label="Charge moyenne"
-            value={`${avgLoad} %`}
-            detail="de la capacité planifiée cette semaine"
-          />
-          <KpiCard
-            icon={<HugeiconsIcon icon={UserRemove01Icon} />}
-            accent="purple"
-            label="Absents"
-            value={String(countBy("away"))}
-            detail={`sur ${members.length} ${members.length === 1 ? "membre" : "membres"}`}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Tabs
-            value={status}
-            onValueChange={(value) => setStatus(value as StatusFilter)}
-            className="basis-full sm:basis-auto"
-          >
-            <TabsList
-              aria-label="Filtrer par statut"
-              className="w-full sm:w-fit"
-            >
-              {STATUS_FILTERS.map((filter) => (
-                <TabsTrigger
-                  key={filter.id}
-                  value={filter.id}
-                  className="group/status px-2.5"
-                >
-                  {filter.label}
-                  <span className="hidden rounded-md bg-foreground/6 px-1.5 sm:inline text-xs text-muted-foreground tabular-nums group-data-active/status:text-foreground">
-                    {countBy(filter.id)}
-                  </span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-
-          <div className="relative w-full sm:ml-auto sm:w-64">
-            <HugeiconsIcon
-              icon={Search01Icon}
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        <div className="flex flex-col gap-6 p-4 md:p-6">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <KpiCard
+              icon={<HugeiconsIcon icon={UserGroupIcon} />}
+              accent="blue"
+              label="Membres"
+              value={String(members.length)}
+              detail={
+                invitations.length > 0
+                  ? `+ ${invitations.length} ${invitations.length === 1 ? "invitation" : "invitations"} en attente`
+                  : "dans l’espace"
+              }
             />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Nom, rôle, ville…"
-              className="h-9 bg-background pl-9 shadow-xs"
+            <KpiCard
+              icon={<HugeiconsIcon icon={UserCheck01Icon} />}
+              accent="green"
+              label="Disponibles"
+              value={String(countBy("available"))}
+              detail={`sur ${members.length} ${members.length === 1 ? "membre" : "membres"}`}
+            />
+            <KpiCard
+              icon={<HugeiconsIcon icon={Clock01Icon} />}
+              accent="orange"
+              label="Charge moyenne"
+              value={`${avgLoad} %`}
+              detail="de la capacité planifiée cette semaine"
+            />
+            <KpiCard
+              icon={<HugeiconsIcon icon={UserRemove01Icon} />}
+              accent="purple"
+              label="Absents"
+              value={String(countBy("away"))}
+              detail={`sur ${members.length} ${members.length === 1 ? "membre" : "membres"}`}
             />
           </div>
 
-          <Select
-            items={DEPARTMENT_ITEMS}
-            value={department}
-            onValueChange={(v) => v && setDepartment(v as Department | "all")}
-          >
-            <SelectTrigger className="min-w-0 flex-1 border-border bg-background shadow-xs sm:w-48 sm:flex-none">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(DEPARTMENT_ITEMS).map(([id, label]) => (
-                <SelectItem key={id} value={id}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Tabs value={layout} onValueChange={(v) => setLayout(v as Layout)}>
-            <TabsList>
-              <TabsTrigger value="cards" aria-label="Vue cartes">
-                <HugeiconsIcon icon={GridViewIcon} />
-                <span className="hidden md:inline">Cartes</span>
-              </TabsTrigger>
-              <TabsTrigger value="table" aria-label="Vue liste">
-                <HugeiconsIcon icon={LeftToRightListBulletIcon} />
-                <span className="hidden md:inline">Liste</span>
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
-
-        <TabTransition value={layout}>
-          {layout === "cards" ? (
-            filtered.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {filtered.map((member) => (
-                  <MemberCard
-                    key={member.id}
-                    member={member}
-                    stats={statsOf(member)}
-                    weekDays={weekDays}
-                    now={now}
-                  />
+          <div className="flex flex-wrap items-center gap-2">
+            <Tabs
+              value={status}
+              onValueChange={(value) => setStatus(value as StatusFilter)}
+              className="basis-full sm:basis-auto"
+            >
+              <TabsList
+                aria-label="Filtrer par statut"
+                className="w-full sm:w-fit"
+              >
+                {STATUS_FILTERS.map((filter) => (
+                  <TabsTrigger
+                    key={filter.id}
+                    value={filter.id}
+                    className="group/status px-2.5"
+                  >
+                    {filter.label}
+                    <span className="hidden rounded-md bg-foreground/6 px-1.5 sm:inline text-xs text-muted-foreground tabular-nums group-data-active/status:text-foreground">
+                      {countBy(filter.id)}
+                    </span>
+                  </TabsTrigger>
                 ))}
-              </div>
-            ) : (
-              <EmptyState
-                illustration="noResults"
-                size="sm"
-                bordered
-                title="Aucun résultat"
-                description="Aucun membre ne correspond à votre recherche."
-              />
-            )
-          ) : (
-            <MemberTable
-              members={filtered}
-              statsOf={statsOf}
-              weekDays={weekDays}
-              now={now}
-            />
-          )}
-        </TabTransition>
+              </TabsList>
+            </Tabs>
 
-        {canInvite && <PendingInvitations />}
-      </div>
+            <div className="relative w-full sm:ml-auto sm:w-64">
+              <HugeiconsIcon
+                icon={Search01Icon}
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Nom, rôle, ville…"
+                className="h-9 bg-background pl-9 shadow-xs"
+              />
+            </div>
+
+            <Select
+              items={DEPARTMENT_ITEMS}
+              value={department}
+              onValueChange={(v) => v && setDepartment(v as Department | "all")}
+            >
+              <SelectTrigger className="min-w-0 flex-1 border-border bg-background shadow-xs sm:w-48 sm:flex-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(DEPARTMENT_ITEMS).map(([id, label]) => (
+                  <SelectItem key={id} value={id}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Tabs value={layout} onValueChange={(v) => setLayout(v as Layout)}>
+              <TabsList>
+                <TabsTrigger value="cards" aria-label="Vue cartes">
+                  <HugeiconsIcon icon={GridViewIcon} />
+                  <span className="hidden md:inline">Cartes</span>
+                </TabsTrigger>
+                <TabsTrigger value="table" aria-label="Vue liste">
+                  <HugeiconsIcon icon={LeftToRightListBulletIcon} />
+                  <span className="hidden md:inline">Liste</span>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+
+          <TabTransition value={layout}>
+            {layout === "cards" ? (
+              filtered.length > 0 ? (
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {filtered.map((member) => (
+                    <MemberCard
+                      key={member.id}
+                      member={member}
+                      stats={statsOf(member)}
+                      weekDays={weekDays}
+                      now={now}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <EmptyState
+                  illustration="noResults"
+                  size="sm"
+                  bordered
+                  title="Aucun résultat"
+                  description="Aucun membre ne correspond à votre recherche."
+                />
+              )
+            ) : (
+              <MemberTable
+                members={filtered}
+                statsOf={statsOf}
+                weekDays={weekDays}
+                now={now}
+              />
+            )}
+          </TabTransition>
+
+          {canInvite && <PendingInvitations />}
+        </div>
       )}
 
       {canInvite && (

@@ -6,7 +6,10 @@ import { cn } from "@/lib/utils";
 const BOARD_COLUMNS = [
   { label: "w-16", cards: [["w-4/5", "w-3/5"], ["w-2/3"], ["w-3/4", "w-1/2"]] },
   { label: "w-20", cards: [["w-3/5"], ["w-4/5", "w-2/3"]] },
-  { label: "w-14", cards: [["w-2/3", "w-1/2"], ["w-3/4"], ["w-1/2"], ["w-4/5"]] },
+  {
+    label: "w-14",
+    cards: [["w-2/3", "w-1/2"], ["w-3/4"], ["w-1/2"], ["w-4/5"]],
+  },
 ];
 
 const LIST_SECTIONS = [
@@ -40,6 +43,7 @@ export function TasksSkeleton() {
 export function TaskBoardSkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement des tâches"
       className="flex min-h-0 min-w-0 flex-1 gap-4 overflow-hidden p-4 md:px-6"
@@ -95,6 +99,7 @@ function TaskCardSkeleton({ lines }: { lines: string[] }) {
 export function TaskListSkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Chargement des tâches"
       className="flex flex-col gap-6 p-4 md:px-6"

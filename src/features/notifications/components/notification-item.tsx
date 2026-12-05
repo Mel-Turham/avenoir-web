@@ -13,7 +13,11 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ApiError } from "@/core/api/api-error";
 import { NotificationAvatar } from "@/features/notifications/components/notification-avatar";
 import { useNotificationActions } from "@/features/notifications/hooks/use-notification-actions";
@@ -44,12 +48,15 @@ export function NotificationItem({
   const workspaces = useAppStore((s) => s.workspaces);
   const getMember = useGetMember();
   const open = useOpenNotification();
-  const actor = notification.actorId ? getMember(notification.actorId) : undefined;
+  const actor = notification.actorId
+    ? getMember(notification.actorId)
+    : undefined;
   const workspace = workspaces.find((w) => w.id === notification.workspaceId);
   const unread = !notification.readAt;
   const archived = Boolean(notification.archivedAt);
   const { payload } = notification;
-  const clickable = payload.kind !== "invitation" || payload.status === "accepted";
+  const clickable =
+    payload.kind !== "invitation" || payload.status === "accepted";
 
   function respond(accept: boolean) {
     if (payload.kind !== "invitation") return;
@@ -82,9 +89,7 @@ export function NotificationItem({
     <article
       className={cn(
         "group/notif relative flex gap-3 border-b px-4 py-3.5 transition-colors",
-        unread
-          ? "bg-card"
-          : "hover:bg-sidebar-accent",
+        unread ? "bg-card" : "hover:bg-sidebar-accent",
       )}
     >
       {clickable && (
@@ -137,7 +142,9 @@ export function NotificationItem({
               <HugeiconsIcon icon={CheckListIcon} className="size-4" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="truncate text-sm font-medium">{payload.taskTitle}</span>
+              <span className="truncate text-sm font-medium">
+                {payload.taskTitle}
+              </span>
               <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 <span
                   className={cn(
@@ -216,7 +223,11 @@ export function NotificationItem({
                 >
                   Refuser
                 </Button>
-                <Button size="sm" className="flex-1" onClick={() => respond(true)}>
+                <Button
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => respond(true)}
+                >
                   Accepter
                 </Button>
               </span>
@@ -247,7 +258,9 @@ export function NotificationItem({
                 size="icon-xs"
                 className="text-muted-foreground"
                 onClick={() => setNotificationRead(notification.id, unread)}
-                aria-label={unread ? "Marquer comme lue" : "Marquer comme non lue"}
+                aria-label={
+                  unread ? "Marquer comme lue" : "Marquer comme non lue"
+                }
               />
             }
           >
@@ -269,9 +282,13 @@ export function NotificationItem({
               />
             }
           >
-            <HugeiconsIcon icon={archived ? ArchiveArrowUpIcon : Archive02Icon} />
+            <HugeiconsIcon
+              icon={archived ? ArchiveArrowUpIcon : Archive02Icon}
+            />
           </TooltipTrigger>
-          <TooltipContent>{archived ? "Désarchiver" : "Archiver"}</TooltipContent>
+          <TooltipContent>
+            {archived ? "Désarchiver" : "Archiver"}
+          </TooltipContent>
         </Tooltip>
       </div>
     </article>

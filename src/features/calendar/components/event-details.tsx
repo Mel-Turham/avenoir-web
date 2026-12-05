@@ -38,7 +38,13 @@ import {
 import { COLORS } from "@/lib/colors";
 import { capitalize, fmt, formatDuration } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { selectEvents, useAppActions, useAppStore, useGetCategory, useMembers } from "@/store/app-store";
+import {
+  selectEvents,
+  useAppActions,
+  useAppStore,
+  useGetCategory,
+  useMembers,
+} from "@/store/app-store";
 
 const STATUS_BADGE: Record<EventStatus, { label: string; className: string }> =
   {
@@ -214,32 +220,32 @@ export function EventDetails({ id }: { id: string }) {
       )}
 
       {event.canEdit !== false && (
-      <DetailFooter>
-        <Button
-          variant="ghost"
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          onClick={() => {
-            deleteEvent(event.id);
-            sileo.show({
-              title: "Événement supprimé",
-              description: event.title,
-            });
-          }}
-        >
-          <HugeiconsIcon icon={Delete02Icon} />
-          Supprimer
-        </Button>
-        <Button
-          className="ml-auto"
-          onClick={() => {
-            closeDetail();
-            openEditEvent(event);
-          }}
-        >
-          <HugeiconsIcon icon={PencilEdit01Icon} />
-          Modifier
-        </Button>
-      </DetailFooter>
+        <DetailFooter>
+          <Button
+            variant="ghost"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => {
+              deleteEvent(event.id);
+              sileo.show({
+                title: "Événement supprimé",
+                description: event.title,
+              });
+            }}
+          >
+            <HugeiconsIcon icon={Delete02Icon} />
+            Supprimer
+          </Button>
+          <Button
+            className="ml-auto"
+            onClick={() => {
+              closeDetail();
+              openEditEvent(event);
+            }}
+          >
+            <HugeiconsIcon icon={PencilEdit01Icon} />
+            Modifier
+          </Button>
+        </DetailFooter>
       )}
     </>
   );

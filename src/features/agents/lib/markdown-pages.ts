@@ -23,7 +23,7 @@ const KEY_LINKS = [
 const sentence = (words: readonly string[]) => words.join(" ");
 
 export const homeMarkdown = () =>
-  [
+  `${[
     `# ${SITE.name} : ${LANDING_HERO.eyebrow.toLowerCase()}`,
     `> ${LANDING_HERO.lines.map(sentence).join(" ")}`,
     LANDING_HERO.description,
@@ -60,12 +60,12 @@ export const homeMarkdown = () =>
     ).join("\n"),
     "## Liens",
     KEY_LINKS.join("\n"),
-  ].join("\n\n") + "\n";
+  ].join("\n\n")}\n`;
 
 export const notFoundMarkdown = (pathname: string) =>
-  [
+  `${[
     "# Page introuvable",
     `Aucune page n’existe à l’adresse \`${pathname}\` sur ${SITE.name}. Elle a peut-être été déplacée ou supprimée.`,
     "## Pages utiles",
     [`- [Accueil](${siteUrl(APP_ROUTES.home)})`, ...KEY_LINKS].join("\n"),
-  ].join("\n\n") + "\n";
+  ].join("\n\n")}\n`;

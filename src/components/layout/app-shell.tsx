@@ -1,19 +1,14 @@
 "use client";
 
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
-import {
-  type ReactNode,
-  useEffect,
-  useState,
-  ViewTransition,
-} from "react";
+import { type ReactNode, useEffect, useState, ViewTransition } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { DetailSheet } from "@/components/layout/detail-sheet";
 import { ShellSkeleton } from "@/components/layout/shell-skeleton";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { RealtimeProvider } from "@/core/realtime/realtime-provider";
 import { APP_ROUTES } from "@/core/config/app-routes";
+import { RealtimeProvider } from "@/core/realtime/realtime-provider";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { useAuthStore } from "@/features/auth/store/auth-store";
 import { EventDialog } from "@/features/calendar/components/event-dialog";
@@ -24,9 +19,9 @@ import {
   ChatSync,
 } from "@/features/chat/components/chat-realtime";
 import { PresenceSync } from "@/features/chat/components/presence-sync";
+import { MailSync } from "@/features/mail/components/mail-sync";
 import { NotificationPanel } from "@/features/notifications/components/notification-panel";
 import { NotificationPopups } from "@/features/notifications/components/notification-popups";
-import { MailSync } from "@/features/mail/components/mail-sync";
 import { NotificationsSync } from "@/features/notifications/components/notifications-sync";
 import { AccentColorSync } from "@/features/settings/components/accent-color-sync";
 import { TasksSync } from "@/features/tasks/components/tasks-sync";

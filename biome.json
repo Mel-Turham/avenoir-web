@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.2/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -13,7 +13,9 @@
       "!.next",
       "!dist",
       "!build",
-      "!src/components/evilcharts"
+      "!src/components/evilcharts",
+      "!.agents",
+      "!.claude"
     ]
   },
   "formatter": {
@@ -29,7 +31,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "preset": "recommended"
     },
     "domains": {
       "next": "recommended",
@@ -42,5 +44,41 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/components/ui/**",
+        "src/components/reui/**",
+        "src/components/laser-flow.tsx",
+        "public/**"
+      ],
+      "linter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": ["src/components/json-ld.tsx"],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/features/landing/components/about-section.tsx",
+        "src/features/legal/components/legal-document.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -242,7 +242,9 @@ function Mailbox({ account }: { account: MailAccount | null }) {
               searchable={!unified}
               outgoing={isOutgoing(folder)}
               showAccount={unified}
-              status={list.isPending ? "loading" : list.isError ? "error" : "ready"}
+              status={
+                list.isPending ? "loading" : list.isError ? "error" : "ready"
+              }
               error={list.isError ? ApiError.from(list.error).message : null}
               failures={list.failures}
               hasMore={Boolean(list.hasNextPage)}
@@ -271,7 +273,9 @@ function Mailbox({ account }: { account: MailAccount | null }) {
                 position={index + 1}
                 total={visible.length}
                 onBack={() => setActiveKey(null)}
-                onPrev={index > 0 ? () => select(visible[index - 1]) : undefined}
+                onPrev={
+                  index > 0 ? () => select(visible[index - 1]) : undefined
+                }
                 onNext={
                   index < visible.length - 1
                     ? () => select(visible[index + 1])

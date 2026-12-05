@@ -43,12 +43,17 @@ export function MailFolders({
         collapsed ? "w-10" : "w-56",
       )}
     >
-      <Hint label={collapsed ? "Afficher les dossiers" : "Réduire les dossiers"} side={collapsed ? "right" : "bottom"}>
+      <Hint
+        label={collapsed ? "Afficher les dossiers" : "Réduire les dossiers"}
+        side={collapsed ? "right" : "bottom"}
+      >
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={toggleFolders}
-          aria-label={collapsed ? "Afficher les dossiers" : "Réduire les dossiers"}
+          aria-label={
+            collapsed ? "Afficher les dossiers" : "Réduire les dossiers"
+          }
           aria-expanded={!collapsed}
           className={cn(
             "text-muted-foreground",
@@ -177,7 +182,9 @@ function FolderGroup({
               <span
                 className={cn(
                   "text-xs tabular-nums",
-                  inbox ? "font-semibold text-primary" : "text-muted-foreground",
+                  inbox
+                    ? "font-semibold text-primary"
+                    : "text-muted-foreground",
                 )}
               >
                 {count}

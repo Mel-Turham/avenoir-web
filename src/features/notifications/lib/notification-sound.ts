@@ -43,10 +43,16 @@ function chime(ctx: AudioContext) {
       const end = begin + note.duration * partial.decay;
       const oscillator = ctx.createOscillator();
       const gain = ctx.createGain();
-      oscillator.frequency.setValueAtTime(note.frequency * partial.ratio, begin);
+      oscillator.frequency.setValueAtTime(
+        note.frequency * partial.ratio,
+        begin,
+      );
       gain.gain.setValueAtTime(0.0001, begin);
       gain.gain.exponentialRampToValueAtTime(partial.level, begin + 0.006);
-      gain.gain.exponentialRampToValueAtTime(partial.level * 0.35, begin + 0.08);
+      gain.gain.exponentialRampToValueAtTime(
+        partial.level * 0.35,
+        begin + 0.08,
+      );
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
       oscillator.connect(gain).connect(master);
       oscillator.start(begin);

@@ -50,7 +50,12 @@ import {
 } from "@/features/workspaces/lib/roles";
 import type { Invitation } from "@/features/workspaces/types";
 import { cn } from "@/lib/utils";
-import { selectActiveWorkspace, selectInvitations, useAppStore, useMembers } from "@/store/app-store";
+import {
+  selectActiveWorkspace,
+  selectInvitations,
+  useAppStore,
+  useMembers,
+} from "@/store/app-store";
 
 type Recipient = { email: string; error?: string };
 
@@ -152,7 +157,9 @@ function InviteForm({ onDone }: { onDone: () => void }) {
       message,
     });
     if (!parsed.success) {
-      return setFormError(parsed.error.issues[0]?.message ?? "Formulaire invalide.");
+      return setFormError(
+        parsed.error.issues[0]?.message ?? "Formulaire invalide.",
+      );
     }
 
     const { emails, message: note } = parsed.data;
@@ -213,7 +220,9 @@ function InviteForm({ onDone }: { onDone: () => void }) {
               >
                 <span className="truncate">{recipient.email}</span>
                 {recipient.error && (
-                  <span className="shrink-0 opacity-80">· {recipient.error}</span>
+                  <span className="shrink-0 opacity-80">
+                    · {recipient.error}
+                  </span>
                 )}
                 <Button
                   type="button"
@@ -246,7 +255,9 @@ function InviteForm({ onDone }: { onDone: () => void }) {
               onPaste={onPaste}
               onBlur={() => draft.trim() && commit(draft)}
               placeholder={
-                recipients.length === 0 ? "nom@exemple.com, autre@exemple.com" : ""
+                recipients.length === 0
+                  ? "nom@exemple.com, autre@exemple.com"
+                  : ""
               }
               aria-invalid={formError ? true : undefined}
               className="h-6 w-auto min-w-40 flex-1 rounded-none border-0 bg-transparent px-1 focus-visible:ring-0 aria-invalid:ring-0"

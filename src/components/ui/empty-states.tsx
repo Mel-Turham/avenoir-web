@@ -1,141 +1,734 @@
-import { useId, type ReactNode, type SVGProps } from 'react'
+import { type ReactNode, type SVGProps, useId } from "react";
 
 export const emptyStateLabels = {
-  blockedPage: 'Page unavailable', noResults: 'No results', noCommands: 'No commands',
-  noTabs: 'No open tabs', emptyFolder: 'Empty folder', emptyList: 'Empty list',
-  loadFailed: 'Unable to load', nothing: 'Nothing here yet', offline: 'You are offline',
-  accessDenied: 'Access denied', sessionExpired: 'Session expired', noNotifications: 'No notifications',
-} as const
-export type EmptyState = keyof typeof emptyStateLabels
-export type EmptyStatesProps = Omit<SVGProps<SVGSVGElement>, 'id' | 'children' | 'title'> & {
-  state?: EmptyState
-  theme?: 'light' | 'dark' | 'auto'
+  blockedPage: "Page unavailable",
+  noResults: "No results",
+  noCommands: "No commands",
+  noTabs: "No open tabs",
+  emptyFolder: "Empty folder",
+  emptyList: "Empty list",
+  loadFailed: "Unable to load",
+  nothing: "Nothing here yet",
+  offline: "You are offline",
+  accessDenied: "Access denied",
+  sessionExpired: "Session expired",
+  noNotifications: "No notifications",
+} as const;
+export type EmptyState = keyof typeof emptyStateLabels;
+export type EmptyStatesProps = Omit<
+  SVGProps<SVGSVGElement>,
+  "id" | "children" | "title"
+> & {
+  state?: EmptyState;
+  theme?: "light" | "dark" | "auto";
   /** Pass an empty title when adjacent text already describes the illustration. */
-  title?: string
-  animated?: boolean
-}
+  title?: string;
+  animated?: boolean;
+};
 
 // Original SVG geometry: porcelain instrument panels, engraved symbols and local mechanical motion.
 // Each state shares the same illustration and motion API.
-export function EmptyStates({ state = 'emptyFolder', theme = 'auto', title = emptyStateLabels[state], animated = true, width = 240, height = 180, ...props }: EmptyStatesProps) {
-  const id = 'empty-instrument-' + Array.from(useId(), c => c.codePointAt(0)!.toString(16)).join('-')
-  const url = (name: string) => `url(#${id}-${name})`
-  const dark = '--ei-bg:#1d2433;--ei-well:#171d2a;--ei-top:#343d50;--ei-bottom:#252e40;--ei-edge:#465269;--ei-faint:#343f55;--ei-ink:#a0aec7;--ei-light:#64738d;--ei-shadow:#070b16;--ei-shadow-alpha:.45;--ei-accent:#cfb58c;'
-  const raised = (children: ReactNode, motion?: string) => <g className={motion ? `ei-motion ${motion}` : undefined} filter={url('shadow')}>{children}</g>
-  const plate = (x: number, y: number, w: number, h: number, radius = 5) => <rect x={x} y={y} width={w} height={h} rx={radius} fill={url('face')} stroke="var(--ei-edge)" />
-  const screw = (x: number, y: number) => <g key={`${x}-${y}`}><circle cx={x} cy={y + .7} r="1.7" fill="var(--ei-edge)" opacity=".45" /><circle cx={x} cy={y} r="1.5" fill="var(--ei-light)" stroke="none" /></g>
-  const ticks = (x: number, y: number, count = 8) => <g stroke="var(--ei-edge)" strokeWidth=".7">{Array.from({ length: count }, (_, i) => <path key={i} d={`M${x + i * 4} ${y}v${i % 4 === 0 ? 5 : 2.5}`} />)}</g>
-  const cross = (x: number, y: number, r = 3) => <path d={`M${x - r} ${y}h${r * 2}m-${r} -${r}v${r * 2}`} />
-  let scene: ReactNode
+export function EmptyStates({
+  state = "emptyFolder",
+  theme = "auto",
+  title = emptyStateLabels[state],
+  animated = true,
+  width = 240,
+  height = 180,
+  ...props
+}: EmptyStatesProps) {
+  const id =
+    "empty-instrument-" +
+    Array.from(useId(), (c) => c.codePointAt(0)!.toString(16)).join("-");
+  const url = (name: string) => `url(#${id}-${name})`;
+  const dark =
+    "--ei-bg:#1d2433;--ei-well:#171d2a;--ei-top:#343d50;--ei-bottom:#252e40;--ei-edge:#465269;--ei-faint:#343f55;--ei-ink:#a0aec7;--ei-light:#64738d;--ei-shadow:#070b16;--ei-shadow-alpha:.45;--ei-accent:#cfb58c;";
+  const raised = (children: ReactNode, motion?: string) => (
+    <g
+      className={motion ? `ei-motion ${motion}` : undefined}
+      filter={url("shadow")}
+    >
+      {children}
+    </g>
+  );
+  const plate = (x: number, y: number, w: number, h: number, radius = 5) => (
+    <rect
+      x={x}
+      y={y}
+      width={w}
+      height={h}
+      rx={radius}
+      fill={url("face")}
+      stroke="var(--ei-edge)"
+    />
+  );
+  const screw = (x: number, y: number) => (
+    <g key={`${x}-${y}`}>
+      <circle cx={x} cy={y + 0.7} r="1.7" fill="var(--ei-edge)" opacity=".45" />
+      <circle cx={x} cy={y} r="1.5" fill="var(--ei-light)" stroke="none" />
+    </g>
+  );
+  const ticks = (x: number, y: number, count = 8) => (
+    <g stroke="var(--ei-edge)" strokeWidth=".7">
+      {Array.from({ length: count }, (_, i) => (
+        <path key={i} d={`M${x + i * 4} ${y}v${i % 4 === 0 ? 5 : 2.5}`} />
+      ))}
+    </g>
+  );
+  const cross = (x: number, y: number, r = 3) => (
+    <path d={`M${x - r} ${y}h${r * 2}m-${r} -${r}v${r * 2}`} />
+  );
+  let scene: ReactNode;
   switch (state) {
-    case 'blockedPage': scene = <>
-      <path d="M48 73h16m96 32h30" className="ei-wire" />
-      {raised(<>{plate(69, 48, 89, 84)}<path d="M75 54h57l19 19v53H75Z" fill="none" stroke="var(--ei-faint)" /><path d="M132 54v19h19" fill="none" /><path d="M84 117h25m5 0h12" stroke="var(--ei-edge)" />
-        <circle cx="112" cy="87" r="16" fill={url('well')} /><circle cx="112" cy="87" r="12.5" fill="none" stroke="var(--ei-ink)" />
-        <path className="ei-motion ei-barrier" d="m104 79 16 16" stroke="var(--ei-ink)" strokeWidth="1.25" />
-      </>, 'ei-recoil')}
-      {raised(<g>{plate(170, 73, 22, 22, 3)}<g className="ei-motion ei-open" stroke="var(--ei-ink)" fill="none"><path d="M176 81v8h8m-5-10h7v7m0-7-8 8" /></g></g>)}
-      {ticks(79, 140, 17)}
-    </>; break
-    case 'noResults': scene = <>
-      <rect x="63" y="52" width="110" height="77" rx="5" fill={url('well')} stroke="var(--ei-faint)" />
-      <path d="M70 62h24m-24 4h14m64 50h17" stroke="var(--ei-edge)" />
-      <g transform="translate(118 89)"><circle r="32" fill="none" stroke="var(--ei-faint)" strokeDasharray="1 3" /><circle className="ei-motion ei-radar" r="25" fill="none" strokeDasharray="2 3" />
-        <g className="ei-motion ei-sweep"><path d="M0-32A32 32 0 0 1 32 0" fill="none" stroke="var(--ei-ink)" opacity=".45" /><circle cx="0" cy="-32" r="1.5" fill="var(--ei-light)" stroke="none" /></g>
-        {raised(<><circle r="15" fill={url('face')} stroke="var(--ei-ink)" /><path d="m11 11 13 13" stroke="var(--ei-ink)" strokeWidth="2.5" /><path d="M-5-6h10" stroke="var(--ei-edge)" /></>, 'ei-search')}
-      </g>
-      <path d="M90 141h60" stroke="var(--ei-faint)" />{ticks(104, 139, 9)}
-    </>; break
-    case 'noCommands': scene = <>
-      {raised(<>{plate(56, 53, 128, 69)}<rect x="62" y="59" width="116" height="55" rx="2" fill={url('well')} stroke="var(--ei-faint)" />
-        <path className="ei-motion ei-prompt" d="m83 76 10 10-10 10" fill="none" stroke="var(--ei-ink)" strokeWidth="1.5" />
-        <path d="M107 96h20" stroke="var(--ei-ink)" className="ei-motion ei-cursor" /><path className="ei-motion ei-lines" d="M135 79h27m-27 7h16" stroke="var(--ei-faint)" />
-      </>)}
-      {[0, 1, 2, 3, 4].map(i => <g key={i} className={`ei-motion ei-key ei-step-${i}`}>{plate(78 + i * 18, 132, 13, 7, 2)}<path d={`M${82 + i * 18} 135h5`} stroke="var(--ei-edge)" /></g>)}
-      <path d="M120 123v7" stroke="var(--ei-edge)" />
-    </>; break
-    case 'noTabs': scene = <>
-      <path className="ei-motion ei-stack-back" d="M73 47h98v70" fill="none" stroke="var(--ei-faint)" /><path className="ei-motion ei-stack-front" d="M66 53h98v70" fill="none" />
-      {raised(<>{plate(58, 60, 102, 71)}<path d="M59 78h100" stroke="var(--ei-edge)" /><path d="M65 78V66h34v12" fill={url('well')} strokeDasharray="2 2" className="ei-motion ei-tab" />
-        <rect className="ei-motion ei-slot" x="68" y="87" width="82" height="34" rx="3" fill={url('well')} strokeDasharray="1 3" />
-      </>)}
-      {raised(<g className="ei-motion ei-key">{plate(174, 92, 22, 22, 3)}<g stroke="var(--ei-ink)">{cross(185, 103, 4)}</g></g>)}
-      {ticks(93, 142, 13)}
-    </>; break
-    case 'emptyFolder': scene = <>
-      <g mask={url('fade')}>
-        <path className="ei-motion ei-folder-back" d="M62 70V52q0-6 6-6h25l12 9h61q7 0 7 7v59" fill={url('face')} stroke="var(--ei-edge)" />
-        {raised(<><path d="M57 66h113q7 0 7 7v65H50V73q0-7 7-7Z" fill={url('face')} stroke="var(--ei-ink)" strokeOpacity=".65" />
-          <path d="M59 70h109q5 0 5 5v60H54V75q0-5 5-5Z" fill={url('well')} stroke="var(--ei-light)" />
-        </>, 'ei-folder-frame')}
-        <g className="ei-motion ei-folder-leaf"><rect x="89" y="89" width="27" height="31" rx="4" fill={url('face')} stroke="var(--ei-edge)" /><path d="M96 96h13m-13 5h9" stroke="var(--ei-faint)" /></g>
-        <rect className="ei-motion ei-leaf-front" x="108" y="102" width="27" height="31" rx="4" fill={url('face')} stroke="var(--ei-ink)" strokeOpacity=".5" />
-      </g>
-      <rect className="ei-motion ei-drift-left" x="36" y="89" width="12" height="22" rx="3" fill="none" stroke="var(--ei-edge)" strokeDasharray="1 2" opacity=".55" />
-      <rect className="ei-motion ei-drift-right" x="182" y="59" width="12" height="18" rx="3" fill="none" stroke="var(--ei-edge)" strokeDasharray="1 2" opacity=".55" />
-    </>; break
-    case 'emptyList': scene = <>
-      {raised(<>{plate(65, 48, 108, 85)}<path d="M74 58h36m-36 4h22" stroke="var(--ei-edge)" />
-        {[0, 1, 2].map(i => <g key={i} className={`ei-motion ei-row ei-step-${i}`}><rect x="76" y={73 + i * 17} width="9" height="9" rx="1.5" fill={url('well')} /><path d={`M94 ${77.5 + i * 17}h56`} stroke="var(--ei-faint)" strokeDasharray="2 3" /></g>)}
-      </>)}
-      <path d="M184 64v64" stroke="var(--ei-edge)" /><g className="ei-motion ei-list-marker">{plate(181, 74, 6, 14, 2)}<path d="M182.5 79h3m-3 3h3" stroke="var(--ei-ink)" /></g>
-      {ticks(86, 142, 17)}
-    </>; break
-    case 'loadFailed': scene = <>
-      <path d="M53 94h20m87 0h28" className="ei-wire" />
-      {raised(<>{plate(79, 49, 73, 85)}<path d="M85 55h40l21 20v52H85Z" fill={url('well')} stroke="var(--ei-faint)" /><path d="M125 55v20h21" fill="none" />
-        <path d="M115 78v15" stroke="var(--ei-ink)" className="ei-motion ei-download" /><path d="m109 90 6 6 6-6" fill="none" stroke="var(--ei-ink)" /><path d="M99 108v8h32v-8" fill="none" />
-        <path className="ei-motion ei-error" d="m112 101 6 6m0-6-6 6" stroke="var(--ei-accent)" />
-      </>, 'ei-recoil')}
-      {raised(<g>{plate(165, 111, 25, 25, 4)}<g transform="translate(177.5 123.5)"><g className="ei-motion ei-retry" fill="none" stroke="var(--ei-ink)"><path d="M6-1a6 6 0 1 0-2 6M6-6v5H1" /></g></g></g>)}
-    </>; break
-    case 'nothing': scene = <>
-      <ellipse className="ei-motion ei-shadow" cx="120" cy="130" rx="45" ry="5" fill="var(--ei-shadow)" opacity=".045" stroke="none" />
-      <g className="ei-motion ei-object" mask={url('fade')}>
-        <rect x="95" y="55" width="38" height="36" rx="5" fill={url('face')} stroke="var(--ei-edge)" /><rect x="102" y="62" width="38" height="36" rx="5" fill={url('well')} stroke="var(--ei-ink)" strokeOpacity=".5" />
-      </g>
-      {raised(<><path d="M76 100h88l10 25H66Z" fill={url('face')} /><path d="M66 125h32l5 6h34l5-6h32v12H66Z" fill={url('face')} /><path d="M76 100v17h88v-17" fill={url('well')} stroke="var(--ei-faint)" /></>)}
-      <path className="ei-motion ei-drift-left" d="M52 86h10m-5-5v10m123-14h6m-3-3v6" stroke="var(--ei-faint)" />
-      <g clipPath={url('scan-clip')}>
-        <g className="ei-motion ei-scan" opacity="0" stroke="none">
-          <rect x="49" y="43" width="4" height="94" rx="2" fill={url('scan-light')} opacity=".6" filter={url('scan-glow')} />
-          <rect x="50.6" y="43" width=".8" height="94" rx=".4" fill={url('scan-light')} />
-        </g>
-      </g>
-    </>; break
-    case 'offline': scene = <>
-      <path d="M43 100h20m114 0h20" className="ei-wire" />
-      {raised(<>{plate(62, 79, 31, 42, 4)}{plate(147, 79, 31, 42, 4)}<rect className="ei-motion ei-port-left" x="69" y="86" width="17" height="19" rx="2" fill={url('well')} /><rect className="ei-motion ei-port-right" x="154" y="86" width="17" height="19" rx="2" fill={url('well')} /><path d="M72 114h11m73 0h11" stroke="var(--ei-faint)" /></>)}
-      <path className="ei-motion ei-signal" d="M94 99h17m18 0h17" stroke="var(--ei-ink)" strokeDasharray="2 3" />
-      <path d="m117 96 6 6m0-6-6 6" stroke="var(--ei-accent)" />
-      <g className="ei-motion ei-wave" fill="none"><path className="ei-motion ei-wave-outer" d="M89 63q31-26 62 0" stroke="var(--ei-faint)" /><path className="ei-motion ei-wave-inner" d="M102 70q18-15 36 0" stroke="var(--ei-edge)" /></g>
-      {ticks(100, 137, 11)}
-    </>; break
-    case 'accessDenied': scene = <>
-      <path className="ei-motion ei-guards" d="M49 72h21v39H49m142-39h-21v39h21" fill="none" stroke="var(--ei-faint)" />
-      <rect x="74" y="49" width="92" height="86" rx="7" fill={url('well')} stroke="var(--ei-faint)" />
-      <path className="ei-motion ei-shackle" d="M104 88V72a16 16 0 0 1 32 0v16" fill="none" stroke="var(--ei-ink)" strokeWidth="2" />
-      <path className="ei-motion ei-shackle" d="M106 87V72a14 14 0 0 1 28 0v15" fill="none" stroke="var(--ei-light)" strokeWidth=".8" />
-      {raised(<>{plate(96, 85, 48, 37, 4)}<path d="M101 89h38" stroke="var(--ei-light)" /><g className="ei-motion ei-keyhole"><circle cx="120" cy="100" r="3" fill={url('well')} stroke="var(--ei-ink)" /><path d="M120 103v6" stroke="var(--ei-ink)" strokeWidth="1.3" /></g></>, 'ei-lock')}
-      {screw(81, 56)}{screw(159, 128)}
-    </>; break
-    case 'sessionExpired': scene = <>
-      {raised(<>{plate(70, 51, 91, 80)}<path d="M111 45v14m9-14v14" stroke="var(--ei-edge)" /><rect x="105" y="54" width="21" height="4" rx="2" fill={url('well')} stroke="var(--ei-faint)" />
-        <g className="ei-motion ei-identity" fill="none" stroke="var(--ei-ink)"><circle cx="115" cy="81" r="8" /><path d="M101 102c0-16 28-16 28 0" /></g>
-        <path className="ei-motion ei-lines" d="M94 112h42m-34 5h26" stroke="var(--ei-edge)" />
-      </>)}
-      {raised(<>{plate(153, 102, 29, 34, 4)}<path d="M160 109h15m-15 20h15m-13-20c0 10 11 10 11 20m0-20c0 10-11 10-11 20" fill="none" stroke="var(--ei-ink)" /><path className="ei-motion ei-sand" d="M166 116h3m-2 3h1m-2 7h4" stroke="var(--ei-accent)" /></>, 'ei-hourglass')}
-    </>; break
-    case 'noNotifications': scene = <>
-      <g transform="translate(120 89)"><circle className="ei-motion ei-ring" r="39" fill="none" stroke="var(--ei-faint)" strokeDasharray="1 3" /><circle r="31" fill="none" stroke="var(--ei-edge)" strokeDasharray="1 3" className="ei-motion ei-wave" /></g>
-      {raised(<g className="ei-motion ei-bell"><path d="M99 108h42l-5-10V83c0-23-32-23-32 0v15Z" fill={url('face')} stroke="var(--ei-ink)" /><path d="M108 83c0-17 24-17 24 0" fill="none" stroke="var(--ei-light)" /><path d="M98 111h44" stroke="var(--ei-edge)" /></g>)}
-      <g className="ei-motion ei-clapper"><path d="M115 116q5 6 10 0" fill="none" stroke="var(--ei-ink)" /></g>
-      <path d="M104 137h32m-22 4h12" stroke="var(--ei-faint)" />
-    </>; break
+    case "blockedPage":
+      scene = (
+        <>
+          <path d="M48 73h16m96 32h30" className="ei-wire" />
+          {raised(
+            <>
+              {plate(69, 48, 89, 84)}
+              <path
+                d="M75 54h57l19 19v53H75Z"
+                fill="none"
+                stroke="var(--ei-faint)"
+              />
+              <path d="M132 54v19h19" fill="none" />
+              <path d="M84 117h25m5 0h12" stroke="var(--ei-edge)" />
+              <circle cx="112" cy="87" r="16" fill={url("well")} />
+              <circle
+                cx="112"
+                cy="87"
+                r="12.5"
+                fill="none"
+                stroke="var(--ei-ink)"
+              />
+              <path
+                className="ei-motion ei-barrier"
+                d="m104 79 16 16"
+                stroke="var(--ei-ink)"
+                strokeWidth="1.25"
+              />
+            </>,
+            "ei-recoil",
+          )}
+          {raised(
+            <g>
+              {plate(170, 73, 22, 22, 3)}
+              <g
+                className="ei-motion ei-open"
+                stroke="var(--ei-ink)"
+                fill="none"
+              >
+                <path d="M176 81v8h8m-5-10h7v7m0-7-8 8" />
+              </g>
+            </g>,
+          )}
+          {ticks(79, 140, 17)}
+        </>
+      );
+      break;
+    case "noResults":
+      scene = (
+        <>
+          <rect
+            x="63"
+            y="52"
+            width="110"
+            height="77"
+            rx="5"
+            fill={url("well")}
+            stroke="var(--ei-faint)"
+          />
+          <path d="M70 62h24m-24 4h14m64 50h17" stroke="var(--ei-edge)" />
+          <g transform="translate(118 89)">
+            <circle
+              r="32"
+              fill="none"
+              stroke="var(--ei-faint)"
+              strokeDasharray="1 3"
+            />
+            <circle
+              className="ei-motion ei-radar"
+              r="25"
+              fill="none"
+              strokeDasharray="2 3"
+            />
+            <g className="ei-motion ei-sweep">
+              <path
+                d="M0-32A32 32 0 0 1 32 0"
+                fill="none"
+                stroke="var(--ei-ink)"
+                opacity=".45"
+              />
+              <circle
+                cx="0"
+                cy="-32"
+                r="1.5"
+                fill="var(--ei-light)"
+                stroke="none"
+              />
+            </g>
+            {raised(
+              <>
+                <circle r="15" fill={url("face")} stroke="var(--ei-ink)" />
+                <path
+                  d="m11 11 13 13"
+                  stroke="var(--ei-ink)"
+                  strokeWidth="2.5"
+                />
+                <path d="M-5-6h10" stroke="var(--ei-edge)" />
+              </>,
+              "ei-search",
+            )}
+          </g>
+          <path d="M90 141h60" stroke="var(--ei-faint)" />
+          {ticks(104, 139, 9)}
+        </>
+      );
+      break;
+    case "noCommands":
+      scene = (
+        <>
+          {raised(
+            <>
+              {plate(56, 53, 128, 69)}
+              <rect
+                x="62"
+                y="59"
+                width="116"
+                height="55"
+                rx="2"
+                fill={url("well")}
+                stroke="var(--ei-faint)"
+              />
+              <path
+                className="ei-motion ei-prompt"
+                d="m83 76 10 10-10 10"
+                fill="none"
+                stroke="var(--ei-ink)"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M107 96h20"
+                stroke="var(--ei-ink)"
+                className="ei-motion ei-cursor"
+              />
+              <path
+                className="ei-motion ei-lines"
+                d="M135 79h27m-27 7h16"
+                stroke="var(--ei-faint)"
+              />
+            </>,
+          )}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i} className={`ei-motion ei-key ei-step-${i}`}>
+              {plate(78 + i * 18, 132, 13, 7, 2)}
+              <path d={`M${82 + i * 18} 135h5`} stroke="var(--ei-edge)" />
+            </g>
+          ))}
+          <path d="M120 123v7" stroke="var(--ei-edge)" />
+        </>
+      );
+      break;
+    case "noTabs":
+      scene = (
+        <>
+          <path
+            className="ei-motion ei-stack-back"
+            d="M73 47h98v70"
+            fill="none"
+            stroke="var(--ei-faint)"
+          />
+          <path
+            className="ei-motion ei-stack-front"
+            d="M66 53h98v70"
+            fill="none"
+          />
+          {raised(
+            <>
+              {plate(58, 60, 102, 71)}
+              <path d="M59 78h100" stroke="var(--ei-edge)" />
+              <path
+                d="M65 78V66h34v12"
+                fill={url("well")}
+                strokeDasharray="2 2"
+                className="ei-motion ei-tab"
+              />
+              <rect
+                className="ei-motion ei-slot"
+                x="68"
+                y="87"
+                width="82"
+                height="34"
+                rx="3"
+                fill={url("well")}
+                strokeDasharray="1 3"
+              />
+            </>,
+          )}
+          {raised(
+            <g className="ei-motion ei-key">
+              {plate(174, 92, 22, 22, 3)}
+              <g stroke="var(--ei-ink)">{cross(185, 103, 4)}</g>
+            </g>,
+          )}
+          {ticks(93, 142, 13)}
+        </>
+      );
+      break;
+    case "emptyFolder":
+      scene = (
+        <>
+          <g mask={url("fade")}>
+            <path
+              className="ei-motion ei-folder-back"
+              d="M62 70V52q0-6 6-6h25l12 9h61q7 0 7 7v59"
+              fill={url("face")}
+              stroke="var(--ei-edge)"
+            />
+            {raised(
+              <>
+                <path
+                  d="M57 66h113q7 0 7 7v65H50V73q0-7 7-7Z"
+                  fill={url("face")}
+                  stroke="var(--ei-ink)"
+                  strokeOpacity=".65"
+                />
+                <path
+                  d="M59 70h109q5 0 5 5v60H54V75q0-5 5-5Z"
+                  fill={url("well")}
+                  stroke="var(--ei-light)"
+                />
+              </>,
+              "ei-folder-frame",
+            )}
+            <g className="ei-motion ei-folder-leaf">
+              <rect
+                x="89"
+                y="89"
+                width="27"
+                height="31"
+                rx="4"
+                fill={url("face")}
+                stroke="var(--ei-edge)"
+              />
+              <path d="M96 96h13m-13 5h9" stroke="var(--ei-faint)" />
+            </g>
+            <rect
+              className="ei-motion ei-leaf-front"
+              x="108"
+              y="102"
+              width="27"
+              height="31"
+              rx="4"
+              fill={url("face")}
+              stroke="var(--ei-ink)"
+              strokeOpacity=".5"
+            />
+          </g>
+          <rect
+            className="ei-motion ei-drift-left"
+            x="36"
+            y="89"
+            width="12"
+            height="22"
+            rx="3"
+            fill="none"
+            stroke="var(--ei-edge)"
+            strokeDasharray="1 2"
+            opacity=".55"
+          />
+          <rect
+            className="ei-motion ei-drift-right"
+            x="182"
+            y="59"
+            width="12"
+            height="18"
+            rx="3"
+            fill="none"
+            stroke="var(--ei-edge)"
+            strokeDasharray="1 2"
+            opacity=".55"
+          />
+        </>
+      );
+      break;
+    case "emptyList":
+      scene = (
+        <>
+          {raised(
+            <>
+              {plate(65, 48, 108, 85)}
+              <path d="M74 58h36m-36 4h22" stroke="var(--ei-edge)" />
+              {[0, 1, 2].map((i) => (
+                <g key={i} className={`ei-motion ei-row ei-step-${i}`}>
+                  <rect
+                    x="76"
+                    y={73 + i * 17}
+                    width="9"
+                    height="9"
+                    rx="1.5"
+                    fill={url("well")}
+                  />
+                  <path
+                    d={`M94 ${77.5 + i * 17}h56`}
+                    stroke="var(--ei-faint)"
+                    strokeDasharray="2 3"
+                  />
+                </g>
+              ))}
+            </>,
+          )}
+          <path d="M184 64v64" stroke="var(--ei-edge)" />
+          <g className="ei-motion ei-list-marker">
+            {plate(181, 74, 6, 14, 2)}
+            <path d="M182.5 79h3m-3 3h3" stroke="var(--ei-ink)" />
+          </g>
+          {ticks(86, 142, 17)}
+        </>
+      );
+      break;
+    case "loadFailed":
+      scene = (
+        <>
+          <path d="M53 94h20m87 0h28" className="ei-wire" />
+          {raised(
+            <>
+              {plate(79, 49, 73, 85)}
+              <path
+                d="M85 55h40l21 20v52H85Z"
+                fill={url("well")}
+                stroke="var(--ei-faint)"
+              />
+              <path d="M125 55v20h21" fill="none" />
+              <path
+                d="M115 78v15"
+                stroke="var(--ei-ink)"
+                className="ei-motion ei-download"
+              />
+              <path d="m109 90 6 6 6-6" fill="none" stroke="var(--ei-ink)" />
+              <path d="M99 108v8h32v-8" fill="none" />
+              <path
+                className="ei-motion ei-error"
+                d="m112 101 6 6m0-6-6 6"
+                stroke="var(--ei-accent)"
+              />
+            </>,
+            "ei-recoil",
+          )}
+          {raised(
+            <g>
+              {plate(165, 111, 25, 25, 4)}
+              <g transform="translate(177.5 123.5)">
+                <g
+                  className="ei-motion ei-retry"
+                  fill="none"
+                  stroke="var(--ei-ink)"
+                >
+                  <path d="M6-1a6 6 0 1 0-2 6M6-6v5H1" />
+                </g>
+              </g>
+            </g>,
+          )}
+        </>
+      );
+      break;
+    case "nothing":
+      scene = (
+        <>
+          <ellipse
+            className="ei-motion ei-shadow"
+            cx="120"
+            cy="130"
+            rx="45"
+            ry="5"
+            fill="var(--ei-shadow)"
+            opacity=".045"
+            stroke="none"
+          />
+          <g className="ei-motion ei-object" mask={url("fade")}>
+            <rect
+              x="95"
+              y="55"
+              width="38"
+              height="36"
+              rx="5"
+              fill={url("face")}
+              stroke="var(--ei-edge)"
+            />
+            <rect
+              x="102"
+              y="62"
+              width="38"
+              height="36"
+              rx="5"
+              fill={url("well")}
+              stroke="var(--ei-ink)"
+              strokeOpacity=".5"
+            />
+          </g>
+          {raised(
+            <>
+              <path d="M76 100h88l10 25H66Z" fill={url("face")} />
+              <path d="M66 125h32l5 6h34l5-6h32v12H66Z" fill={url("face")} />
+              <path
+                d="M76 100v17h88v-17"
+                fill={url("well")}
+                stroke="var(--ei-faint)"
+              />
+            </>,
+          )}
+          <path
+            className="ei-motion ei-drift-left"
+            d="M52 86h10m-5-5v10m123-14h6m-3-3v6"
+            stroke="var(--ei-faint)"
+          />
+          <g clipPath={url("scan-clip")}>
+            <g className="ei-motion ei-scan" opacity="0" stroke="none">
+              <rect
+                x="49"
+                y="43"
+                width="4"
+                height="94"
+                rx="2"
+                fill={url("scan-light")}
+                opacity=".6"
+                filter={url("scan-glow")}
+              />
+              <rect
+                x="50.6"
+                y="43"
+                width=".8"
+                height="94"
+                rx=".4"
+                fill={url("scan-light")}
+              />
+            </g>
+          </g>
+        </>
+      );
+      break;
+    case "offline":
+      scene = (
+        <>
+          <path d="M43 100h20m114 0h20" className="ei-wire" />
+          {raised(
+            <>
+              {plate(62, 79, 31, 42, 4)}
+              {plate(147, 79, 31, 42, 4)}
+              <rect
+                className="ei-motion ei-port-left"
+                x="69"
+                y="86"
+                width="17"
+                height="19"
+                rx="2"
+                fill={url("well")}
+              />
+              <rect
+                className="ei-motion ei-port-right"
+                x="154"
+                y="86"
+                width="17"
+                height="19"
+                rx="2"
+                fill={url("well")}
+              />
+              <path d="M72 114h11m73 0h11" stroke="var(--ei-faint)" />
+            </>,
+          )}
+          <path
+            className="ei-motion ei-signal"
+            d="M94 99h17m18 0h17"
+            stroke="var(--ei-ink)"
+            strokeDasharray="2 3"
+          />
+          <path d="m117 96 6 6m0-6-6 6" stroke="var(--ei-accent)" />
+          <g className="ei-motion ei-wave" fill="none">
+            <path
+              className="ei-motion ei-wave-outer"
+              d="M89 63q31-26 62 0"
+              stroke="var(--ei-faint)"
+            />
+            <path
+              className="ei-motion ei-wave-inner"
+              d="M102 70q18-15 36 0"
+              stroke="var(--ei-edge)"
+            />
+          </g>
+          {ticks(100, 137, 11)}
+        </>
+      );
+      break;
+    case "accessDenied":
+      scene = (
+        <>
+          <path
+            className="ei-motion ei-guards"
+            d="M49 72h21v39H49m142-39h-21v39h21"
+            fill="none"
+            stroke="var(--ei-faint)"
+          />
+          <rect
+            x="74"
+            y="49"
+            width="92"
+            height="86"
+            rx="7"
+            fill={url("well")}
+            stroke="var(--ei-faint)"
+          />
+          <path
+            className="ei-motion ei-shackle"
+            d="M104 88V72a16 16 0 0 1 32 0v16"
+            fill="none"
+            stroke="var(--ei-ink)"
+            strokeWidth="2"
+          />
+          <path
+            className="ei-motion ei-shackle"
+            d="M106 87V72a14 14 0 0 1 28 0v15"
+            fill="none"
+            stroke="var(--ei-light)"
+            strokeWidth=".8"
+          />
+          {raised(
+            <>
+              {plate(96, 85, 48, 37, 4)}
+              <path d="M101 89h38" stroke="var(--ei-light)" />
+              <g className="ei-motion ei-keyhole">
+                <circle
+                  cx="120"
+                  cy="100"
+                  r="3"
+                  fill={url("well")}
+                  stroke="var(--ei-ink)"
+                />
+                <path d="M120 103v6" stroke="var(--ei-ink)" strokeWidth="1.3" />
+              </g>
+            </>,
+            "ei-lock",
+          )}
+          {screw(81, 56)}
+          {screw(159, 128)}
+        </>
+      );
+      break;
+    case "sessionExpired":
+      scene = (
+        <>
+          {raised(
+            <>
+              {plate(70, 51, 91, 80)}
+              <path d="M111 45v14m9-14v14" stroke="var(--ei-edge)" />
+              <rect
+                x="105"
+                y="54"
+                width="21"
+                height="4"
+                rx="2"
+                fill={url("well")}
+                stroke="var(--ei-faint)"
+              />
+              <g
+                className="ei-motion ei-identity"
+                fill="none"
+                stroke="var(--ei-ink)"
+              >
+                <circle cx="115" cy="81" r="8" />
+                <path d="M101 102c0-16 28-16 28 0" />
+              </g>
+              <path
+                className="ei-motion ei-lines"
+                d="M94 112h42m-34 5h26"
+                stroke="var(--ei-edge)"
+              />
+            </>,
+          )}
+          {raised(
+            <>
+              {plate(153, 102, 29, 34, 4)}
+              <path
+                d="M160 109h15m-15 20h15m-13-20c0 10 11 10 11 20m0-20c0 10-11 10-11 20"
+                fill="none"
+                stroke="var(--ei-ink)"
+              />
+              <path
+                className="ei-motion ei-sand"
+                d="M166 116h3m-2 3h1m-2 7h4"
+                stroke="var(--ei-accent)"
+              />
+            </>,
+            "ei-hourglass",
+          )}
+        </>
+      );
+      break;
+    case "noNotifications":
+      scene = (
+        <>
+          <g transform="translate(120 89)">
+            <circle
+              className="ei-motion ei-ring"
+              r="39"
+              fill="none"
+              stroke="var(--ei-faint)"
+              strokeDasharray="1 3"
+            />
+            <circle
+              r="31"
+              fill="none"
+              stroke="var(--ei-edge)"
+              strokeDasharray="1 3"
+              className="ei-motion ei-wave"
+            />
+          </g>
+          {raised(
+            <g className="ei-motion ei-bell">
+              <path
+                d="M99 108h42l-5-10V83c0-23-32-23-32 0v15Z"
+                fill={url("face")}
+                stroke="var(--ei-ink)"
+              />
+              <path
+                d="M108 83c0-17 24-17 24 0"
+                fill="none"
+                stroke="var(--ei-light)"
+              />
+              <path d="M98 111h44" stroke="var(--ei-edge)" />
+            </g>,
+          )}
+          <g className="ei-motion ei-clapper">
+            <path d="M115 116q5 6 10 0" fill="none" stroke="var(--ei-ink)" />
+          </g>
+          <path d="M104 137h32m-22 4h12" stroke="var(--ei-faint)" />
+        </>
+      );
+      break;
   }
-  return <svg {...props} id={id} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width={width} height={height} data-state={state} data-theme={theme} data-animated={animated} role={title ? 'img' : undefined} aria-labelledby={title ? `${id}-title` : undefined} aria-hidden={title ? undefined : true} focusable="false" fill="none" stroke="var(--ei-edge)" strokeWidth=".85" strokeLinecap="round" strokeLinejoin="round">
-    {title && <title id={`${id}-title`}>{title}</title>}
-    <style>{`
+  return (
+    <svg
+      {...props}
+      id={id}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 240 180"
+      width={width}
+      height={height}
+      data-state={state}
+      data-theme={theme}
+      data-animated={animated}
+      role={title ? "img" : undefined}
+      aria-labelledby={title ? `${id}-title` : undefined}
+      aria-hidden={title ? undefined : true}
+      focusable="false"
+      fill="none"
+      stroke="var(--ei-edge)"
+      strokeWidth=".85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {title && <title id={`${id}-title`}>{title}</title>}
+      <style>{`
       #${id}{--ei-bg:#eff2fc;--ei-well:#e8ecf7;--ei-top:#fff;--ei-bottom:#eff2fa;--ei-edge:#bec5d5;--ei-faint:#dbe0ed;--ei-ink:#8791a8;--ei-light:#fff;--ei-shadow:#64708e;--ei-shadow-alpha:.17;--ei-accent:#bd9862}
       #${id}[data-theme="dark"]{${dark}}
       @media(prefers-color-scheme:dark){#${id}[data-theme="auto"]{${dark}}}
@@ -240,24 +833,132 @@ export function EmptyStates({ state = 'emptyFolder', theme = 'auto', title = emp
       @keyframes ${id}-bell{0%,52.5%,100%{transform:rotate(0)}17.5%{transform:rotate(-12deg)}30%{transform:rotate(9deg)}40%{transform:rotate(-4deg)}}
       @keyframes ${id}-clapper{0%,56.25%,100%{transform:translateX(0)}21.25%{transform:translateX(4px)}33.75%{transform:translateX(-3px)}}
     `}</style>
-    <defs>
-      <clipPath id={`${id}-scan-clip`}><rect x="34" y="38" width="172" height="104" rx="6" /></clipPath>
-      <linearGradient id={`${id}-scan-light`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffffff" stopOpacity="0" /><stop offset=".2" stopColor="#ffffff" /><stop offset=".5" stopColor="#ffffff" /><stop offset=".8" stopColor="#ffffff" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></linearGradient>
-      <filter id={`${id}-scan-glow`} x="-150%" y="-20%" width="400%" height="140%"><feGaussianBlur stdDeviation="1.4" /></filter>
-      <linearGradient id={`${id}-face`} x2="0" y2="1"><stop stopColor="var(--ei-top)" /><stop offset="1" stopColor="var(--ei-bottom)" /></linearGradient>
-      <linearGradient id={`${id}-well`} x2="0" y2="1"><stop stopColor="var(--ei-well)" /><stop offset="1" stopColor="var(--ei-bg)" /></linearGradient>
-      <linearGradient id={`${id}-fade-gradient`} x2="0" y2="1"><stop offset=".45" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient>
-      <mask id={`${id}-fade`} maskUnits="userSpaceOnUse" x="30" y="40" width="180" height="110"><rect x="30" y="40" width="180" height="110" fill={url('fade-gradient')} stroke="none" /></mask>
-      <pattern id={`${id}-perforation`} width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".55" fill="var(--ei-edge)" stroke="none" opacity=".42" /></pattern>
-      <filter id={`${id}-shadow`} x="-40%" y="-50%" width="180%" height="210%" colorInterpolationFilters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" /><feOffset dy="2.5" result="offset" /><feFlood floodColor="var(--ei-shadow)" floodOpacity="var(--ei-shadow-alpha)" /><feComposite in2="offset" operator="in" /><feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-    </defs>
-    <path d="M2 51h15l15 15m176 55 14 14h16M12 144h12l12-12m173-84 15-15h14" className="ei-wire" />
-    <path d="M32 23h176l13 13v108l-13 13H32l-13-13V36Z" fill="var(--ei-bg)" stroke="var(--ei-edge)" strokeOpacity=".75" />
-    <path d="M34 27h172l11 11v104l-11 11H34l-11-11V38Z" fill={url('perforation')} stroke="var(--ei-light)" strokeOpacity=".65" />
-    <path d="M37 32h166l9 9v98l-9 9H37l-9-9V41Z" fill="var(--ei-bg)" stroke="var(--ei-edge)" strokeOpacity=".65" />
-    <rect x="34" y="38" width="172" height="104" rx="6" fill={url('well')} stroke="var(--ei-faint)" />
-    <path d="m28 39 7-7m-6 12 11-11m172 109-7 7m6-12-11 11" stroke="var(--ei-ink)" opacity=".29" />
-    {screw(41, 45)}{screw(199, 45)}{screw(41, 135)}{screw(199, 135)}
-    {scene}
-  </svg>
+      <defs>
+        <clipPath id={`${id}-scan-clip`}>
+          <rect x="34" y="38" width="172" height="104" rx="6" />
+        </clipPath>
+        <linearGradient id={`${id}-scan-light`} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#ffffff" stopOpacity="0" />
+          <stop offset=".2" stopColor="#ffffff" />
+          <stop offset=".5" stopColor="#ffffff" />
+          <stop offset=".8" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <filter
+          id={`${id}-scan-glow`}
+          x="-150%"
+          y="-20%"
+          width="400%"
+          height="140%"
+        >
+          <feGaussianBlur stdDeviation="1.4" />
+        </filter>
+        <linearGradient id={`${id}-face`} x2="0" y2="1">
+          <stop stopColor="var(--ei-top)" />
+          <stop offset="1" stopColor="var(--ei-bottom)" />
+        </linearGradient>
+        <linearGradient id={`${id}-well`} x2="0" y2="1">
+          <stop stopColor="var(--ei-well)" />
+          <stop offset="1" stopColor="var(--ei-bg)" />
+        </linearGradient>
+        <linearGradient id={`${id}-fade-gradient`} x2="0" y2="1">
+          <stop offset=".45" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask
+          id={`${id}-fade`}
+          maskUnits="userSpaceOnUse"
+          x="30"
+          y="40"
+          width="180"
+          height="110"
+        >
+          <rect
+            x="30"
+            y="40"
+            width="180"
+            height="110"
+            fill={url("fade-gradient")}
+            stroke="none"
+          />
+        </mask>
+        <pattern
+          id={`${id}-perforation`}
+          width="4"
+          height="4"
+          patternUnits="userSpaceOnUse"
+        >
+          <circle
+            cx="2"
+            cy="2"
+            r=".55"
+            fill="var(--ei-edge)"
+            stroke="none"
+            opacity=".42"
+          />
+        </pattern>
+        <filter
+          id={`${id}-shadow`}
+          x="-40%"
+          y="-50%"
+          width="180%"
+          height="210%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" />
+          <feOffset dy="2.5" result="offset" />
+          <feFlood
+            floodColor="var(--ei-shadow)"
+            floodOpacity="var(--ei-shadow-alpha)"
+          />
+          <feComposite in2="offset" operator="in" />
+          <feMerge>
+            <feMergeNode />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <path
+        d="M2 51h15l15 15m176 55 14 14h16M12 144h12l12-12m173-84 15-15h14"
+        className="ei-wire"
+      />
+      <path
+        d="M32 23h176l13 13v108l-13 13H32l-13-13V36Z"
+        fill="var(--ei-bg)"
+        stroke="var(--ei-edge)"
+        strokeOpacity=".75"
+      />
+      <path
+        d="M34 27h172l11 11v104l-11 11H34l-11-11V38Z"
+        fill={url("perforation")}
+        stroke="var(--ei-light)"
+        strokeOpacity=".65"
+      />
+      <path
+        d="M37 32h166l9 9v98l-9 9H37l-9-9V41Z"
+        fill="var(--ei-bg)"
+        stroke="var(--ei-edge)"
+        strokeOpacity=".65"
+      />
+      <rect
+        x="34"
+        y="38"
+        width="172"
+        height="104"
+        rx="6"
+        fill={url("well")}
+        stroke="var(--ei-faint)"
+      />
+      <path
+        d="m28 39 7-7m-6 12 11-11m172 109-7 7m6-12-11 11"
+        stroke="var(--ei-ink)"
+        opacity=".29"
+      />
+      {screw(41, 45)}
+      {screw(199, 45)}
+      {screw(41, 135)}
+      {screw(199, 135)}
+      {scene}
+    </svg>
+  );
 }

@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Avenoir – Front-end
 
-## Getting Started
+[![CI](https://github.com/Mel-Turham/client-avenoir/actions/workflows/ci.yml/badge.svg)](https://github.com/Mel-Turham/client-avenoir/actions/workflows/ci.yml)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-First, run the development server:
+Application web d'Avenoir, qui réunit **tâches, calendrier et équipe** dans un seul espace.
+
+Elle couvre le tableau de bord, les tâches en kanban, le calendrier (synchronisé avec Google Agenda et Outlook), la messagerie d'équipe en temps réel (fichiers, images, notes vocales), les notifications, la gestion des espaces de travail et de leurs membres, et un client mail multi-comptes (Outlook, Gmail, IMAP/SMTP) dans l'espace personnel.
+
+L'API se trouve dans le dépôt [server-avenoir](https://github.com/Mel-Turham/server-avenoir).
+
+## Stack
+
+Next.js 16 (App Router, React Compiler, Cache Components) · React 19 · TypeScript · Tailwind CSS 4 · Base UI · TanStack Query · Zustand · Socket.IO · Motion · Biome · Bun · Sentry · PostHog
+
+## Démarrage
+
+Prérequis : [Bun](https://bun.sh) 1.4 et l'API qui tourne en local.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+cp .env.example .env.local    # puis remplir les variables
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+L'application tourne sur `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variables d'environnement
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable                                                                             | Rôle                                                           |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`                                                                | URL de l'API, par exemple `http://localhost:8080/api/v1`       |
+| `NEXT_PUBLIC_SOCKET_URL`                                                             | URL du serveur temps réel, par exemple `http://localhost:8080` |
+| `NEXT_PUBLIC_SITE_URL`                                                               | URL publique du site (métadonnées, sitemap)                    |
+| `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`        | Suivi des erreurs et envoi des source maps                     |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_POSTHOG_UI_HOST` | Analytics produit                                              |
 
-## Learn More
+Sentry et PostHog sont facultatifs en local.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Commande            | Rôle                         |
+| ------------------- | ---------------------------- |
+| `bun run dev`       | Serveur de développement     |
+| `bun run build`     | Build de production          |
+| `bun run start`     | Lance le build de production |
+| `bun run lint`      | Lint et formatage avec Biome |
+| `bun run format`    | Formate le code              |
+| `bun run typecheck` | Vérification TypeScript      |
+| `bun run test`      | Tests unitaires (`bun test`) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Structure
 
-## Deploy on Vercel
+```
+src/
+  app/          routes (App Router) : landing, auth, dashboard
+  components/   composants partagés, dont ui/ (design system)
+  core/         client API, routes, requêtes, temps réel, configuration
+  features/     un dossier par domaine : tasks, calendar, chat, mail…
+  hooks/        hooks partagés
+  lib/          utilitaires
+  shared/       types partagés avec l'API
+  store/        état global (Zustand)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Conventions
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Commits au format [Conventional Commits](https://www.conventionalcommits.org/fr/) : `feat(mail): …`, `fix(chat): …`, `chore(deps): …`. Le format sert à calculer la version et le changelog.
+- Une branche par changement, fusionnée dans `main` par pull request une fois la CI au vert.
+- Les composants de `src/components/ui` remplacent les éléments natifs (`button`, `input`…).
+
+## CI/CD
+
+### Intégration continue
+
+Le workflow [`ci.yml`](.github/workflows/ci.yml) tourne sur chaque pull request et chaque push sur `main` :
+
+- **Lint, typecheck & tests** : `biome ci` sur les fichiers modifiés, `tsc --noEmit`, `bun test`
+- **Build** : `next build`
+- **Dependency audit** : `bun audit --audit-level=high`
+
+Dependabot propose chaque semaine les mises à jour des dépendances et des actions GitHub.
+
+### Déploiement
+
+Le déploiement est assuré par **Vercel** via son intégration GitHub :
+
+- chaque pull request reçoit une URL de preview ;
+- chaque push sur `main` part en production.
+
+Les variables d'environnement de production sont définies dans le projet Vercel.
+
+### Versions et tags
+
+Le workflow [`release.yml`](.github/workflows/release.yml) utilise [release-please](https://github.com/googleapis/release-please) :
+
+1. À chaque push sur `main`, il ouvre ou met à jour une pull request de release qui calcule la prochaine version à partir des commits (`fix` → patch, `feat` → mineure, `!` ou `BREAKING CHANGE` → majeure ; avant la 1.0, une rupture fait passer à la mineure suivante).
+2. Fusionner cette pull request met à jour `package.json` et `CHANGELOG.md`, crée le tag `vX.Y.Z` et publie la release GitHub.
+
+## Licence
+
+[MIT](LICENSE) © Mel Turham
