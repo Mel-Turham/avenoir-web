@@ -48,6 +48,9 @@ export const queryKeys = {
     messages: () => [...queryKeys.mail.all, "message"] as const,
     message: (accountId: string, messageId: string, images: boolean) =>
       [...queryKeys.mail.messages(), accountId, messageId, { images }] as const,
+    threads: () => [...queryKeys.mail.all, "thread"] as const,
+    thread: (accountId: string, messageId: string, images: boolean) =>
+      [...queryKeys.mail.threads(), accountId, messageId, { images }] as const,
     attachment: (accountId: string, messageId: string, attachmentId: string) =>
       [
         ...queryKeys.mail.all,
