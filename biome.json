@@ -15,7 +15,8 @@
       "!build",
       "!src/components/evilcharts",
       "!.agents",
-      "!.claude"
+      "!.claude",
+      "!CHANGELOG.md"
     ]
   },
   "formatter": {
