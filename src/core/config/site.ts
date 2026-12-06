@@ -17,6 +17,7 @@ export const SITE = {
     "espace de travail",
     "productivité",
     "Google Calendar",
+    "Outlook",
   ],
   author: { name: "Mel Turham" },
   ogImage: {

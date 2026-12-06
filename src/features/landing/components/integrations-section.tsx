@@ -5,8 +5,6 @@ import { type ReactNode, useRef } from "react";
 import { Logo } from "@/components/brand/logo";
 import { ThemedImage } from "@/components/themed-image";
 import { Badge } from "@/components/ui/badge";
-import { Apple } from "@/components/ui/svgs/apple";
-import { AppleDark } from "@/components/ui/svgs/appleDark";
 import { GoogleCalendar } from "@/components/ui/svgs/googleCalendar";
 import { MicrosoftOutlook } from "@/components/ui/svgs/microsoftOutlook";
 import { Reveal } from "@/features/landing/components/reveal";
@@ -15,8 +13,10 @@ import {
   LANDING_INTEGRATIONS,
 } from "@/features/landing/lib/landing-content";
 
-const STAGE_HEIGHT = 368;
-const ROW_CENTER = 56;
+const ITEM_HEIGHT = 112;
+const ITEM_GAP = 16;
+const ITEM_COUNT = LANDING_INTEGRATIONS.items.length;
+const STAGE_HEIGHT = ITEM_COUNT * ITEM_HEIGHT + (ITEM_COUNT - 1) * ITEM_GAP;
 const LINK_WIDTH = 160;
 const OUT_WIDTH = 64;
 const MIDDLE = STAGE_HEIGHT / 2;
@@ -26,19 +26,11 @@ const logoClass = "size-7";
 const LOGOS: Record<string, ReactNode> = {
   "Google Calendar": <GoogleCalendar className={logoClass} />,
   "Microsoft Outlook": <MicrosoftOutlook className={logoClass} />,
-  "Apple Calendar": (
-    <>
-      <Apple className={`${logoClass} dark:hidden`} />
-      <AppleDark className={`hidden dark:block ${logoClass}`} />
-    </>
-  ),
 };
-
-const ROWS = [ROW_CENTER, MIDDLE, STAGE_HEIGHT - ROW_CENTER];
 
 const INTEGRATIONS = LANDING_INTEGRATIONS.items.map((item, index) => ({
   ...item,
-  y: ROWS[index],
+  y: index * (ITEM_HEIGHT + ITEM_GAP) + ITEM_HEIGHT / 2,
   logo: LOGOS[item.label],
 }));
 
