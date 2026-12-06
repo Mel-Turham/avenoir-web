@@ -26,7 +26,10 @@ import {
   readTaskDrop,
   taskDragType,
 } from "@/features/calendar/lib/event-dnd";
-import { formatEventRange } from "@/features/calendar/lib/events";
+import {
+  canMoveEvent,
+  formatEventRange,
+} from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
 import { useSettings } from "@/features/settings/hooks/use-settings";
 import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";
@@ -103,6 +106,7 @@ export function DragPreviewProvider({
 
 type DraggableProps = {
   fromDay: Date;
+  disabled?: boolean;
   snapY?: number;
   className?: string;
   style?: CSSProperties;
@@ -114,6 +118,7 @@ function DraggableItem({
   type,
   data,
   snapY,
+  disabled = false,
   className,
   style,
   children,
@@ -127,6 +132,7 @@ function DraggableItem({
     id,
     type,
     data,
+    disabled,
     modifiers: snapY
       ? [SnapModifier.configure({ size: { x: 1, y: snapY } })]
       : undefined,
@@ -138,7 +144,8 @@ function DraggableItem({
       ref={ref}
       style={style}
       className={cn(
-        "relative cursor-grab touch-manipulation active:cursor-grabbing",
+        "relative touch-manipulation",
+        !disabled && "cursor-grab active:cursor-grabbing",
         isDragging &&
           "z-50 drop-shadow-[0_16px_28px_rgb(0_0_0/0.22)] [&>*]:ring-2 [&>*]:ring-primary",
         className,
@@ -164,6 +171,7 @@ export function DraggableEvent({
       id={`${event.id}@${fromDay.toISOString()}`}
       type={eventDragType(event)}
       data={{ event, fromDay }}
+      disabled={!canMoveEvent(event)}
       {...props}
     />
   );

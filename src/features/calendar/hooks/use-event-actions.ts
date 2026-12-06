@@ -11,6 +11,11 @@ import {
   toUpdateEventInput,
 } from "@/features/calendar/api/event-mapper";
 import { eventsApi } from "@/features/calendar/api/events.api";
+import {
+  canMoveEvent,
+  IMPORTED_SOURCE_LABEL,
+  importedSource,
+} from "@/features/calendar/lib/events";
 import type { EventPage } from "@/features/calendar/hooks/use-events-query";
 import type { CalendarEvent } from "@/features/calendar/types";
 import { useAppActions, useAppStoreApi } from "@/store/app-store";
@@ -53,13 +58,13 @@ export function useEventActions() {
   };
 
   const readOnly = (event: CalendarEvent | undefined) => {
-    if (event?.canEdit !== false) return false;
+    if (!event || canMoveEvent(event)) return false;
+    const source = importedSource(event);
     sileo.info({
       title: "Événement en lecture seule",
-      description:
-        event.source === "google"
-          ? "Modifiez-le depuis Google Agenda."
-          : "Seuls son créateur, le propriétaire et les admins peuvent le modifier.",
+      description: source
+        ? `Modifiez-le depuis ${IMPORTED_SOURCE_LABEL[source]}.`
+        : "Seuls son créateur, le propriétaire et les admins peuvent le modifier.",
     });
     return true;
   };

@@ -1,6 +1,6 @@
 export type EventStatus = "confirmed" | "tentative" | "cancelled";
 
-export type EventSource = "avenoir" | "google";
+export type EventSource = "avenoir" | "google" | "outlook";
 
 export type ApiEvent = {
   id: string;

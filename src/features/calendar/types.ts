@@ -13,7 +13,7 @@ export type CalendarEvent = {
   status: EventStatus;
   canEdit?: boolean;
   createdById?: string | null;
-  source?: "avenoir" | "google";
+  source?: "avenoir" | "google" | "outlook";
   externalUrl?: string;
 };
 
