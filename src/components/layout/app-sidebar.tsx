@@ -49,6 +49,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { APP_ROUTES, withQuery } from "@/core/config/app-routes";
@@ -235,10 +236,11 @@ export function AppSidebar({
               )}
             </SidebarMenuButton>
           </div>
+          <SidebarSeparator className="mx-auto mt-3" />
         </SidebarHeader>
 
         <SidebarContent>
-          {NAV_GROUPS.map((group) => (
+          {NAV_GROUPS.map((group, index) => (
             <SidebarGroup key={group.label}>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -277,6 +279,9 @@ export function AppSidebar({
                   })}
                 </SidebarMenu>
               </SidebarGroupContent>
+              {(index < NAV_GROUPS.length - 1 || categories.length > 0) && (
+                <SidebarSeparator className="mx-auto mt-3" />
+              )}
             </SidebarGroup>
           ))}
 
@@ -310,16 +315,6 @@ export function AppSidebar({
 
         <SidebarFooter>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                isActive={isActive(APP_ROUTES.settings)}
-                tooltip="Paramètres"
-                render={<Link href={APP_ROUTES.settings} />}
-              >
-                <HugeiconsIcon icon={Settings02Icon} />
-                <span>Paramètres</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
             {me && (
               <SidebarMenuItem className="bg-card rounded-2xl hover:bg-transparent">
                 <DropdownMenu>

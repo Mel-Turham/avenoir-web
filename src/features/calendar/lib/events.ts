@@ -8,6 +8,21 @@ import {
 import type { Task } from "@/features/tasks/types";
 import { formatTime, type TimeFormat } from "@/lib/date";
 
+export const IMPORTED_SOURCE_LABEL = {
+  google: "Google Agenda",
+  outlook: "Outlook",
+} as const;
+
+export function importedSource(event: CalendarEvent) {
+  return event.source === "google" || event.source === "outlook"
+    ? event.source
+    : null;
+}
+
+export function canMoveEvent(event: CalendarEvent) {
+  return event.canEdit !== false && importedSource(event) === null;
+}
+
 export function formatEventRange(event: CalendarEvent, timeFormat: TimeFormat) {
   if (event.allDay) return "Toute la journée";
   return `${formatTime(event.start, timeFormat)} – ${formatTime(event.end, timeFormat)}`;

@@ -26,8 +26,14 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { GoogleCalendar } from "@/components/ui/svgs/googleCalendar";
+import { MicrosoftOutlook } from "@/components/ui/svgs/microsoftOutlook";
 import { useEventActions } from "@/features/calendar/hooks/use-event-actions";
-import { eventMinutes, formatEventRange } from "@/features/calendar/lib/events";
+import {
+  eventMinutes,
+  formatEventRange,
+  IMPORTED_SOURCE_LABEL,
+  importedSource,
+} from "@/features/calendar/lib/events";
 import type { EventStatus } from "@/features/calendar/types";
 import { CategoryDot } from "@/features/categories/components/category-dot";
 import { useSettings } from "@/features/settings/hooks/use-settings";
@@ -77,6 +83,7 @@ export function EventDetails({ id }: { id: string }) {
   const attendees = members.filter((m) => event.attendeeIds.includes(m.id));
   const status = STATUS_BADGE[event.status];
   const minutes = eventMinutes(event);
+  const source = importedSource(event);
   const sameDay =
     fmt(event.start, "yyyy-MM-dd") === fmt(event.end, "yyyy-MM-dd");
 
@@ -193,11 +200,15 @@ export function EventDetails({ id }: { id: string }) {
         )}
       </DetailBody>
 
-      {event.source === "google" && (
+      {source && (
         <DetailFooter>
           <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-            <GoogleCalendar className="size-4 shrink-0" />
-            Importé de Google Agenda
+            {source === "google" ? (
+              <GoogleCalendar className="size-4 shrink-0" />
+            ) : (
+              <MicrosoftOutlook className="size-4 shrink-0" />
+            )}
+            Importé de {IMPORTED_SOURCE_LABEL[source]}
           </span>
           {event.externalUrl && (
             <Button
@@ -213,7 +224,7 @@ export function EventDetails({ id }: { id: string }) {
               }
             >
               <HugeiconsIcon icon={LinkSquare02Icon} />
-              Ouvrir dans Google
+              Ouvrir dans {source === "google" ? "Google" : "Outlook"}
             </Button>
           )}
         </DetailFooter>
