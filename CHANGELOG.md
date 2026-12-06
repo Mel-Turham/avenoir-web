@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/Mel-Turham/avenoir/compare/v0.2.1...v0.3.0) (2026-12-06)
+
+
+### Nouveautés
+
+* **landing:** showcase Outlook, team chat and mail ([54568fe](https://github.com/Mel-Turham/avenoir/commit/54568fe094b5954859724fc6bffdee69865d58d6))
+* **landing:** showcase Outlook, team chat and mail ([b4084c8](https://github.com/Mel-Turham/avenoir/commit/b4084c8aff529dfdb138c01fe4926889a4310378))
+
 ## [0.2.1](https://github.com/Mel-Turham/avenoir/compare/v0.2.0...v0.2.1) (2026-12-05)
 
 
