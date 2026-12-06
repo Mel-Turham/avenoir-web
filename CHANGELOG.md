@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/Mel-Turham/avenoir/compare/v0.3.0...v0.4.0) (2026-12-06)
+
+
+### Nouveautés
+
+* **calendar:** focus sync, locked imported events and upcoming cards ([1e71a9e](https://github.com/Mel-Turham/avenoir/commit/1e71a9e0f3aa1e71dafeaa8eb4104761b9711536))
+* **calendar:** restyle upcoming events as cards ([901fc0c](https://github.com/Mel-Turham/avenoir/commit/901fc0c65d9fce815b2dd7c0fd3b3b2ba3e34a3f))
+* **calendar:** sync connected calendars when the tab regains focus ([f7ef29a](https://github.com/Mel-Turham/avenoir/commit/f7ef29ab0c8e089c06f70d68cb2b66b4b62bca7a))
+* **sidebar:** separate nav groups and drop the duplicate settings link ([40b39d4](https://github.com/Mel-Turham/avenoir/commit/40b39d4d4bbb57cd334545c7c6d08c67f2f31969))
+
+
+### Corrections
+
+* **calendar:** lock dragging of Google and Outlook events ([ae56d0b](https://github.com/Mel-Turham/avenoir/commit/ae56d0baa33d23b361b8409732a163fdac170c9b))
+
 ## [0.3.0](https://github.com/Mel-Turham/avenoir/compare/v0.2.1...v0.3.0) (2026-12-06)
 
 
