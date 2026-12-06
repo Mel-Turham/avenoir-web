@@ -26,10 +26,7 @@ import {
   readTaskDrop,
   taskDragType,
 } from "@/features/calendar/lib/event-dnd";
-import {
-  canMoveEvent,
-  formatEventRange,
-} from "@/features/calendar/lib/events";
+import { canMoveEvent, formatEventRange } from "@/features/calendar/lib/events";
 import type { CalendarEvent } from "@/features/calendar/types";
 import { useSettings } from "@/features/settings/hooks/use-settings";
 import { useTaskActions } from "@/features/tasks/hooks/use-task-actions";

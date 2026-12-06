@@ -11,12 +11,12 @@ import {
   toUpdateEventInput,
 } from "@/features/calendar/api/event-mapper";
 import { eventsApi } from "@/features/calendar/api/events.api";
+import type { EventPage } from "@/features/calendar/hooks/use-events-query";
 import {
   canMoveEvent,
   IMPORTED_SOURCE_LABEL,
   importedSource,
 } from "@/features/calendar/lib/events";
-import type { EventPage } from "@/features/calendar/hooks/use-events-query";
 import type { CalendarEvent } from "@/features/calendar/types";
 import { useAppActions, useAppStoreApi } from "@/store/app-store";
 
