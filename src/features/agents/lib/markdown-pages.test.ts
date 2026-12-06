@@ -40,6 +40,7 @@ describe("homeMarkdown", () => {
       }
     }
     expect(markdown).toContain("**Google Calendar** (disponible)");
+    expect(markdown).toContain("**Microsoft Outlook** (disponible)");
   });
 
   test("links to the machine-readable entry points", () => {

@@ -23,7 +23,7 @@ export const LANDING_HERO = {
     ["Plus", "d’avance."],
   ],
   description:
-    "L’application gratuite qui réunit vos événements, vos tâches et votre équipe, synchronisée avec Google Calendar.",
+    "L’application gratuite qui réunit vos événements, vos tâches et votre équipe, synchronisée avec Google Calendar et Outlook.",
 } as const;
 
 export const LANDING_INTRO = {
@@ -207,6 +207,108 @@ export const LANDING_SECTIONS: LandingSection[] = [
     ],
   },
   {
+    id: "messagerie",
+    title: ["Messagerie", "d’équipe"],
+    description:
+      "Échangez entre les membres de votre équipe, en direct ou en groupe, sans quitter votre planning. Vous voyez qui est en ligne.",
+    main: {
+      name: "chat",
+      width: 2880,
+      height: 2000,
+      alt: "Messagerie Avenoir avec la liste des conversations et un fil de discussion",
+    },
+    overlay: {
+      name: "chat-new",
+      alt: "Fenêtre de création d’une discussion directe ou de groupe",
+      width: 896,
+      height: 988,
+      className: "top-10! bottom-auto! w-[70%] rounded-xl sm:w-[400px]",
+    },
+    features: [
+      {
+        title: "Directs et groupes",
+        description:
+          "Écrivez à une personne ou créez un groupe avec un nom et une description.",
+      },
+      {
+        title: "Temps réel",
+        description:
+          "Présence en ligne et indicateur de saisie, sans recharger la page.",
+      },
+      {
+        title: "Notes vocales",
+        description:
+          "Enregistrez un message audio quand c’est plus rapide que de l’écrire.",
+      },
+      {
+        title: "Fichiers et médias",
+        description:
+          "Joignez images et documents, et retrouvez-les dans les détails de la conversation.",
+      },
+      {
+        title: "Gestion des groupes",
+        description:
+          "Ajoutez des membres, modifiez le nom et la description, ou quittez le groupe.",
+      },
+      {
+        title: "Conversations épinglées",
+        description:
+          "Gardez en haut de la liste les échanges que vous ouvrez le plus.",
+      },
+    ],
+  },
+  {
+    id: "emails",
+    title: ["Vos", "e-mails"],
+    description:
+      "Connectez jusqu’à cinq boîtes mail, Outlook, Gmail ou votre adresse pro, et lisez vos messages à côté de votre semaine. Ils restent chez votre fournisseur.",
+    main: {
+      name: "mail",
+      width: 2880,
+      height: 2000,
+      alt: "Boîte de réception Avenoir avec les dossiers, la liste des e-mails et un message ouvert",
+    },
+    overlay: {
+      name: "mail-accounts",
+      alt: "Menu des comptes mail connectés, jusqu’à cinq boîtes",
+      width: 576,
+      height: 642,
+      className: "top-10! bottom-auto! w-[70%] rounded-xl sm:w-[400px]",
+    },
+    features: [
+      {
+        title: "Plusieurs comptes",
+        description:
+          "Outlook, Gmail, iCloud ou IMAP : passez d’une boîte à l’autre en un clic.",
+      },
+      {
+        title: "Dossiers synchronisés",
+        description:
+          "Réception, envoyés, archives et vos propres dossiers, comme chez votre fournisseur.",
+      },
+      {
+        title: "Répondre et transférer",
+        description:
+          "Rédigez, répondez ou transférez un e-mail avec ses pièces jointes.",
+      },
+      {
+        title: "Classement rapide",
+        description:
+          "Archivez, déplacez, marquez comme lu ou signalez un courrier indésirable.",
+      },
+      {
+        title: "Pièces jointes",
+        description:
+          "Ouvrez et téléchargez les fichiers reçus sans quitter Avenoir.",
+      },
+      {
+        title: "Vos données restent chez vous",
+        description:
+          "Avenoir affiche vos e-mails sans les copier hors de votre fournisseur.",
+      },
+    ],
+  },
+  {
     id: "espaces",
     title: ["Espaces", "de travail"],
     description:
@@ -262,18 +364,13 @@ export const LANDING_SECTIONS: LandingSection[] = [
 export const LANDING_INTEGRATIONS = {
   title: "Intégrations et calendriers",
   description:
-    "Connectez Google Calendar pour tout retrouver dans une seule vue de votre semaine. Outlook et Apple Calendar arrivent bientôt.",
+    "Connectez Google Calendar ou Outlook pour tout retrouver dans une seule vue de votre semaine.",
   items: [
     { label: "Google Calendar", detail: "Vos agendas Google", available: true },
     {
       label: "Microsoft Outlook",
-      detail: "Vos agendas Outlook",
-      available: false,
-    },
-    {
-      label: "Apple Calendar",
-      detail: "Vos événements iCloud",
-      available: false,
+      detail: "Vos agendas Microsoft 365 et Outlook.com",
+      available: true,
     },
   ],
 } as const;
@@ -296,10 +393,22 @@ export const LANDING_INTEGRATION_BENEFITS = [
 export const LANDING_ABOUT = {
   title: "À propos d’Avenoir",
   purpose:
-    "Avenoir est une application de planification. Elle réunit votre calendrier, vos tâches et la messagerie de votre équipe dans un seul espace, pour organiser votre semaine et savoir quoi faire ensuite.",
+    "Avenoir est une application de planification. Elle réunit votre calendrier, vos tâches, vos e-mails et la messagerie de votre équipe dans un seul espace, pour organiser votre semaine et savoir quoi faire ensuite.",
 } as const;
 
 export const LANDING_CHANGELOG = [
+  {
+    title: "Agendas Outlook",
+    description:
+      "Connectez vos agendas Microsoft 365 et Outlook.com, à côté de Google Calendar.",
+    date: "DÉC. 2026",
+  },
+  {
+    title: "Vos e-mails",
+    description:
+      "Jusqu’à cinq boîtes mail, Outlook, Gmail ou IMAP, lues directement dans Avenoir.",
+    date: "DÉC. 2026",
+  },
   {
     title: "Tâches dans le calendrier",
     description:
@@ -310,18 +419,6 @@ export const LANDING_CHANGELOG = [
     title: "Espaces de travail",
     description:
       "Un espace personnel et d’autres par contexte, chacun avec ses propres données.",
-    date: "OCT. 2026",
-  },
-  {
-    title: "Nouveau thème sombre",
-    description:
-      "Une palette repensée, plus de hiérarchie et des couleurs d’événements plus lisibles.",
-    date: "OCT. 2026",
-  },
-  {
-    title: "Tableau et liste",
-    description:
-      "Suivez vos tâches en colonnes ou en liste, avec filtres et glisser-déposer.",
     date: "OCT. 2026",
   },
 ];

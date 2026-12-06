@@ -53,8 +53,9 @@ export const landingStructuredData = {
         "Gestion de tâches et priorités",
         "Catégories personnalisées",
         "Espaces de travail partagés en équipe",
-        "Synchronisation Google Calendar",
+        "Synchronisation Google Calendar et Outlook",
         "Messagerie d’équipe en temps réel",
+        "Boîtes mail Outlook, Gmail et IMAP",
       ],
       offers: {
         "@type": "Offer",

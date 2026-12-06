@@ -14,6 +14,8 @@ const PRODUCT_LINKS = [
 
 const COLLABORATION_LINKS = [
   { href: "/#equipe", label: "Équipe" },
+  { href: "/#messagerie", label: "Messagerie" },
+  { href: "/#emails", label: "E-mails" },
   { href: "/#integrations", label: "Intégrations" },
 ];
 
